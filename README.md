@@ -50,11 +50,14 @@ company scenarios in `docs/cases/` are not validated against any analyst.
    (total equity risk premium, or mature premium plus an explicit country
    risk premium) for seven countries, with dated Damodaran inputs and a
    currency conversion for the resulting rate.
-2. **Vectorized Monte Carlo of a project NPV** — triangular distributions
-   over a five-year cash flow vector, without terminal value. On an Apple
-   M2 with Python 3.12.9 and NumPy 2.5.5, 100,000 iterations took a median
-   of about 11 ms; measure it on your machine with
-   `python scripts/benchmark_monte_carlo.py`.
+2. **Vectorized Monte Carlo in two separate modes** — `run_monte_carlo`
+   gives a project net present value over the explicit horizon, without
+   terminal value, and an internal rate of return per sample;
+   `run_monte_carlo_enterprise_value` adds a Gordon-growth terminal value.
+   Neither has tax or working-capital inputs: the flows you pass must
+   already be free cash flows. On an Apple M2 with Python 3.12.9 and
+   NumPy 2.5.5, 100,000 iterations of the project mode took a median of
+   about 67 ms; measure it with `python scripts/benchmark_monte_carlo.py`.
 3. **Business Model Canvas schema** — JSON Schema 2020-12 for the 9
    Osterwalder blocks, validated with Pydantic.
 4. **Macro snapshots** — `data/macro/{colombia,argentina}.yaml`. Several
@@ -129,9 +132,10 @@ The workbook and its macros are not distributed here: see
 [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 The Python port is vectorized with NumPy, uses named parameters instead
-of cell references, and can be deployed as a service. The rest of the
-workbook's financial chain (income statement, working capital, free cash
-flow, loan table) has not been ported yet.
+of cell references, and can be deployed as a service. The workbook's
+financial chain (loan table, income statement, working capital and free
+cash flow) lives in `src/core/financiero/` and is checked against one fixed
+run of the workbook: see `docs/methodology.md`.
 
 ---
 
@@ -143,7 +147,7 @@ src/
 ├── core/
 │   ├── distributions/    # triangular, normal, uniform sampling
 │   ├── valuation/        # DCF, WACC, Monte Carlo, escenarios
-│   ├── financiero/       # Empty: the workbook's financial chain is not ported yet
+│   ├── financiero/       # Loan table, income statement, working capital, free cash flow
 │   ├── canvas/           # Business Model Canvas JSON schema
 │   └── macro/            # Country macro data loader
 ├── infrastructure/       # db, cache, payments (Stripe)
@@ -171,7 +175,7 @@ docs/
 - [x] Business Model Canvas model (`src/core/canvas/`)
 - [x] React UI for the canvas wizard (`frontend/`)
 - [x] PDF report generator (legacy v0.2 layout, superseded)
-- [ ] Port of the workbook's income statement, working capital and free cash flow
+- [x] Port of the workbook's loan table, income statement, working capital and free cash flow
 - [ ] Stripe / Lemon Squeezy payment integration
 - [ ] Spanish + Portuguese localization
 

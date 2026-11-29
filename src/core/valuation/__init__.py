@@ -16,7 +16,14 @@ from .industry_betas import (
     beta_for_industry,
     list_industries,
 )
-from .monte_carlo import MonteCarloConfig, MonteCarloResult, run_monte_carlo
+from .irr import IRRResult, internal_rate_of_return, net_present_value
+from .monte_carlo import (
+    EnterpriseValueResult,
+    MonteCarloConfig,
+    MonteCarloResult,
+    run_monte_carlo,
+    run_monte_carlo_enterprise_value,
+)
 from .wacc import (
     DEFAULTS_2026,
     Country,
@@ -32,6 +39,8 @@ from .wacc import (
 
 __all__ = [
     "MonteCarloConfig", "MonteCarloResult", "run_monte_carlo",
+    "EnterpriseValueResult", "run_monte_carlo_enterprise_value",
+    "IRRResult", "internal_rate_of_return", "net_present_value",
     "Country", "WACCInputs", "WACCResult", "CountryDefaults", "DEFAULTS_2026",
     "relever_beta", "compute_wacc", "wacc_from_defaults", "wacc_decomposable",
     "convert_rate_between_currencies",

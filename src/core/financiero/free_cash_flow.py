@@ -1,0 +1,250 @@
+"""Free cash flow (flujo de caja libre, "FCL") and the plan that chains the whole workbook.
+
+Port of the workbook sheet `FCL`. Years run from 0 (the investment) to n.
+
+    EBITDA_t              = operating profit_t + depreciation_t
+    gross cash flow_t     = EBITDA_t - taxes_t
+    operating cash flow_t = gross cash flow_t - working capital increment_t
+    FCL_0                 = operating cash flow_0 - initial capital expenditure
+    FCL_t                 = operating cash flow_t                      (t >= 1)
+
+Two conventions are available:
+
+`TEXTBOOK` (default)
+    Taxes are the operating taxes (operating profit x tax rate, zero on a loss),
+    so the flow does not depend on financing. Working capital is recovered in
+    the last year.
+
+`WORKBOOK_2016`
+    Reproduces the original workbook exactly. It differs from the textbook in
+    three ways, each of which is a documented departure rather than a
+    recommendation:
+    1. EBITDA also adds the loan principal repaid in the year (the sheet adds
+       `Credito!Amortizaciones`, a financing flow, as if it were amortisation
+       of assets).
+    2. Taxes are those of the income statement, after interest. The investor
+       cash flow then adds the interest tax shield again.
+    3. The working capital recovery of the last year is multiplied by zero.
+
+Valuation, as in the workbook: a perpetuity on the last flow is added to the
+last year, and the series is discounted at  WACC = wd * kd * (1 - t) + we * ke.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Literal
+
+from ..valuation.irr import IRRResult, internal_rate_of_return, net_present_value
+from .credit import CreditRow, amortization_schedule
+from .income_statement import IncomeStatement, IncomeStatementInputs, income_statement
+from .working_capital import WorkingCapital, WorkingCapitalPolicy, working_capital
+
+
+@dataclass(frozen=True)
+class CashFlowConvention:
+    taxes: Literal["operating", "after_interest"]
+    loan_principal_in_ebitda: bool
+    recover_working_capital_at_end: bool
+
+
+TEXTBOOK = CashFlowConvention(taxes="operating", loan_principal_in_ebitda=False, recover_working_capital_at_end=True)
+WORKBOOK_2016 = CashFlowConvention(
+    taxes="after_interest", loan_principal_in_ebitda=True, recover_working_capital_at_end=False
+)
+
+
+@dataclass(frozen=True)
+class FreeCashFlow:
+    """Lines for years 0..n."""
+
+    ebitda: list[float]
+    taxes: list[float]
+    gross_cash_flow: list[float]
+    working_capital_increment: list[float]
+    operating_cash_flow: list[float]
+    capital_expenditure: list[float]
+    free_cash_flow: list[float]
+
+
+def free_cash_flow(
+    inputs: IncomeStatementInputs,
+    statement: IncomeStatement,
+    wc: WorkingCapital,
+    initial_capex: float,
+    *,
+    convention: CashFlowConvention = TEXTBOOK,
+    loan_principal: Sequence[float] | None = None,
+) -> FreeCashFlow:
+    n = inputs.years
+    if len(wc.increments) != n + 1:
+        raise ValueError("working capital must cover the same years as the statement")
+    if convention.loan_principal_in_ebitda and (loan_principal is None or len(loan_principal) != n):
+        raise ValueError("this convention needs the loan principal repaid in each year")
+
+    depreciation = inputs.depreciation
+    ebitda, taxes = [0.0], [0.0]
+    for t in range(n):
+        value = statement.operating_profit[t] + depreciation[t]
+        if convention.loan_principal_in_ebitda:
+            value += loan_principal[t]  # type: ignore[index]
+        ebitda.append(value)
+        if convention.taxes == "after_interest":
+            taxes.append(statement.taxes[t])
+        else:
+            taxes.append(max(statement.operating_profit[t], 0.0) * inputs.tax_rate[t])
+
+    increments = list(wc.increments)
+    if not convention.recover_working_capital_at_end:
+        increments[-1] = 0.0
+
+    gross = [e - x for e, x in zip(ebitda, taxes, strict=True)]
+    operating = [g - i for g, i in zip(gross, increments, strict=True)]
+    capex = [initial_capex] + [0.0] * n
+    fcf = [o - c for o, c in zip(operating, capex, strict=True)]
+    return FreeCashFlow(
+        ebitda=ebitda,
+        taxes=taxes,
+        gross_cash_flow=gross,
+        working_capital_increment=increments,
+        operating_cash_flow=operating,
+        capital_expenditure=capex,
+        free_cash_flow=fcf,
+    )
+
+
+def perpetuity_value(last_flow: float, growth: float, rate: float) -> float:
+    """Value at year n of the flows after it:  last_flow * (1 + g) / (rate - g)."""
+    if rate <= growth:
+        raise ValueError(f"the discount rate ({rate}) must exceed the growth rate ({growth})")
+    return last_flow * (1.0 + growth) / (rate - growth)
+
+
+def simple_wacc(debt_share: float, cost_of_debt: float, tax_rate: float, cost_of_equity: float) -> float:
+    """wd * kd * (1 - t) + (1 - wd) * ke, all as fractions."""
+    if not 0.0 <= debt_share <= 1.0:
+        raise ValueError("debt_share must be a fraction in [0, 1]")
+    return debt_share * cost_of_debt * (1.0 - tax_rate) + (1.0 - debt_share) * cost_of_equity
+
+
+@dataclass(frozen=True)
+class PlanInputs:
+    """Everything the chain needs. Yearly sequences cover years 1..n; amounts share one currency unit."""
+
+    revenue: Sequence[float]
+    variable_cost: Sequence[float]
+    production_salaries: Sequence[float]
+    production_depreciation: Sequence[float]
+    admin_salaries: Sequence[float]
+    admin_depreciation: Sequence[float]
+    other_admin_expenses: Sequence[float]
+    sales_salaries: Sequence[float]
+    distribution_channels: Sequence[float]
+    communication_channels: Sequence[float]
+    sales_depreciation: Sequence[float]
+    other_sales_expenses: Sequence[float]
+    tax_rate: Sequence[float]
+    working_capital_policy: WorkingCapitalPolicy
+    initial_capex: float
+    debt_share: float
+    loan_rate: float
+    cost_of_equity: float
+    terminal_growth: float
+
+
+@dataclass(frozen=True)
+class FinancialPlan:
+    debt: float
+    equity: float
+    schedule: list[CreditRow]
+    statement: IncomeStatement
+    working_capital: WorkingCapital
+    cash_flow: FreeCashFlow
+    investor_cash_flow: list[float]
+    wacc: float
+    perpetuity: float
+    project_flows_with_perpetuity: list[float]
+    investor_flows_with_perpetuity: list[float]
+    net_present_value: float
+    project_irr: IRRResult
+    investor_irr: IRRResult
+
+
+def financial_plan(plan: PlanInputs, convention: CashFlowConvention = TEXTBOOK) -> FinancialPlan:
+    """Loan table -> income statement -> working capital -> free cash flow -> valuation.
+
+    The loan finances `debt_share` of the year-0 outlay (capital expenditure plus
+    the working capital funded up front), repaid over the projected years. The
+    year-0 outlay does not depend on the loan, so there is no circularity.
+    """
+    n = len(plan.revenue)
+    wc = working_capital(plan.revenue, plan.variable_cost, plan.working_capital_policy)
+    outlay = plan.initial_capex + wc.increments[0]
+    debt = plan.debt_share * outlay
+    equity = outlay - debt
+    schedule = amortization_schedule(debt, plan.loan_rate, n)
+    interest = [row.interest for row in schedule[1:]]
+    principal = [row.principal for row in schedule[1:]]
+
+    inputs = IncomeStatementInputs(
+        revenue=plan.revenue,
+        variable_cost=plan.variable_cost,
+        production_salaries=plan.production_salaries,
+        production_depreciation=plan.production_depreciation,
+        admin_salaries=plan.admin_salaries,
+        admin_depreciation=plan.admin_depreciation,
+        other_admin_expenses=plan.other_admin_expenses,
+        sales_salaries=plan.sales_salaries,
+        distribution_channels=plan.distribution_channels,
+        communication_channels=plan.communication_channels,
+        sales_depreciation=plan.sales_depreciation,
+        other_sales_expenses=plan.other_sales_expenses,
+        interest=interest,
+        tax_rate=plan.tax_rate,
+    )
+    statement = income_statement(inputs)
+    cash_flow = free_cash_flow(
+        inputs, statement, wc, plan.initial_capex, convention=convention, loan_principal=principal
+    )
+    fcl = cash_flow.free_cash_flow
+
+    investor = [fcl[0] + debt] + [
+        fcl[t] - interest[t - 1] + interest[t - 1] * plan.tax_rate[t - 1] - principal[t - 1]
+        for t in range(1, n + 1)
+    ]
+
+    wacc = simple_wacc(plan.debt_share, plan.loan_rate, plan.tax_rate[0], plan.cost_of_equity)
+    perpetuity = perpetuity_value(fcl[-1], plan.terminal_growth, wacc)
+    project_flows = [*fcl[:-1], fcl[-1] + perpetuity]
+    investor_flows = [*investor[:-1], investor[-1] + perpetuity]
+    return FinancialPlan(
+        debt=debt,
+        equity=equity,
+        schedule=schedule,
+        statement=statement,
+        working_capital=wc,
+        cash_flow=cash_flow,
+        investor_cash_flow=investor,
+        wacc=wacc,
+        perpetuity=perpetuity,
+        project_flows_with_perpetuity=project_flows,
+        investor_flows_with_perpetuity=investor_flows,
+        net_present_value=net_present_value(wacc, project_flows),
+        project_irr=internal_rate_of_return(project_flows),
+        investor_irr=internal_rate_of_return(investor_flows),
+    )
+
+
+__all__ = [
+    "CashFlowConvention",
+    "TEXTBOOK",
+    "WORKBOOK_2016",
+    "FreeCashFlow",
+    "free_cash_flow",
+    "perpetuity_value",
+    "simple_wacc",
+    "PlanInputs",
+    "FinancialPlan",
+    "financial_plan",
+]

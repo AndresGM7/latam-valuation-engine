@@ -1,0 +1,513 @@
+{
+  "workbook": {
+    "file_name": "PlaneaciónFra CANVAS.xlsm",
+    "sha256": "483542c4d5ec41094050ee69ef106c03c7ba153a64316e5bb2e60b68291a6332",
+    "run": "Values cached in the file by its last recalculation before saving. The workbook draws random numbers on every recalculation; this record freezes that one draw.",
+    "distribution": "The workbook is not distributed with the repository. Only numbers, cell addresses and formula texts are recorded here."
+  },
+  "units": "Currency units of the workbook (Colombian pesos) per year; rates and shares as fractions; days as days.",
+  "years": "Sequences of five values are years 1 to 5. Sequences of six values are years 0 to 5.",
+  "rounding": "None. Values are the IEEE-754 doubles stored by Excel.",
+  "tolerance": {
+    "relative": 1e-09,
+    "absolute": 1e-06,
+    "applies_to": "every component",
+    "reason": "Same formulas in double precision; only the order of floating-point operations differs."
+  },
+  "independent_recomputation": {
+    "method": "Every output was recomputed from the inputs with plain arithmetic written from the cell formulas, independently of Excel and of the Python port, before being accepted.",
+    "largest_relative_difference": 1.2328880478627263e-15
+  },
+  "inputs": {
+    "revenue": {
+      "cells": "Patrones-CANVAS!C69:G69",
+      "value": [
+        41039206,
+        93180413,
+        52035949,
+        87596760,
+        41031288
+      ]
+    },
+    "variable_cost": {
+      "cells": "Patrones-CANVAS!C76:G76",
+      "value": [
+        16415071,
+        37271296,
+        20813462,
+        35038704,
+        16411896
+      ]
+    },
+    "production_salaries": {
+      "cells": "PyG!C8:G8",
+      "value": [
+        6060385.714285715,
+        6425342.142,
+        6844402.956501241,
+        7325016.932106758,
+        7876004.705739828
+      ]
+    },
+    "production_depreciation": {
+      "cells": "Patrones-CANVAS!G52:K52",
+      "value": [
+        300000,
+        300000,
+        300000,
+        220000,
+        220000
+      ]
+    },
+    "admin_salaries": {
+      "cells": "PyG!C13:G13",
+      "value": [
+        9162857.142857144,
+        9714644.4,
+        10348233.507768001,
+        11074886.46468347,
+        11907939.424556961
+      ]
+    },
+    "admin_depreciation": {
+      "cells": "Patrones-CANVAS!G53:K53",
+      "value": [
+        300000,
+        300000,
+        300000,
+        220000,
+        220000
+      ]
+    },
+    "other_admin_expenses": {
+      "cells": "Patrones-CANVAS!C94:G94",
+      "value": [
+        405146,
+        471926,
+        316321,
+        160112,
+        123352
+      ]
+    },
+    "sales_salaries": {
+      "cells": "PyG!C18:G18",
+      "value": [
+        11095714.285714287,
+        11763898.200000001,
+        12531139.640604002,
+        13411076.266167214,
+        14419857.422908314
+      ]
+    },
+    "distribution_channels": {
+      "cells": "PyG!C19:G19",
+      "value": [
+        210148.27673773412,
+        570326.6623124344,
+        370530.8789745008,
+        711344.4786803761,
+        374232.8832638474
+      ]
+    },
+    "communication_channels": {
+      "cells": "PyG!C20:G20",
+      "value": [
+        1566580.5756666667,
+        3340706.173624796,
+        1763364.0042096828,
+        3339168.8030893034,
+        1586566.392628067
+      ]
+    },
+    "sales_depreciation": {
+      "cells": "Patrones-CANVAS!G54:K54",
+      "value": [
+        900000,
+        900000,
+        900000,
+        660000,
+        660000
+      ]
+    },
+    "other_sales_expenses": {
+      "cells": "Patrones-CANVAS!C95:G95",
+      "value": [
+        237048,
+        267212,
+        335557,
+        346282,
+        331691
+      ]
+    },
+    "tax_rate": {
+      "cells": "Patrones-CANVAS!C6:G6",
+      "value": [
+        0.3,
+        0.3476730645491409,
+        0.3138812886181904,
+        0.3009481953949708,
+        0.31007523747114446
+      ]
+    },
+    "receivable_days": {
+      "cells": "KTNO!D9",
+      "value": 6
+    },
+    "receivable_share": {
+      "cells": "KTNO!D14",
+      "value": 0.15
+    },
+    "inventory_days": {
+      "cells": "KTNO!D11",
+      "value": 13
+    },
+    "payable_days": {
+      "cells": "KTNO!D10",
+      "value": 32
+    },
+    "payable_share": {
+      "cells": "KTNO!D15",
+      "value": 0.5
+    },
+    "initial_capex": {
+      "cells": "sum of Patrones-CANVAS!D45:D49",
+      "value": 15700000
+    },
+    "debt_share": {
+      "cells": "Panel!D36",
+      "value": 0.8
+    },
+    "loan_rate": {
+      "cells": "Credito!C6",
+      "value": 0.1915
+    },
+    "loan_years": {
+      "cells": "Credito!C5",
+      "value": 5
+    },
+    "cost_of_equity": {
+      "cells": "Panel!D44",
+      "value": 0.3
+    },
+    "terminal_growth": {
+      "cells": "FCL!C20",
+      "value": 0.03
+    }
+  },
+  "outputs": {
+    "credit_principal": {
+      "cells": "Credito!C4",
+      "formula": "FCL!D26",
+      "values": 12532644.605333334
+    },
+    "credit_payment": {
+      "cells": "Credito!C7",
+      "formula": "=+PMT(C6,C5,-C4)",
+      "values": 4112536.9132788144
+    },
+    "credit_balance": {
+      "cells": "Credito!C17:C21",
+      "formula": "=+C16-F17",
+      "values": [
+        10820109.133975852,
+        8779623.119853415,
+        6348384.03402653,
+        3451562.663263796,
+        0
+      ]
+    },
+    "credit_interest": {
+      "cells": "Credito!E17:E21",
+      "formula": "=+C16*$C$6",
+      "values": [
+        2400001.4419213333,
+        2072050.8991563758,
+        1681297.827451929,
+        1215715.5425160804,
+        660974.2500150169
+      ]
+    },
+    "credit_principal_repaid": {
+      "cells": "Credito!F17:F21",
+      "formula": "=+D17-E17",
+      "values": [
+        1712535.471357481,
+        2040486.0141224386,
+        2431239.0858268854,
+        2896821.3707627337,
+        3451562.6632637978
+      ]
+    },
+    "gross_profit": {
+      "cells": "PyG!C10:G10",
+      "formula": "=+C6-SUM(C7:C9)",
+      "values": [
+        18263749.285714284,
+        49183774.858,
+        24078084.04349876,
+        45013039.067893244,
+        16523387.294260174
+      ]
+    },
+    "admin_expenses": {
+      "cells": "PyG!C12:G12",
+      "formula": "=+SUM(C13:C15)",
+      "values": [
+        9868003.142857144,
+        10486570.4,
+        10964554.507768001,
+        11454998.46468347,
+        12251291.424556961
+      ]
+    },
+    "sales_expenses": {
+      "cells": "PyG!C17:G17",
+      "formula": "=+SUM(C18:C22)",
+      "values": [
+        14009491.138118688,
+        16842143.03593723,
+        15900591.523788186,
+        18467871.547936894,
+        17372347.69880023
+      ]
+    },
+    "operating_profit": {
+      "cells": "PyG!C23:G23",
+      "formula": "=+C10-C12-C17",
+      "values": [
+        -5613744.995261548,
+        21855061.422062773,
+        -2787061.988057429,
+        15090169.055272885,
+        -13100251.829097016
+      ]
+    },
+    "profit_before_tax": {
+      "cells": "PyG!C26:G26",
+      "formula": "=+C23-C25",
+      "values": [
+        -8013746.437182881,
+        19783010.522906397,
+        -4468359.815509358,
+        13874453.512756804,
+        -13761226.079112032
+      ]
+    },
+    "taxes": {
+      "cells": "PyG!C28:G28",
+      "formula": "=+IF(C26<=0,0,C26*'Patrones-CANVAS'!C6)",
+      "values": [
+        0,
+        6878019.894506769,
+        0,
+        4175491.746755574,
+        0
+      ]
+    },
+    "net_income": {
+      "cells": "PyG!C29:G29",
+      "formula": "=+C26-C28",
+      "values": [
+        -8013746.437182881,
+        12904990.628399627,
+        -4468359.815509358,
+        9698961.76600123,
+        -13761226.079112032
+      ]
+    },
+    "receivables": {
+      "cells": "KTNO!D18:H18",
+      "formula": "=+(D5*D14)/(360/D9)",
+      "values": [
+        102598.01499999998,
+        232951.0325,
+        130089.8725,
+        218991.9,
+        102578.22
+      ]
+    },
+    "inventory": {
+      "cells": "KTNO!D19:H19",
+      "formula": "=+D6/(360/D11)",
+      "values": [
+        592766.4527777778,
+        1345907.911111111,
+        751597.2388888889,
+        1265286.5333333332,
+        592651.7999999999
+      ]
+    },
+    "payables": {
+      "cells": "KTNO!D20:H20",
+      "formula": "=+(D6*D15)/(360/D10)",
+      "values": [
+        729558.7111111111,
+        1656502.0444444444,
+        925042.7555555556,
+        1557275.7333333334,
+        729417.6
+      ]
+    },
+    "net_working_capital": {
+      "cells": "KTNO!D21:H21",
+      "formula": "=+D18+D19-D20",
+      "values": [
+        -34194.24333333329,
+        -77643.10083333333,
+        -43355.644166666665,
+        -72997.30000000028,
+        -34187.580000000075
+      ]
+    },
+    "working_capital_increments": {
+      "cells": "KTNO!C23:H23",
+      "formula": "=+E21-C24",
+      "values": [
+        -34194.24333333329,
+        -43448.85750000004,
+        34287.456666666665,
+        -29641.655833333614,
+        38809.720000000205,
+        34187.580000000075
+      ]
+    },
+    "ebitda": {
+      "cells": "FCL!C5:H5",
+      "formula": "=+PyG!C23+'Patrones-CANVAS'!G50+Credito!C25",
+      "values": [
+        0,
+        -2401209.523904067,
+        25395547.43618521,
+        1144177.0977694564,
+        19086990.42603562,
+        -8548689.165833218
+      ]
+    },
+    "fcl_taxes": {
+      "cells": "FCL!C6:H6",
+      "formula": "=+PyG!C28",
+      "values": [
+        0,
+        0,
+        6878019.894506769,
+        0,
+        4175491.746755574,
+        0
+      ]
+    },
+    "gross_cash_flow": {
+      "cells": "FCL!C8:H8",
+      "formula": "=+D5-D6",
+      "values": [
+        0,
+        -2401209.523904067,
+        18517527.541678444,
+        1144177.0977694564,
+        14911498.679280046,
+        -8548689.165833218
+      ]
+    },
+    "fcl_working_capital_increment": {
+      "cells": "FCL!C9:H9",
+      "formula": "=+KTNO!H23*0",
+      "values": [
+        -34194.24333333329,
+        -43448.85750000004,
+        34287.456666666665,
+        -29641.655833333614,
+        38809.720000000205,
+        0
+      ]
+    },
+    "operating_cash_flow": {
+      "cells": "FCL!C11:H11",
+      "formula": "=+D8-D9",
+      "values": [
+        34194.24333333329,
+        -2357760.666404067,
+        18483240.085011777,
+        1173818.7536027902,
+        14872688.959280046,
+        -8548689.165833218
+      ]
+    },
+    "free_cash_flow": {
+      "cells": "FCL!C14:H14",
+      "formula": "=+C11+C12",
+      "values": [
+        -15665805.756666666,
+        -2357760.666404067,
+        18483240.085011777,
+        1173818.7536027902,
+        14872688.959280046,
+        -8548689.165833218
+      ]
+    },
+    "debt": {
+      "cells": "FCL!D26",
+      "formula": "=-C26*$C$14",
+      "values": 12532644.605333334
+    },
+    "equity": {
+      "cells": "FCL!D27",
+      "formula": "=-C27*$C$14",
+      "values": 3133161.1513333325
+    },
+    "wacc": {
+      "cells": "FCL!K17",
+      "formula": "=+(K20*L20*(1-M20))+(K21*L21)",
+      "values": 0.16724
+    },
+    "perpetuity": {
+      "cells": "FCL!F19",
+      "formula": "=+C21/(K17-C20)",
+      "values": -64158771.792540185
+    },
+    "investor_cash_flow": {
+      "cells": "FCL!C35:H35",
+      "formula": "=+D30+D31-D32+D33-D34",
+      "values": [
+        -3133161.151333332,
+        -5750297.147106482,
+        15091099.45774446,
+        -2410990.231044449,
+        11126019.444635063,
+        -12456274.331576314
+      ]
+    },
+    "project_flows_with_perpetuity": {
+      "cells": "FCL!C38:H38",
+      "formula": "=+H30+$F$19",
+      "values": [
+        -15665805.756666666,
+        -2357760.666404067,
+        18483240.085011777,
+        1173818.7536027902,
+        14872688.959280046,
+        -72707460.9583734
+      ]
+    },
+    "investor_flows_with_perpetuity": {
+      "cells": "FCL!C39:H39",
+      "formula": "=+H35+F19",
+      "values": [
+        -3133161.151333332,
+        -5750297.147106482,
+        15091099.45774446,
+        -2410990.231044449,
+        11126019.444635063,
+        -76615046.1241165
+      ]
+    },
+    "net_present_value": {
+      "cells": "FCL!G27",
+      "formula": "=+NPV(K17,D38:H38)+C38",
+      "values": -28925926.262374304
+    }
+  },
+  "excel_irr_cells": {
+    "note": "Excel's IRR returned an error for both series in this run.",
+    "FCL!G25 =IRR(C38:H38)": "#NUM!",
+    "FCL!G26 =IRR(C39:H39)": "#NUM!"
+  }
+}

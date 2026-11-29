@@ -643,6 +643,8 @@ def figures() -> dict:
             "vpn_p50": round(mc.vpn_p50, 4),
             "vpn_p95": round(mc.vpn_p95, 4),
             "prob_vpn_positive": round(mc.prob_exito_vpn_positivo(), 4),
+            "tir_mean_over_unique_samples": mc.summary()["tir_proyecto"]["mean"],
+            "share_without_unique_tir": round(mc.share_without_unique_tir, 4),
         },
         "cases": cases,
     }

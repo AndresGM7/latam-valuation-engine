@@ -404,7 +404,7 @@ footer {
       <div class="feature">
         <div class="feature-icon">⚡</div>
         <h3>Vectorized Monte Carlo DCF</h3>
-        <p>Project NPV over a five-year horizon with triangular distributions. About 11 ms for 100,000 iterations on an Apple M2 (method and script in the repository).</p>
+        <p>Project NPV with an internal rate of return per sample, or enterprise value with a terminal value: two separate modes. About 67 ms for 100,000 iterations on an Apple M2 (method and script in the repository).</p>
       </div>
       <div class="feature">
         <div class="feature-icon">📋</div>
@@ -541,9 +541,9 @@ docker run -p 8000:8000 latam-valuation-engine
   "vpn_p50": 103.3106,
   "vpn_p95": 160.4792,
   "prob_vpn_positivo": 1.0,
-  "prob_tir_supera_wacc": 0.4794,
-  "tir_proyecto_mean": 0.1171,
-  "tir_inversionista_mean": 0.1171,
+  "prob_tir_supera_wacc": 1.0,
+  "tir_proyecto_mean": 0.2214,
+  "tir_share_without_unique_root": 0.0,
   "n_iterations": 10000
 }</code></pre>
 <!-- END GENERATED: api-response -->

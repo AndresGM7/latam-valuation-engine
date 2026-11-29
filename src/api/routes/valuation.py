@@ -26,9 +26,11 @@ def dcf(req: DCFRequest) -> DCFResponse:
 
     The country default WACC is applied automatically. It is a U.S. dollar
     rate built from Damodaran's country risk premiums (not from EMBI), so the
-    cash flows must be in U.S. dollars. Returns mean, percentiles and the
-    probability of a positive NPV. The TIR outputs are a proxy, not a solved
-    internal rate of return.
+    cash flows must be in U.S. dollars. The result is a PROJECT net present
+    value over the horizon given: no terminal value is added. Returns mean,
+    percentiles and the probability of a positive NPV. The internal rate of
+    return is solved per sample over the whole sequence; `tir_proyecto_mean`
+    covers the samples with a unique rate and is null when there is none.
     """
     wacc_result = wacc_from_defaults(
         country=req.country,
@@ -71,8 +73,8 @@ def dcf(req: DCFRequest) -> DCFResponse:
         vpn_p95=result.vpn_p95,
         prob_vpn_positivo=result.prob_exito_vpn_positivo(),
         prob_tir_supera_wacc=result.prob_exito_tir_supera_wacc(wacc_result.wacc_pct),
-        tir_proyecto_mean=float(np.mean(result.tir_proy_samples)),
-        tir_inversionista_mean=float(np.mean(result.tir_inv_samples)),
+        tir_proyecto_mean=result.summary()["tir_proyecto"]["mean"],
+        tir_share_without_unique_root=result.share_without_unique_tir,
         n_iterations=result.n_iterations,
     )
 

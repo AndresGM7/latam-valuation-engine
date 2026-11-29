@@ -27,6 +27,29 @@ marked "in development"; both are left as they were.
 - `docs/ERRATA.md`, `docs/cases/Ecopetrol_2024.md`, `docs/cases/YPF_2024.md`
   and `scripts/benchmark_monte_carlo.py`.
 
+- `src/core/financiero/`: loan table, income statement, working capital and
+  free cash flow ported from the original workbook, with `financial_plan` to
+  run the chain. A golden test compares the port with one fixed run of the
+  workbook (`tests/golden/workbook_run_483542c4.json`: numbers, cell addresses
+  and formulas only). Two conventions: `TEXTBOOK` (default) and
+  `WORKBOOK_2016`, which reproduces three departures of the workbook.
+- `internal_rate_of_return`: solved over the complete sequence, with a stated
+  domain; reports `unique`, `none` or `multiple` and never picks among several
+  rates.
+- `run_monte_carlo_enterprise_value`: a separate mode with a Gordon-growth
+  terminal value.
+
+### Changed (Monte Carlo and API)
+- `run_monte_carlo` is documented as a project net present value without
+  terminal value. Its TIR samples are solved rates (NaN where a sample has no
+  unique rate), replacing a linear proxy.
+- `MonteCarloConfig` no longer accepts `tax_rate_pct` or the four `rotacion_*`
+  fields, which were ignored. `MonteCarloResult.tir_inv_samples` was removed:
+  the project mode has no financing, so it has no investor rate.
+- `POST /valuation/dcf`: `tir_inversionista_mean` was removed,
+  `tir_proyecto_mean` is a fraction or null, and
+  `tir_share_without_unique_root` was added.
+
 ### Changed (results change)
 - `DEFAULTS_2026` now quotes Damodaran's January 2026 edition for all seven
   countries, with row references. Mexico, Chile, Brazil, Peru and the United

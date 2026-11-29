@@ -5,7 +5,13 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from src.core.valuation import MonteCarloConfig, run_monte_carlo
+from src.core.valuation import (
+    MonteCarloConfig,
+    dcf_valuation,
+    internal_rate_of_return,
+    run_monte_carlo,
+    run_monte_carlo_enterprise_value,
+)
 
 
 class TestMonteCarloBasic:
@@ -15,7 +21,6 @@ class TestMonteCarloBasic:
         result = run_monte_carlo(flujos, cfg)
         assert result.vpn_samples.shape == (1000,)
         assert result.tir_proy_samples.shape == (1000,)
-        assert result.tir_inv_samples.shape == (1000,)
 
     def test_deterministic_with_same_seed(self):
         flujos = np.array([50.0, 70.0, 95.0, 120.0, 150.0])
@@ -84,9 +89,11 @@ class TestSummary:
         result = run_monte_carlo(flujos, cfg)
         s = result.summary(wacc_pct=15.0)
         assert "vpn" in s
+        assert s["mode"] == "project_npv_without_terminal_value"
         assert "tir_proyecto" in s
-        assert "tir_inversionista" in s
+        assert "tir_inversionista" not in s
         assert "prob_supera_wacc" in s["tir_proyecto"]
+        assert s["tir_proyecto"]["n_unique"] == 5000
 
 
 class TestMonteCarloInvariant:
@@ -122,3 +129,112 @@ class TestMonteCarloInvariant:
         )
         result = run_monte_carlo(flujos, cfg)
         np.testing.assert_allclose(result.vpn_mean, vpn_manual, atol=0.01)
+
+
+DEGENERATE = dict(
+    growth_revenue_pesimista=0.0, growth_revenue_probable=0.0, growth_revenue_optimista=0.0,
+    growth_costs_pesimista=0.0, growth_costs_probable=0.0, growth_costs_optimista=0.0,
+)
+FLOWS = np.array([50.0, 70.0, 95.0, 120.0, 150.0])
+
+
+class TestProjectModeInvariant:
+    """Fixed seed and degenerate distributions: every sample is the deterministic project NPV."""
+
+    def test_every_sample_equals_the_independent_discount_minus_the_investment(self):
+        cfg = MonteCarloConfig(n_iterations=500, wacc_pct=15.0, inversion_inicial=300.0, seed=7, **DEGENERATE)
+        result = run_monte_carlo(FLOWS, cfg)
+        expected = 50 / 1.15 + 70 / 1.15**2 + 95 / 1.15**3 + 120 / 1.15**4 + 150 / 1.15**5 - 300.0
+        np.testing.assert_allclose(result.vpn_samples, np.full(500, expected), rtol=1e-12)
+
+    def test_no_terminal_value_is_added(self):
+        """The project NPV is far below the enterprise value of the same flows."""
+        cfg = MonteCarloConfig(n_iterations=10, wacc_pct=15.0, inversion_inicial=0.0, seed=7, **DEGENERATE)
+        project = run_monte_carlo(FLOWS, cfg).vpn_samples[0]
+        enterprise = run_monte_carlo_enterprise_value(FLOWS, cfg, terminal_growth_pct=2.0).ev_samples[0]
+        assert enterprise - project == pytest.approx(150.0 * 1.02 / (0.15 - 0.02) / 1.15**5)
+
+    def test_config_has_no_tax_or_turnover_inputs(self):
+        """Release v0.2 accepted these fields and ignored them."""
+        for name in ("tax_rate_pct", "rotacion_cxc_min_dias", "rotacion_cxp_max_dias"):
+            with pytest.raises(TypeError, match="unexpected keyword"):
+                MonteCarloConfig(**{name: 30})
+
+
+class TestProjectModeIRR:
+    def test_degenerate_sample_equals_the_solved_rate_of_the_full_sequence(self):
+        cfg = MonteCarloConfig(n_iterations=50, wacc_pct=15.0, inversion_inicial=300.0, seed=7, **DEGENERATE)
+        result = run_monte_carlo(FLOWS, cfg)
+        exact = internal_rate_of_return([-300.0, *FLOWS]).rate
+        np.testing.assert_allclose(result.tir_proy_samples, np.full(50, exact), atol=1e-9)
+        assert (result.n_tir_unique, result.n_tir_none, result.n_tir_several_sign_changes) == (50, 0, 0)
+
+    def test_rate_exceeds_the_discount_rate_exactly_when_the_npv_is_positive(self):
+        """For flows with one sign change, TIR > WACC and VPN > 0 are the same event."""
+        cfg = MonteCarloConfig(n_iterations=4000, wacc_pct=20.0, inversion_inicial=330.0, seed=3)
+        result = run_monte_carlo(FLOWS, cfg)
+        assert result.n_tir_unique == 4000
+        assert 0.0 < result.prob_exito_vpn_positivo() < 1.0
+        np.testing.assert_array_equal(result.tir_proy_samples > 0.20, result.vpn_samples > 0)
+
+    def test_without_an_investment_there_is_no_rate(self):
+        cfg = MonteCarloConfig(n_iterations=200, wacc_pct=15.0, inversion_inicial=0.0, seed=7)
+        result = run_monte_carlo(FLOWS, cfg)
+        assert np.isnan(result.tir_proy_samples).all()
+        assert (result.n_tir_unique, result.n_tir_none) == (0, 200)
+        assert result.share_without_unique_tir == 1.0
+        assert result.prob_exito_tir_supera_wacc(15.0) == 0.0
+        assert result.summary(15.0)["tir_proyecto"]["mean"] is None
+
+    def test_several_sign_changes_are_counted_and_no_rate_is_chosen(self):
+        flows = np.array([230.0, -132.0, 0.0, 0.0, 0.0])  # with -100 up front: roots at 10% and 20%
+        cfg = MonteCarloConfig(n_iterations=20, wacc_pct=15.0, inversion_inicial=100.0, seed=7, **DEGENERATE)
+        result = run_monte_carlo(flows, cfg)
+        assert np.isnan(result.tir_proy_samples).all()
+        assert result.n_tir_several_sign_changes == 20
+        assert internal_rate_of_return([-100.0, 230.0, -132.0]).status == "multiple"
+
+
+class TestEnterpriseValueMode:
+    def test_degenerate_sample_equals_the_deterministic_dcf(self):
+        cfg = MonteCarloConfig(n_iterations=100, wacc_pct=12.0, seed=7, **DEGENERATE)
+        result = run_monte_carlo_enterprise_value(FLOWS, cfg, terminal_growth_pct=2.5)
+        reference = dcf_valuation(
+            fcf_explicit=list(FLOWS), wacc_pct=12.0, terminal_growth_pct=2.5, net_debt=0.0, method="gordon_growth"
+        )
+        np.testing.assert_allclose(result.ev_samples, np.full(100, reference.enterprise_value), rtol=1e-12)
+
+    def test_terminal_value_is_a_gordon_perpetuity_on_the_last_flow(self):
+        cfg = MonteCarloConfig(n_iterations=100, wacc_pct=12.0, seed=7, **DEGENERATE)
+        result = run_monte_carlo_enterprise_value(FLOWS, cfg, terminal_growth_pct=2.5)
+        expected = 150.0 * 1.025 / (0.12 - 0.025) / 1.12**5
+        np.testing.assert_allclose(result.terminal_pv_samples, np.full(100, expected), rtol=1e-12)
+        np.testing.assert_allclose(result.ev_samples, result.explicit_pv_samples + result.terminal_pv_samples)
+
+    def test_terminal_value_of_each_random_sample_follows_its_own_last_flow(self):
+        cfg = MonteCarloConfig(n_iterations=2000, wacc_pct=12.0, seed=11)
+        result = run_monte_carlo_enterprise_value(FLOWS, cfg, terminal_growth_pct=2.5)
+        project = run_monte_carlo(FLOWS, cfg, inversion_inicial=0.0)
+        np.testing.assert_allclose(result.explicit_pv_samples, project.vpn_samples, rtol=1e-12)
+        assert result.ev_std > 0
+        assert 0.5 < result.terminal_share_mean < 0.95
+
+    def test_initial_investment_is_not_subtracted(self):
+        with_investment = MonteCarloConfig(n_iterations=10, wacc_pct=12.0, inversion_inicial=300.0, seed=7, **DEGENERATE)
+        without = MonteCarloConfig(n_iterations=10, wacc_pct=12.0, inversion_inicial=0.0, seed=7, **DEGENERATE)
+        a = run_monte_carlo_enterprise_value(FLOWS, with_investment, 2.5).ev_samples
+        b = run_monte_carlo_enterprise_value(FLOWS, without, 2.5).ev_samples
+        np.testing.assert_array_equal(a, b)
+
+    def test_discount_rate_must_exceed_terminal_growth(self):
+        cfg = MonteCarloConfig(n_iterations=10, wacc_pct=3.0, seed=7)
+        with pytest.raises(ValueError, match="must exceed"):
+            run_monte_carlo_enterprise_value(FLOWS, cfg, terminal_growth_pct=3.0)
+
+    def test_negative_last_flow_is_counted(self):
+        flows = np.array([50.0, 70.0, 95.0, 120.0, -10.0])
+        cfg = MonteCarloConfig(n_iterations=30, wacc_pct=12.0, seed=7, **DEGENERATE)
+        result = run_monte_carlo_enterprise_value(flows, cfg, terminal_growth_pct=2.5)
+        assert result.n_negative_terminal_value == 30
+        assert result.summary()["mode"] == "enterprise_value_with_terminal_value"
+

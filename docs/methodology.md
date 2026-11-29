@@ -76,34 +76,98 @@ else:
 That is the formula of the original VBA `Module1.TRIANGULAR()`, ported
 to NumPy.
 
-Timing: on an Apple M2 with Python 3.12.9 and NumPy 2.5.5, 100,000
-iterations over a five-year vector took a median of about 11 ms (21 timed
-calls after one warm-up, `time.perf_counter`). The figure depends on the
-machine; `scripts/benchmark_monte_carlo.py` prints the method, the timings and
-the environment.
+There are two modes, in two functions, and they answer different questions:
 
-Scope: `run_monte_carlo` simulates the net present value of a project over the
-explicit horizon. It adds no terminal value, varies only the growth of the
-cash flows, and does not use the tax rate or the turnover fields of its
-configuration. Its "TIR" outputs are a linear proxy, not a solved internal rate
-of return.
+| | `run_monte_carlo` | `run_monte_carlo_enterprise_value` |
+|---|---|---|
+| Result | Project net present value | Enterprise value |
+| Terminal value | None | Gordon growth on the last simulated flow |
+| Initial investment | Subtracted | Ignored |
+| Internal rate of return | One per sample, over the whole sequence | Not computed |
 
-## 3. Free Cash Flow → VPN
+What varies in both: the base flows are scaled by a random revenue growth path
+and a random cost growth path. Nothing else varies. Cost growth reduces the
+flow through a fixed factor of 0.1 that has no source; it is a stated
+simplification.
+
+Taxes and working-capital turnover have no effect in either mode, because
+neither has such an input: the flows passed in must already be free cash
+flows, after taxes and after the change in working capital. Build them with
+`src.core.financiero` to see the effect of a tax rate or of turnover days.
+
+Invariant of the project mode, enforced by a test: with a fixed seed and
+degenerate distributions every sample equals the independent discount of the
+explicit flows minus the initial investment.
+
+Timing: On an Apple M2 with Python 3.12.9 and NumPy 2.5.5, 100,000 iterations of the project mode took a median of about 67 ms, including one internal rate of return per sample (21 timed calls after one warm-up, `time.perf_counter`). The
+figure depends on the machine; `scripts/benchmark_monte_carlo.py` prints the
+method, the timings and the environment.
+
+## 3. Free cash flow, net present value and internal rate of return
 
 ```
-VPN = Σ FCF_year_n / (1 + WACC)^n − Initial_Investment        n = 1..5
+VPN = Σ FCF_year_n / (1 + rate)^n − Initial_Investment        n = 1..N
 ```
 
 `run_monte_carlo` takes the free cash flows as given and exposes `VPN_mean`,
-`VPN_p05`, `VPN_p50`, `VPN_p95` and `P(VPN > 0)`. Building those cash flows
-from an income statement (revenue, costs, taxes, working capital) is the part
-of the workbook that has not been ported yet.
+`VPN_p05`, `VPN_p50`, `VPN_p95` and `P(VPN > 0)`.
 
 For company scenarios, `src/core/valuation/cases.py` projects free cash flow
 from revenue, margin, depreciation, capital expenditure and working capital,
 and `dcf_valuation` adds a terminal value and the bridge to equity.
 
-## 4. Sources of truth
+**Internal rate of return (TIR).** `internal_rate_of_return` works on the
+complete sequence, initial investment included. Only rates between −99% and
++1,000% per period are admissible. The function reports one of three outcomes
+and never picks a rate arbitrarily:
+
+| Status | Meaning |
+|---|---|
+| `unique` | Exactly one admissible rate |
+| `none` | No admissible rate (Excel shows `#NUM!`) |
+| `multiple` | Several admissible rates; all are listed and none is chosen |
+
+In the Monte Carlo, a rate is reported only for samples whose flows change
+sign exactly once; the other samples are counted, not solved.
+
+## 4. The workbook's financial chain
+
+`src/core/financiero/` ports the chain of the original workbook:
+
+```
+loan table → income statement (PyG) → working capital (KTNO) → free cash flow (FCL)
+```
+
+`financial_plan` runs it end to end. The loan finances a share of the year-0
+outlay, its interest enters the income statement, working capital follows
+turnover days, and the free cash flow is valued with a perpetuity on the last
+year.
+
+**Golden test.** `tests/golden/workbook_run_483542c4.json` records one fixed
+run of the workbook (the values cached in the file whose SHA-256 starts with
+`483542c4`): 24 inputs and 31 outputs, each with its cell address and formula.
+Before being accepted, every output was recomputed from the inputs with
+arithmetic written from the cell formulas, independently of Excel and of the
+port; the largest relative difference was about 1e-15. The port must match
+every component within a relative tolerance of 1e-9. The workbook itself is
+not distributed.
+
+**Two conventions.** The workbook departs from a textbook free cash flow in
+three ways. The port reproduces them only under `WORKBOOK_2016`, which the
+golden test uses; the default, `TEXTBOOK`, does not:
+
+| | `WORKBOOK_2016` (as in the workbook) | `TEXTBOOK` (default) |
+|---|---|---|
+| EBITDA | Operating profit + depreciation + loan principal repaid | Operating profit + depreciation |
+| Taxes in the cash flow | Those of the income statement, after interest | Operating taxes, independent of financing |
+| Working capital in the last year | Recovery multiplied by zero | Recovered |
+
+Under `WORKBOOK_2016` the investor cash flow adds the interest tax shield on
+top of taxes that already reflect interest, so the shield is counted twice.
+In the recorded run both of Excel's `IRR` cells show `#NUM!`; the port reports
+`none` for both series.
+
+## 5. Sources of truth
 
 Macro snapshots live in `data/macro/{country}.yaml`, with a comment per field
 naming its origin.
@@ -114,13 +178,17 @@ come from the dated constants in `src/core/valuation/wacc.py`. Company
 scenarios keep their own inputs, each with source, locator and date, in
 `data/cases/` and `data/sources/sources.yaml`.
 
-## 5. Original VBA → Python port
+## 6. Original workbook → Python port
 
 | Original (VBA / XLSM) | New (Python) |
 |-----------------------|--------------|
 | `Module1.TRIANGULAR()` | `core.distributions.triangular_sample` |
 | `Module2.SIMULACION()` loop | `core.valuation.run_monte_carlo` (vectorized) |
-| Excel `PMT()` for amortización | not ported yet |
+| Sheet `Credito`, Excel `PMT()` | `core.financiero.fixed_payment`, `amortization_schedule` |
+| Sheet `PyG` | `core.financiero.income_statement` |
+| Sheet `KTNO` | `core.financiero.working_capital` |
+| Sheet `FCL` | `core.financiero.free_cash_flow`, `financial_plan` |
+| Excel `IRR()` | `core.valuation.internal_rate_of_return` |
 | Excel `=RAND()*(max-min)+min` | `numpy.random.uniform` |
 | Excel cell ranges | Pydantic models |
 | Hardcoded macros | CLI / API |

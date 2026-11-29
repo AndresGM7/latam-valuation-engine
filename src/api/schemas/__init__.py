@@ -74,8 +74,8 @@ class DCFResponse(BaseModel):
     vpn_p95: float
     prob_vpn_positivo: float
     prob_tir_supera_wacc: float
-    tir_proyecto_mean: float
-    tir_inversionista_mean: float
+    tir_proyecto_mean: float | None
+    tir_share_without_unique_root: float
     n_iterations: int
 
 

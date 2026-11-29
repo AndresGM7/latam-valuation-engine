@@ -182,8 +182,8 @@ export function ResultsStep() {
         />
         <StatTile
           label="TIR proyecto (mean)"
-          value={`${dcf.tir_proyecto_mean.toFixed(2)}%`}
-          hint={`TIR inversionista: ${dcf.tir_inversionista_mean.toFixed(2)}%`}
+          value={dcf.tir_proyecto_mean === null ? "n/a" : `${(dcf.tir_proyecto_mean * 100).toFixed(2)}%`}
+          hint={`Sin TIR única: ${(dcf.tir_share_without_unique_root * 100).toFixed(1)}% de las muestras`}
         />
       </div>
 

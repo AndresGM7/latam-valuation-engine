@@ -71,8 +71,8 @@ export interface DCFResponse {
   vpn_p95: number;
   prob_vpn_positivo: number;
   prob_tir_supera_wacc: number;
-  tir_proyecto_mean: number;
-  tir_inversionista_mean: number;
+  tir_proyecto_mean: number | null;
+  tir_share_without_unique_root: number;
   n_iterations: number;
 }
 
