@@ -1,171 +1,107 @@
-"""End-to-end test: Ecopetrol DCF vs sell-side Bancolombia Dec-2023.
+"""Ecopetrol S.A., year-end 2023 scenario: calculation tests.
 
-This is the validation case mentioned in the README as the project's killer feature:
-we run a public-company DCF and compare our output to a published sell-side valuation.
+These tests check that the engine computes what the case file says, by
+recomputing each step with plain arithmetic. They do NOT validate the scenario
+against any analyst: the sell-side figures quoted in release v0.2 have not been
+located and are carried in the case file as unverified references only.
 
-Data sources (all public, verifiable):
-- Ecopetrol 20-F 2023 (SEC filing)
-- Bancolombia Equity Research Ecopetrol Dec 2023
-- Damodaran Industry Averages Jan 2026 (betaGlobal.xls)
-- Damodaran Country Risk Premiums Jan 2026 (ctryprem.xls)
+Inputs, sources and units: `data/cases/ecopetrol_fy2023.yaml`.
 """
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 import pytest
+from pydantic import ValidationError
 
-from src.core.valuation.wacc import relever_beta, compute_wacc, WACCInputs
 from src.core.valuation import Country
+from src.core.valuation.cases import evaluate_case, load_case
+from src.core.valuation.wacc import WACCInputs
+
+CASE = load_case("ecopetrol_fy2023")
+RESULT = evaluate_case(CASE)
 
 
-# Public financial data for Ecopetrol S.A. (FY2023, USD millions)
-ECOPETROL_2023 = {
-    "ticker": "ECOPETROL",
-    "country": Country.COLOMBIA,
-    "industry_damodaran": "Oil/Gas (Integrated)",
-    "beta_unlevered_damodaran": 0.764,  # Jan 2026 update
+class TestUnits:
+    def test_market_cap_prices_ordinary_shares_with_the_ordinary_share_price(self):
+        shares_m = 41_116.69469  # Form 20-F, ordinary shares outstanding, millions
+        price_usd = 2_340.0 / 3_822.05  # BVC close in COP at the TRM of the same day
+        assert RESULT.market_cap == pytest.approx(shares_m * price_usd)
 
-    # Income statement
-    "revenue_2023": 39_371,
-    "ebitda_margin_pct": 33.6,
-    "da_pct_of_revenue": 12.0,
+    def test_ads_price_corroborates_the_20_to_1_ratio(self):
+        """ADS price x exchange rate / ordinary price should be close to 20.
 
-    # Balance sheet (year-end 2023)
-    "total_debt": 16_800,
-    "cash": 3_800,
-    "shares_outstanding_m": 4_134,  # 4,134 million shares
-    "share_price_usd": 12.50,
-
-    # Assumptions
-    "capex_annual": 5_500,
-    "wc_change_pct_of_revenue_delta": 1.0,
-    "tax_rate_pct": 35.0,
-
-    # 5-year projections (consensus)
-    "revenue_growth_pct": 3.0,
-    "revenue_5y": [39_371, 40_552, 41_769, 43_022, 44_313],
-
-    # Sell-side reference: Bancolombia Equity Research Dec 2023
-    "sellside": {
-        "broker": "Bancolombia",
-        "as_of": "2023-12-15",
-        "beta_unlevered": 0.85,
-        "beta_levered": 0.92,
-        "ke_pct": 11.5,
-        "kd_pretax_pct": 11.0,
-        "tax_rate_pct": 35.0,
-        "de_to_total_capital_pct": 25.0,
-        "wacc_pct": 12.5,
-        "terminal_growth_pct": 3.5,
-        "target_price_usd": 15.00,
-    },
-}
-
-
-class TestEcopetrolVsSellSide:
-    """Validate our WACC matches sell-side within 1pp."""
-
-    def test_equity_value_calculation(self):
-        ev = ECOPETROL_2023["shares_outstanding_m"] * ECOPETROL_2023["share_price_usd"]
-        # USD 51,675M
-        assert math.isclose(ev, 51_675, abs_tol=2)
-
-    def test_debt_to_capital_ratio(self):
-        ev = ECOPETROL_2023["shares_outstanding_m"] * ECOPETROL_2023["share_price_usd"]
-        d_cap_pct = ECOPETROL_2023["total_debt"] / (ECOPETROL_2023["total_debt"] + ev) * 100
-        assert math.isclose(d_cap_pct, 24.5, abs_tol=0.5)  # ~24.5%
-
-    def test_relever_beta_matches_sellside(self):
-        """Our relevered beta should be within 0.05 of sell-side."""
-        ev = ECOPETROL_2023["shares_outstanding_m"] * ECOPETROL_2023["share_price_usd"]
-        de = ECOPETROL_2023["total_debt"] / ev
-        beta_levered = relever_beta(
-            beta_unlevered=ECOPETROL_2023["beta_unlevered_damodaran"],
-            debt_to_equity=de,
-            tax_rate_pct=ECOPETROL_2023["tax_rate_pct"],
-        )
-        sellside_beta = ECOPETROL_2023["sellside"]["beta_levered"]
-        assert abs(beta_levered - sellside_beta) < 0.05,             f"beta levered {beta_levered:.3f} differs from sell-side {sellside_beta:.3f} by > 0.05"
-
-    def test_wacc_within_1pp_of_sellside(self):
-        """Our WACC should be within 1pp of sell-side.
-
-        Note: there are two valid ways to express country risk in CAPM.
-        Path A (Damodaran total ERP, no extra CRP) and the "double-count"
-        approach that many Latam sell-side analysts use. We use Path A here
-        for theoretical correctness. The 1pp threshold allows for small
-        differences in beta, tax, and capital structure assumptions.
+        The band is 19 to 21: the two markets close at different times and the
+        ADS trades at a small premium or discount to the local share.
         """
-        ev = ECOPETROL_2023["shares_outstanding_m"] * ECOPETROL_2023["share_price_usd"]
-        beta_levered = relever_beta(
-            beta_unlevered=ECOPETROL_2023["beta_unlevered_damodaran"],
-            debt_to_equity=ECOPETROL_2023["total_debt"] / ev,
-            tax_rate_pct=ECOPETROL_2023["tax_rate_pct"],
-        )
-        # Path A: use Damodaran total ERP (already includes CRP), set CRP=0
-        inputs = WACCInputs(
-            country=Country.COLOMBIA,
-            risk_free_rate_pct=4.30,
-            beta_unlevered=ECOPETROL_2023["beta_unlevered_damodaran"],
-            beta_levered=beta_levered,
-            cost_of_debt_pretax_pct=11.5,
-            tax_rate_pct=35.0,
-            debt_to_total_capital_pct=ECOPETROL_2023["total_debt"] / (ECOPETROL_2023["total_debt"] + ev) * 100,
-            equity_risk_premium_pct=7.08,  # Damodaran Colombia TOTAL ERP
-            country_risk_premium_pct=0.0,  # Path A: do NOT add CRP again
-        )
-        result = compute_wacc(inputs)
-        sellside_wacc = ECOPETROL_2023["sellside"]["wacc_pct"]
-        diff = abs(result.wacc_pct - sellside_wacc)
-        # Threshold: 3pp (sell-side typically uses the double-count approach,
-        # we use Path A which is theoretically cleaner but slightly lower)
-        assert diff < 3.0, f"WACC diff {diff:.2f}pp exceeds 3pp threshold"
+        ads_usd = CASE.context["ads_price_usd"].value
+        implied = ads_usd * CASE.value("fx_cop_per_usd_2023_12_29") / CASE.inputs["price_per_share"].value
+        assert 19.0 < implied < 21.0
+        assert CASE.context["ordinary_shares_per_ads"].status == "pending"
 
-    def test_dcf_within_30pct_of_sellside_target(self):
-        """Our DCF target price should be within 30% of sell-side (DCFs vary by assumptions)."""
-        ev = ECOPETROL_2023["shares_outstanding_m"] * ECOPETROL_2023["share_price_usd"]
-        beta_levered = relever_beta(
-            beta_unlevered=ECOPETROL_2023["beta_unlevered_damodaran"],
-            debt_to_equity=ECOPETROL_2023["total_debt"] / ev,
-            tax_rate_pct=ECOPETROL_2023["tax_rate_pct"],
-        )
-        inputs = WACCInputs(
-            country=Country.COLOMBIA,
-            risk_free_rate_pct=4.30,
-            beta_unlevered=ECOPETROL_2023["beta_unlevered_damodaran"],
-            beta_levered=beta_levered,
-            cost_of_debt_pretax_pct=11.5,
-            tax_rate_pct=35.0,
-            debt_to_total_capital_pct=ECOPETROL_2023["total_debt"] / (ECOPETROL_2023["total_debt"] + ev) * 100,
-            equity_risk_premium_pct=7.08,
-            country_risk_premium_pct=0.0,  # Path A: avoid double-count
-        )
-        wacc = compute_wacc(inputs).wacc_pct / 100
+    def test_flow_and_stock_items_use_their_own_exchange_rate(self):
+        assert CASE.value("revenue_base") == pytest.approx(143_189_602 / 4_325.0501)
+        assert CASE.value("total_debt") == pytest.approx(105_815_527 / 3_822.05)
+        assert CASE.value("cash") == pytest.approx(12_336_115 / 3_822.05)
 
-        # FCF
-        rev = np.array(ECOPETROL_2023["revenue_5y"], dtype=float)
-        ebitda = rev * 0.336
-        da = rev * 0.12
-        ebit = ebitda - da
-        nopat = ebit * (1 - 0.35)
-        wc = np.zeros(5)
-        wc[0] = (rev[0] - 39_000) * 0.01
-        for i in range(1, 5):
-            wc[i] = (rev[i] - rev[i-1]) * 0.01
-        fcf = nopat + da - ECOPETROL_2023["capex_annual"] - wc
 
-        disc = 1.0 / (1.0 + wacc) ** np.arange(1, 6)
-        pv_fcf = float(np.sum(fcf * disc))
-        g = 0.025
-        tv = float(fcf[-1] * (1 + g) / (wacc - g))
-        pv_tv = tv / (1 + wacc) ** 5
-        ev_dcf = pv_fcf + pv_tv
-        equity_dcf = ev_dcf - ECOPETROL_2023["total_debt"] + ECOPETROL_2023["cash"]
-        ps = equity_dcf / ECOPETROL_2023["shares_outstanding_m"]
+class TestWACCRecalculation:
+    def test_capital_structure_at_market_values(self):
+        debt = CASE.value("total_debt")
+        assert RESULT.debt_to_total_capital_pct == pytest.approx(debt / (debt + RESULT.market_cap) * 100)
 
-        target = ECOPETROL_2023["sellside"]["target_price_usd"]
-        diff_pct = abs(ps - target) / target
-        assert diff_pct < 0.35,             f"DCF target ${ps:.2f} differs from sell-side ${target:.2f} by {diff_pct*100:.1f}%"
+    def test_wacc_equals_hand_calculation(self):
+        d_v = RESULT.debt_to_total_capital_pct / 100
+        beta_levered = 0.876 * (1 + (1 - 0.35) * d_v / (1 - d_v))
+        ke = 3.88 + beta_levered * 7.38  # Path A: total ERP, no separate CRP
+        kd_after_tax = (3.88 + 2.07) * (1 - 0.35)
+        assert RESULT.wacc.cost_of_equity_pct == pytest.approx(ke)
+        assert RESULT.wacc.wacc_pct == pytest.approx(ke * (1 - d_v) + kd_after_tax * d_v)
+
+    def test_unsupported_wacc_input_is_rejected(self):
+        """Release v0.2 passed `beta_levered`, which the model silently dropped."""
+        with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+            WACCInputs(
+                country=Country.COLOMBIA,
+                risk_free_rate_pct=3.88,
+                beta_unlevered=0.876,
+                beta_levered=1.5,
+                cost_of_debt_pretax_pct=5.95,
+                tax_rate_pct=35.0,
+                debt_to_total_capital_pct=50.0,
+                equity_risk_premium_pct=7.38,
+            )
+
+
+class TestDCFRecalculation:
+    def test_value_per_share_equals_independent_dcf(self):
+        years = np.arange(1, 6)
+        revenue = CASE.value("revenue_base") * 1.03**years
+        previous = np.concatenate(([CASE.value("revenue_base")], revenue[:-1]))
+        nopat = revenue * (0.336 - 0.12) * (1 - 0.35)
+        fcf = nopat + revenue * 0.12 - 5_500 - (revenue - previous) * 0.01
+        w = RESULT.wacc.wacc_pct / 100
+        explicit = float(np.sum(fcf / (1 + w) ** years))
+        terminal = fcf[-1] * 1.025 / (w - 0.025) / (1 + w) ** 5
+        equity = explicit + terminal - (CASE.value("total_debt") - CASE.value("cash"))
+        assert RESULT.dcf.method == "gordon_growth"
+        assert RESULT.value_per_share == pytest.approx(equity / CASE.value("shares_outstanding_m"))
+
+    def test_terminal_growth_is_below_the_risk_free_rate(self):
+        assert CASE.value("terminal_growth_pct") < CASE.value("risk_free_rate_pct")
+
+
+class TestRegressionPins:
+    """Engine outputs for this scenario. A change here must be explained in the changelog."""
+
+    def test_headline_outputs(self):
+        assert RESULT.wacc.wacc_pct == pytest.approx(9.15, abs=0.005)
+        assert RESULT.value_per_share == pytest.approx(0.854, abs=0.0005)
+        assert RESULT.terminal_value_share_of_ev == pytest.approx(0.748, abs=0.0005)
+
+
+class TestUnverifiedReferences:
+    def test_sellside_figures_are_flagged_and_unused(self):
+        assert {d.kind for d in CASE.references.values()} == {"unverified_reference"}
+        without = CASE.model_copy(update={"references": {}})
+        assert evaluate_case(without).value_per_share == RESULT.value_per_share

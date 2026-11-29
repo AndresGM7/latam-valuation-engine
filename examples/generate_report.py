@@ -1,10 +1,14 @@
-"""Generate the v0.2 Latam DCF validation PDF.
+"""Reproduce the historical v0.2 report (superseded).
+
+The inputs and conclusions below are those of release v0.2, kept unchanged so
+the historical PDF stays reproducible. Several of them are not supported by
+evidence: see docs/ERRATA.md. Current, sourced scenarios are in data/cases/.
 
 Run from the project root:
-    python examples/generate_report.py
+    python examples/generate_report.py [output.pdf]
 
-Produces:
-    reports/latam_valuation_report_v0.2.pdf
+Without an argument it writes to reports/reproduced_v0.2_report.pdf, so the
+published reports/latam_valuation_report_v0.2.pdf is never overwritten.
 """
 from __future__ import annotations
 
@@ -105,7 +109,7 @@ YPF = {
 def main() -> Path:
     out_dir = ROOT / "reports"
     out_dir.mkdir(exist_ok=True)
-    out_path = out_dir / "latam_valuation_report_v0.2.pdf"
+    out_path = Path(sys.argv[1]) if len(sys.argv) > 1 else out_dir / "reproduced_v0.2_report.pdf"
     generate_valuation_report(
         str(out_path),
         companies_data=[ECOPETROL, YPF],

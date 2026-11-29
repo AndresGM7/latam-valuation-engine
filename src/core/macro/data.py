@@ -44,7 +44,7 @@ class MacroSnapshot(BaseModel):
     inflation_expectations_1y_pct: float = Field(..., description="Market expectations, 1Y")
     inflation_expectations_2y_pct: float = Field(..., description="Market expectations, 2Y")
     reference_rate_pct: float = Field(..., description="Central bank policy rate")
-    embi_spread_bps: float = Field(..., description="EMBI spread over US Treasury, basis points")
+    embi_spread_bps: float = Field(..., description="Sovereign spread in basis points. The shipped YAML files hold Damodaran spreads, not EMBI readings")
     country_risk_premium_pct: float = Field(0.0, description="Damodaran-style country risk premium")
     equity_risk_premium_pct: float = Field(0.0, description="Damodaran total ERP (mature + CRP)")
     fx_rate_to_usd: float = Field(..., description="Local currency per USD")

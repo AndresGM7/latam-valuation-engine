@@ -7,7 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Company scenarios as structured data: `data/cases/*.yaml` and the source
+  registry `data/sources/sources.yaml`, loaded and evaluated by
+  `src/core/valuation/cases.py`. Every input is a fact (source, locator, date),
+  a labelled assumption or an unverified reference; unverified references
+  cannot enter a calculation.
+- `convert_rate_between_currencies`, to restate a discount rate with the
+  inflation differential.
+- `docs/ERRATA.md`, `docs/cases/Ecopetrol_2024.md`, `docs/cases/YPF_2024.md`
+  and `scripts/benchmark_monte_carlo.py`.
+
+### Changed (results change)
+- `DEFAULTS_2026` now quotes Damodaran's January 2026 edition for all seven
+  countries, with row references. Mexico, Chile, Brazil, Peru and the United
+  States previously held values that matched no edition checked. The risk-free
+  rate is the U.S. Treasury 10-year yield of 2025-12-31 (4.18%, was 4.30%).
+- The default cost of debt is a dollar rate (risk-free rate plus the sovereign
+  default spread). It was a local-currency lending rate marked as a
+  placeholder, mixed with a dollar cost of equity.
+  Example (unlevered beta 1.2, 30% debt): Colombia 14.01% -> 11.71%,
+  Argentina 26.76% -> 19.95%, United States 10.73% -> 8.99%.
+- `INDUSTRY_BETAS` matches Damodaran's January 2026 global file for 59
+  industries. Sixteen rows differed (Oil/Gas (Integrated) was 0.764, the file
+  says 0.593) and "Retail (Online)" is not in that file and was removed.
+- The Ecopetrol, YPF and WALMEX cases were rebuilt from primary sources with
+  inputs dated at the end of 2023. Value per share: Ecopetrol USD 14.04 (unit
+  undefined) -> USD 0.854 per ordinary share; YPF USD -14.67 -> USD -10.66;
+  WALMEX MXN 51.45 -> MXN 39.02. Details in `docs/cases/`.
+- `WACCInputs` rejects unknown fields. `terminal_value_two_stage` lost its
+  `fade_years` argument, which was never used.
+- The integration tests are calculation tests (independent recomputation and
+  regression pins). Tests that compared outputs with unverified sell-side
+  figures inside wide bands were removed.
+- `examples/generate_report.py` reproduces the historical v0.2 report under a
+  different file name and with a notice on the cover.
+
 ### Removed
+- Unsupported statements: "30-60%" overvaluation, "10,000x faster than VBA",
+  "~120 ms", "the only open-source toolkit that respects EMBI sovereign risk"
+  and the United States column of the WALMEX cross-country table.
 - Third-party material without documented redistribution permission was removed
   from the repository tree: seven Strategyzer worksheets and slide sets, the
   co-authored user guide, the workshop workbook and its 13 VBA modules, and the

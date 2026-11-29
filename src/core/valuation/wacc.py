@@ -1,27 +1,23 @@
 """
-Country-specific WACC for Colombia and Argentina.
+WACC with an explicit country risk premium.
 
-The thesis:
-    Standard WACC = kd*(1-t)*(D/(D+E)) + ke*(E/(D+E))
-    Latam-specific WACC = Standard WACC + EMBI spread / country risk premium
+Standard WACC:
+    WACC = ke * E/(D+E) + kd * (1 - t) * D/(D+E)
 
-Why this matters:
-    Big 4 (McKinsey/BCG/PwC) and tier-1 investment banks (Goldman,
-    JPMorgan, Morgan Stanley) routinely inflate Latam discount rates
-    by 2-8 percentage points to reflect sovereign risk. Most
-    off-the-shelf SaaS valuation tools ignore this, so their DCF
-    numbers for a Colombian or Argentine SME systematically OVERVALUE
-    the business by 30-60%.
+Cost of equity (two alternative paths, never both):
+    Path A:  ke = rf + beta_levered * total_ERP
+             (total ERP = mature-market ERP + country risk premium)
+    Path B:  ke = rf + beta_levered * mature_ERP + CRP + fx_risk + size
 
-If you can show an analyst or investor "their DCF used a US WACC on
-a Colombian business" — that's the kind of technical remarkability
-that wins consulting roles and SaaS conversions.
+Currency: every rate must be in the same currency. The defaults below are U.S.
+dollar rates (U.S. Treasury risk-free rate, Damodaran premiums over it, and a
+dollar cost of debt). To discount cash flows in another currency, convert the
+resulting rate with `convert_rate_between_currencies`.
 
-References:
-    - Damodaran, A. (2024). "Country Risk Premiums and WACC".
-    - Banrep. "EMBI Colombia" historical series.
-    - INDEC + BCRA. Country risk for Argentina (sovereign spread).
-    - J.P. Morgan EMBI Global methodology.
+Data: Aswath Damodaran, "Country Default Spreads and Risk Premiums"
+(https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx). The edition
+and cell references of each default are recorded next to the values and in
+`data/sources/sources.yaml`.
 """
 
 from __future__ import annotations
@@ -51,18 +47,24 @@ class WACCInputs(BaseModel):
         Set `equity_risk_premium_pct` to Damodaran TOTAL ERP (already includes CRP).
         Set `country_risk_premium_pct = 0`.
 
-    Mode 2 (for Argentina, Venezuela, or hyperinflationary economies):
-        Set `mature_erp_pct = 5.5` (Damodaran mature market premium).
-        Set `country_risk_premium_pct = EMBI/BCRD sovereign spread`.
-        Set `fx_risk_premium_pct = expected depreciation vs inflation differential`.
+    Mode 2 (decomposable):
+        Set `mature_erp_pct` to the mature market premium of the edition you cite.
+        Set `country_risk_premium_pct` to the country risk premium (or a sovereign spread).
+        Leave `fx_risk_premium_pct = 0` when cash flows and rates share a currency;
+        adding it on top of a same-currency rate double-counts currency risk.
         Leave `equity_risk_premium_pct = None` to use the decomposable components.
+
+    Unknown fields are rejected (`extra="forbid"`), so a misspelled or unsupported
+    input raises instead of being silently ignored.
 
     Damodaran's "total ERP" already includes CRP for the country.
     Adding CRP again would double-count. This model lets you choose either path.
     """
 
+    model_config = ConfigDict(extra="forbid")
+
     country: Country
-    risk_free_rate_pct: float = Field(..., ge=0, le=30, description="US 10Y Treasury or local risk-free proxy")
+    risk_free_rate_pct: float = Field(..., ge=0, le=30, description="Risk-free rate, same currency as every other rate")
 
     # Path A: Damodaran total ERP (mature + CRP combined). Use this OR the decomposable components below.
     equity_risk_premium_pct: float | None = Field(
@@ -71,13 +73,13 @@ class WACCInputs(BaseModel):
     )
 
     # Path B: Decomposable components (for AR, VE, or any country with FX risk)
-    mature_erp_pct: float | None = Field(None, ge=0, le=20, description="Mature market ERP (Damodaran: 5.5% for US)")
-    country_risk_premium_pct: float = Field(0.0, ge=0, le=30, description="EMBI spread or sovereign CDS")
+    mature_erp_pct: float | None = Field(None, ge=0, le=20, description="Mature market ERP (Damodaran, January 2026 edition: 4.23%)")
+    country_risk_premium_pct: float = Field(0.0, ge=0, le=30, description="Country risk premium (Path B only)")
     fx_risk_premium_pct: float = Field(0.0, ge=0, le=30, description="Expected depreciation vs inflation differential (AR only)")
 
     beta_unlevered: float = Field(..., ge=0.1, le=3.0, description="Industry beta from Damodaran")
     debt_to_total_capital_pct: float = Field(..., ge=0, le=100, description="Target D/(D+E)")
-    cost_of_debt_pretax_pct: float = Field(..., ge=0, le=50, description="Local currency borrowing rate")
+    cost_of_debt_pretax_pct: float = Field(..., ge=0, le=50, description="Pre-tax cost of debt, same currency as the risk-free rate")
     tax_rate_pct: float = Field(..., ge=0, le=50, description="Effective corporate tax rate")
 
     size_premium_pct: float = Field(0.0, ge=0, le=10, description="Size premium for small caps (Duff & Phelps)")
@@ -198,85 +200,83 @@ def compute_wacc(inputs: WACCInputs) -> WACCResult:
 
 
 # ------------------------------------------------------------
-# Convenience presets calibrated to Damodaran Jan 2026 + World Bank 2025.
-# Source: https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xls
-#         https://pages.stern.nyu.edu/~adamodar/pc/datasets/betaGlobal.xls
-#         https://api.worldbank.org/v2/country/{CO,AR}/indicator/
-# Updated: 2026-01-15 by Hermes Agent
+# Defaults, all in U.S. dollars and all dated.
+#
+# Premiums: Damodaran, "Country Default Spreads and Risk Premiums", edition dated
+#   2026-01-01 ("Updated Feb 16 for sovereign ratings"), sheet "ERPs by country":
+#   column D rating-based default spread, column E total equity risk premium,
+#   column F country risk premium. File SHA-256 b5200e8a...7109c9, read 2026-11-29.
+#   In that edition total ERP - CRP equals the mature market premium (4.23%) for
+#   every country; `tests/unit/test_wacc.py` enforces it.
+# Risk-free rate: U.S. Treasury 10-year par yield on 2025-12-31 (4.18%), Daily
+#   Treasury Par Yield Curve Rates, https://home.treasury.gov.
+# Cost of debt: risk-free rate + the country's rating-based default spread. It is
+#   a dollar rate for a borrower with the sovereign's credit risk; a company with
+#   its own credit spread should pass its own figure.
+# Tax rates: Damodaran's "Country Tax Rates" sheet of the same file, except the
+#   United States, which uses the 21% federal statutory rate (Damodaran lists 25%
+#   including state taxes).
 # ------------------------------------------------------------
+
+RISK_FREE_RATE_PCT = 4.18
+MATURE_MARKET_ERP_PCT = 4.23
 
 
 @dataclass
 class CountryDefaults:
-    """Default country-level inputs for WACC. Update these as Banrep/SFC publish new data."""
+    """Dated, U.S.-dollar default inputs for one country."""
 
     country: Country
-    risk_free_rate_pct: float  # US 10Y sovereign bond yield (USD-denominated for AR)
-    equity_risk_premium_pct: float  # Damodaran total ERP for the country (mature + CRP)
-    country_risk_premium_pct: float  # Damodaran CRP
-    cost_of_debt_pretax_pct: float  # Avg commercial bank lending rate
+    risk_free_rate_pct: float
+    equity_risk_premium_pct: float  # Damodaran total ERP (mature + CRP), column E
+    country_risk_premium_pct: float  # Damodaran CRP, column F
+    default_spread_pct: float  # Damodaran rating-based default spread, column D
     tax_rate_pct: float
 
+    @property
+    def cost_of_debt_pretax_pct(self) -> float:
+        return self.risk_free_rate_pct + self.default_spread_pct
 
-# 2026-Q1 calibration from Damodaran + World Bank.
+
+def _defaults(country: Country, erp: float, crp: float, spread: float, tax: float) -> CountryDefaults:
+    return CountryDefaults(
+        country=country,
+        risk_free_rate_pct=RISK_FREE_RATE_PCT,
+        equity_risk_premium_pct=erp,
+        country_risk_premium_pct=crp,
+        default_spread_pct=spread,
+        tax_rate_pct=tax,
+    )
+
+
+# Row numbers refer to sheet "ERPs by country" of the January 2026 edition.
 DEFAULTS_2026 = {
-    Country.COLOMBIA: CountryDefaults(
-        country=Country.COLOMBIA,
-        risk_free_rate_pct=4.30,        # US 10Y Treasury proxy
-        equity_risk_premium_pct=7.08,   # Damodaran Jan 2026 (Baa3 rated, total ERP)
-        country_risk_premium_pct=2.85,  # Damodaran Jan 2026 (Colombia CRP)
-        cost_of_debt_pretax_pct=17.40,  # Tasa Bancos promedio SFC (placeholder - verify)
-        tax_rate_pct=35.0,              # Tarifa nominal Colombia 2024+
-    ),
-    Country.ARGENTINA: CountryDefaults(
-        country=Country.ARGENTINA,
-        risk_free_rate_pct=4.30,        # US 10Y proxy (Argentina no tiene 10Y USD líquido)
-        equity_risk_premium_pct=13.94,  # Damodaran Jan 2026 (Caa1 rated, total ERP)
-        country_risk_premium_pct=9.71,  # Damodaran Jan 2026 (Argentina CRP)
-        cost_of_debt_pretax_pct=45.00,  # BADLAR + spread (placeholder - verify post-devaluación)
-        tax_rate_pct=35.0,              # Impuesto a las ganancias
-    ),
-    Country.UNITED_STATES: CountryDefaults(
-        country=Country.UNITED_STATES,
-        risk_free_rate_pct=4.30,
-        equity_risk_premium_pct=5.50,
-        country_risk_premium_pct=0.0,
-        cost_of_debt_pretax_pct=6.50,
-        tax_rate_pct=21.0,
-    ),
-    Country.MEXICO: CountryDefaults(
-        country=Country.MEXICO,
-        risk_free_rate_pct=4.30,        # US 10Y proxy (MX sovereign curve is USD-denominated)
-        equity_risk_premium_pct=6.10,   # Damodaran Jan 2026 (Baa2 rated, total ERP)
-        country_risk_premium_pct=1.84,  # Damodaran Jan 2026 (Mexico CRP)
-        cost_of_debt_pretax_pct=12.50,  # TIIE + spread (placeholder - verify with Banxico)
-        tax_rate_pct=30.0,              # ISR nominal Mexico
-    ),
-    Country.CHILE: CountryDefaults(
-        country=Country.CHILE,
-        risk_free_rate_pct=4.30,
-        equity_risk_premium_pct=6.06,   # Damodaran Jan 2026 (A rated, total ERP)
-        country_risk_premium_pct=1.10,  # Damodaran Jan 2026 (Chile CRP)
-        cost_of_debt_pretax_pct=10.50,  # BCCh reference rate
-        tax_rate_pct=27.0,              # Impuesto a la renta Chile
-    ),
-    Country.BRAZIL: CountryDefaults(
-        country=Country.BRAZIL,
-        risk_free_rate_pct=4.30,
-        equity_risk_premium_pct=8.85,   # Damodaran Jan 2026 (Ba2 rated, total ERP)
-        country_risk_premium_pct=3.10,  # Damodaran Jan 2026 (Brazil CRP)
-        cost_of_debt_pretax_pct=15.50,  # CDI + spread
-        tax_rate_pct=34.0,              # IRPJ + CSLL
-    ),
-    Country.PERU: CountryDefaults(
-        country=Country.PERU,
-        risk_free_rate_pct=4.30,
-        equity_risk_premium_pct=6.85,   # Damodaran Jan 2026 (A3 rated, total ERP)
-        country_risk_premium_pct=1.74,  # Damodaran Jan 2026 (Peru CRP)
-        cost_of_debt_pretax_pct=10.80,
-        tax_rate_pct=29.5,
-    ),
+    Country.COLOMBIA: _defaults(Country.COLOMBIA, erp=7.08, crp=2.85, spread=1.87, tax=35.0),  # row 41, Baa3
+    Country.ARGENTINA: _defaults(Country.ARGENTINA, erp=13.94, crp=9.71, spread=6.37, tax=35.0),  # row 13, Caa1
+    Country.UNITED_STATES: _defaults(Country.UNITED_STATES, erp=4.46, crp=0.23, spread=0.23, tax=21.0),  # row 160, Aa1
+    Country.MEXICO: _defaults(Country.MEXICO, erp=6.69, crp=2.46, spread=1.62, tax=30.0),  # row 102, Baa2
+    Country.CHILE: _defaults(Country.CHILE, erp=5.33, crp=1.10, spread=0.72, tax=27.0),  # row 39, A2
+    Country.BRAZIL: _defaults(Country.BRAZIL, erp=7.47, crp=3.24, spread=2.13, tax=34.0),  # row 31, Ba1
+    Country.PERU: _defaults(Country.PERU, erp=6.30, crp=2.07, spread=1.36, tax=29.5),  # row 122, Baa1
 }
+
+
+def convert_rate_between_currencies(
+    rate_pct: float,
+    inflation_from_pct: float,
+    inflation_to_pct: float,
+) -> float:
+    """Restate a discount rate in another currency using the expected inflation differential.
+
+    rate_to = (1 + rate_from) * (1 + inflation_to) / (1 + inflation_from) - 1
+
+    Use it when cash flows are in a currency other than that of the rate. Both
+    inflation figures must be expectations over the same horizon.
+    """
+    if inflation_from_pct <= -100.0 or inflation_to_pct <= -100.0:
+        raise ValueError("Inflation must be greater than -100%")
+    converted = (1.0 + rate_pct / 100.0) * (1.0 + inflation_to_pct / 100.0) / (1.0 + inflation_from_pct / 100.0) - 1.0
+    return converted * 100.0
 
 
 def wacc_from_defaults(
@@ -316,9 +316,9 @@ def wacc_decomposable(
 ) -> WACCResult:
     """Compute WACC using decomposable components (Path B).
 
-    Use this for hyperinflationary economies (Argentina, Venezuela, Turkey, Nigeria)
-    where the cost of equity must be decomposed into mature-market ERP + sovereign CRP
-    + FX risk premium. The defaults are used for any unspecified parameter.
+    The cost of equity is built from a mature-market ERP plus an explicit country
+    risk premium (and, only if justified, an FX premium). The country defaults
+    are used for any unspecified parameter.
     """
     defaults = DEFAULTS_2026[country]
     inputs = WACCInputs(
@@ -345,4 +345,7 @@ __all__ = [
     "compute_wacc",
     "wacc_from_defaults",
     "wacc_decomposable",
+    "convert_rate_between_currencies",
+    "RISK_FREE_RATE_PCT",
+    "MATURE_MARKET_ERP_PCT",
 ]

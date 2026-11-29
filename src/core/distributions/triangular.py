@@ -9,11 +9,6 @@ historical data for a normal distribution. Triangular captures three
 realistic points (pesimista, probable, optimista) that any founder
 or analyst can defend in front of an investment committee.
 
-Big 4 / tier-1 consulting routinely uses triangular when normal
-is not justifiable. McKinsey valuation handbook, BCG value-creation
-framework, and PwC's IFRS 13 fair-value practice notes all mention
-triangular as an acceptable distribution when data is sparse.
-
 Vectorized with NumPy so 10,000 Monte Carlo iterations finish in
 milliseconds, not seconds.
 """

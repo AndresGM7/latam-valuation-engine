@@ -1,0 +1,165 @@
+# Wal-Mart de México (WALMEX) - scenario dated at the end of fiscal year 2023.
+# Facts come from the 2023 annual report (Mexican pesos). Cash flows stay in
+# pesos; the U.S. dollar discount rate is restated in pesos with the inflation
+# differential. The projection parameters are the author's scenario assumptions.
+case_id: walmex_fy2023
+company: "Wal-Mart de México S.A.B. de C.V."
+country: MX
+sector: "Retail (General)"
+valuation_date: 2023-12-29
+currency: MXN
+unit: "MXN millions"
+price_basis: nominal
+share_unit: "ordinary share"
+wacc_path: A
+
+inputs:
+  revenue_base:
+    value: 886523
+    unit: "MXN millions"
+    kind: fact
+    source: walmex_annual_report_2023
+    locator: "p. 9, 'Total ingresos'; p. 152, 'Ingresos' (886,523,205 thousand)"
+    as_of: 2023-12-31
+  total_debt:
+    value: 75253.796
+    unit: "MXN millions"
+    kind: fact
+    source: walmex_annual_report_2023
+    locator: "p. 224, short-term lease liabilities (4,312,123 thousand) + p. 249 note 16, long-term lease liabilities (70,941,673 thousand)"
+    as_of: 2023-12-31
+    note: "Lease liabilities only; the balance sheet shows no bank or bond debt. EBITDA excludes rent under IFRS 16, so leases are treated as debt."
+  cash:
+    value: 40668.985
+    unit: "MXN millions"
+    kind: fact
+    source: walmex_annual_report_2023
+    locator: "p. 224, 'Efectivo y equivalentes de efectivo' (40,668,985 thousand)"
+    as_of: 2023-12-31
+  shares_outstanding_m:
+    value: 17446.322177
+    unit: "millions of ordinary shares"
+    kind: fact
+    source: walmex_annual_report_2023
+    locator: "p. 3, 'Número de acciones' (17,446,322,177)"
+    as_of: 2023-12-31
+  price_per_share:
+    value: 71.39
+    unit: "MXN per ordinary share"
+    kind: fact
+    source: yahoo_finance_chart
+    locator: "WALMEX.MX, close of 2023-12-29 (Bolsa Mexicana de Valores)"
+    as_of: 2023-12-29
+
+  revenue_growth_pct:
+    value: 7.0
+    unit: "% per year, nominal MXN"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2."
+  ebitda_margin_pct:
+    value: 10.59
+    unit: "% of revenue"
+    kind: assumption
+    note: "Held at the FY2023 level: EBITDA 93,853 / revenue 886,523 (annual report, p. 9)."
+  da_pct_of_revenue:
+    value: 2.32
+    unit: "% of revenue"
+    kind: assumption
+    note: "Held at the FY2023 level: depreciation and amortisation 20,577 / revenue 886,523 (annual report, p. 152)."
+  capex_annual:
+    value: 28792
+    unit: "MXN millions per year"
+    kind: assumption
+    note: "Held flat at the FY2023 level (annual report, p. 152, 'Adquisición de propiedades y equipo')."
+  wc_pct_of_revenue_change:
+    value: 1.0
+    unit: "% of the change in revenue"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2."
+  tax_rate_pct:
+    value: 30.0
+    unit: "%"
+    kind: assumption
+    note: "Mexican statutory corporate rate used as the scenario rate."
+  terminal_growth_pct:
+    value: 3.5
+    unit: "% per year, nominal MXN"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2. It is below the peso equivalent of the risk-free rate (about 4.9%)."
+
+  risk_free_rate_pct:
+    value: 3.88
+    unit: "%, USD"
+    kind: fact
+    source: us_treasury_par_yield_curve
+    locator: "10 Yr, 12/29/2023"
+    as_of: 2023-12-29
+  beta_unlevered:
+    value: 0.943
+    unit: "unlevered beta"
+    kind: fact
+    source: damodaran_betas_global_jan2024
+    locator: "Industry Averages, row 'Retail (General)', column 'Unlevered beta' (0.943270, 256 firms)"
+    as_of: 2024-01-05
+  equity_risk_premium_pct:
+    value: 7.38
+    unit: "%"
+    kind: fact
+    source: damodaran_ctryprem_jan2024
+    locator: "ERPs by country, row 101 (Mexico, Baa2), column E 'Total Equity Risk Premium'"
+    as_of: 2024-01-01
+  sovereign_default_spread_pct:
+    value: 2.07
+    unit: "%"
+    kind: fact
+    source: damodaran_ctryprem_jan2024
+    locator: "ERPs by country, row 101 (Mexico, Baa2), column D 'Rating-based Default Spread'"
+    as_of: 2024-01-01
+    note: "Cost of debt = risk-free rate + this spread, in U.S. dollars."
+  inflation_rate_currency_pct:
+    value: 2.0
+    unit: "% per year, USD"
+    kind: assumption
+    source: federal_reserve_inflation_goal
+    note: "Long-run expected U.S. inflation set equal to the Federal Reserve's 2% goal."
+  inflation_case_currency_pct:
+    value: 3.0
+    unit: "% per year, MXN"
+    kind: assumption
+    source: banxico_inflation_target
+    note: "Long-run expected Mexican inflation set equal to Banco de México's 3% target."
+
+context:
+  ebitda_fy2023:
+    value: 93853
+    unit: "MXN millions"
+    kind: fact
+    source: walmex_annual_report_2023
+    locator: "p. 9, 'Flujo operativo (EBITDA)'"
+    as_of: 2023-12-31
+  depreciation_amortisation_fy2023:
+    value: 20577.439
+    unit: "MXN millions"
+    kind: fact
+    source: walmex_annual_report_2023
+    locator: "p. 152, 'Depreciación y amortización operativa' (20,577,439 thousand)"
+    as_of: 2023-12-31
+  net_income_fy2023:
+    value: 51590
+    unit: "MXN millions"
+    kind: fact
+    source: walmex_annual_report_2023
+    locator: "p. 9, 'Utilidad neta (Participación controladora)'"
+    as_of: 2023-12-31
+
+references:
+  sellside_target_price_average:
+    value: 76.50
+    unit: "MXN per share"
+    kind: unverified_reference
+    note: "Average of two figures described in v0.2 as 'Banorte 78.00' and 'GBM 75.00', 'estimated from consensus reports' for 2024-Q1. No report has been located."
+  sellside_wacc_pct:
+    value: 11.5
+    unit: "%"
+    kind: unverified_reference
+    note: "Described in v0.2 as the 'typical sell-side WACC for MX retail'. No source."

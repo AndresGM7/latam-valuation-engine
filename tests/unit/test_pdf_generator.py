@@ -1,4 +1,8 @@
-"""Unit tests for the PDF valuation report generator.
+"""Unit tests for the legacy v0.2 report generator.
+
+The fixtures below are the inputs of release v0.2, kept so the historical
+report stays reproducible. They are NOT verified data: see docs/ERRATA.md.
+Sourced scenarios are tested in tests/integration/ and tests/unit/test_cases.py.
 
 Tests cover:
     - Public API signature and side effects
@@ -43,7 +47,7 @@ from src.core.reports.pdf_generator import (
 
 
 # ---------------------------------------------------------------------------
-# Minimal company fixtures (real public data, no invention)
+# Company fixtures: historical v0.2 inputs (superseded, see docs/ERRATA.md)
 # ---------------------------------------------------------------------------
 
 ECOPETROL: dict[str, Any] = {
@@ -152,35 +156,24 @@ class TestFormattingHelpers:
 
 
 class TestComputeOne:
-    """The internal computation must call our real valuation pipeline."""
+    """The generator must reproduce the figures printed in the v0.2 report."""
 
-    def test_ecopetrol_wacc_matches_pipeline(self):
+    def test_ecopetrol_reproduces_v02_report_figures(self):
+        """Regression of the historical artifact, not a statement about accuracy."""
         comp = _compute_one(ECOPETROL)
-        # Path A: Damodaran total ERP (no double-count). We expect WACC ≈ 10%.
-        assert 8.0 < comp["wacc_our_pct"] < 12.0
-        # Sell-side gap (negative = our WACC is lower because no double-count)
-        assert comp["wacc_delta_pp"] < 0  # ours is lower than 12.5
-
-    def test_ecopetrol_target_within_10pct_of_sellside(self):
-        comp = _compute_one(ECOPETROL)
-        # Match expectation set by integration test: within ~30% absolute,
-        # and in practice with our pipeline around −6%.
-        delta_pct = abs(comp["target_delta_pct"])
-        assert delta_pct < 20.0, (
-            f"DCF target deviates from sell-side by {delta_pct:.1f}%"
-        )
+        assert comp["wacc_our_pct"] == pytest.approx(10.02, abs=0.005)
+        assert comp["our_target_usd"] == pytest.approx(14.04, abs=0.005)
 
     def test_ecopetrol_tv_method_is_gordon(self):
         comp = _compute_one(ECOPETROL)
         assert comp["tv_method"] == "gordon_growth"
 
-    def test_ypf_wacc_uses_decomposable_path(self):
+    def test_ypf_reproduces_v02_report_figures(self):
+        """Regression of the historical artifact, not a statement about accuracy."""
         comp = _compute_one(YPF)
-        # Path B: Mature ERP + CRP + FX premium => Ke high, WACC > 18%
-        assert comp["wacc_our_pct"] > 18.0
-        assert comp["wacc_our_pct"] < 27.8
-        assert comp["ke_pct"] > 25.0  # including 10pp FX premium
         assert comp["wacc_path"] == "B"
+        assert comp["wacc_our_pct"] == pytest.approx(21.28, abs=0.005)
+        assert comp["our_target_usd"] == pytest.approx(-14.67, abs=0.005)
 
     def test_ypf_tv_method_auto_selects_two_stage(self):
         """YPF has negative FCFs in years 1-2 → auto picks two_stage."""
@@ -188,7 +181,7 @@ class TestComputeOne:
         assert comp["tv_method"] == "two_stage"
 
     def test_ypf_negative_fcfs_year_1_2(self):
-        """Document the resource-company limitation."""
+        """The v0.2 inputs give negative free cash flow in the first two years."""
         comp = _compute_one(YPF)
         assert comp["fcf_5y"][0] < 0
         assert comp["fcf_5y"][1] < 0

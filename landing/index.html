@@ -345,10 +345,10 @@ footer {
 <section class="thesis">
   <div class="container">
     <div class="section-title">The thesis</div>
-    <h2>Off-the-shelf valuation tools overvalue Latam SMEs by 30–60%.</h2>
+    <h2>A U.S. discount rate understates the cost of capital of a Latam business.</h2>
     <p class="subtitle-h2">
-      They apply US discount rates to Colombian and Argentine businesses.
-      This engine does the opposite — and lets you defend the DCF in front of any investment committee.
+      This engine makes the country risk premium an explicit, dated input, so the same
+      business gets a different cost of capital in each country.
     </p>
 
     <div class="wacc-table">
@@ -363,27 +363,27 @@ footer {
         <tbody>
           <tr>
             <td><span class="flag">🇺🇸</span><span class="country-name">United States</span></td>
-            <td class="wacc-val wacc-us">13.13%</td>
-            <td class="wacc-val wacc-us">10.73%</td>
+            <td class="wacc-val wacc-us">11.34%</td>
+            <td class="wacc-val wacc-us">8.99%</td>
           </tr>
           <tr>
             <td><span class="flag">🇨🇴</span><span class="country-name">Colombia</span></td>
-            <td class="wacc-val wacc-co">15.54%<span class="delta">+2.41 pp</span></td>
-            <td class="wacc-val wacc-co">14.27%<span class="delta">+3.54 pp</span></td>
+            <td class="wacc-val wacc-co">15.04%<span class="delta">+3.70 pp</span></td>
+            <td class="wacc-val wacc-co">11.71%<span class="delta">+2.72 pp</span></td>
           </tr>
           <tr>
             <td><span class="flag">🇦🇷</span><span class="country-name">Argentina</span></td>
-            <td class="wacc-val wacc-ar">25.07%<span class="delta">+11.94 pp</span></td>
-            <td class="wacc-val wacc-ar">26.33%<span class="delta">+15.60 pp</span></td>
+            <td class="wacc-val wacc-ar">25.57%<span class="delta">+14.22 pp</span></td>
+            <td class="wacc-val wacc-ar">19.95%<span class="delta">+10.97 pp</span></td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <p style="text-align:center; color:var(--text-muted); margin-top:32px; font-size:14px;">
-      Apply the US WACC to an Argentine SME and you're handing your client a number
-      that will fail any competent investment committee. The country risk premium alone
-      accounts for <strong style="color:var(--text);">30–60%</strong> of valuation differences.
+      Model outputs in U.S. dollars. Inputs: Damodaran country risk premiums, January 2026 edition,
+      and the U.S. Treasury 10-year yield of 2025-12-31. Corrections to earlier figures are listed in
+      <code>docs/ERRATA.md</code>.
     </p>
   </div>
 </section>
@@ -397,12 +397,12 @@ footer {
       <div class="feature">
         <div class="feature-icon">🌎</div>
         <h3>WACC with country risk premium</h3>
-        <p><code>ke = rf + β·ERP + CRP</code> for Colombia and Argentina, calibrated against current EMBI spreads, Damodaran ERPs, and central-bank lending rates.</p>
+        <p>Two mutually exclusive paths for the cost of equity, with dated Damodaran country risk premiums for seven countries and dollar rates throughout.</p>
       </div>
       <div class="feature">
         <div class="feature-icon">⚡</div>
         <h3>Vectorized Monte Carlo DCF</h3>
-        <p>100,000 iterations in ~120ms (vs minutes in Excel). Triangular distributions for early-stage businesses where normal isn't justifiable.</p>
+        <p>Project NPV over a five-year horizon with triangular distributions. About 11 ms for 100,000 iterations on an Apple M2 (method and script in the repository).</p>
       </div>
       <div class="feature">
         <div class="feature-icon">📋</div>
@@ -451,7 +451,7 @@ wacc = wacc_from_defaults(
     beta_unlevered=1.2,
     debt_to_total_capital_pct=30.0
 )
-# → WACC: 14.27%   Ke: 15.54%
+# → WACC: 11.71%   Ke: 15.04%
 
 # 10,000-iteration DCF
 flujos = np.array([50, 70, 95, 120, 150])  # M COP
@@ -469,10 +469,10 @@ print(f"P(VPN>0): {result.prob_exito_vpn_positivo():.0%}")</code></pre>
       <div class="api-response">
         <div class="api-header">output</div>
         <div class="api-content">
-          <pre><code>WACC: 14.27%   Ke: 15.54%
-VPN: 36.71M COP
-P(VPN>0): 92.8%
-p05: -8.4M  p50: 28.2M  p95: 74.1M
+          <pre><code>WACC: 11.71%   Ke: 15.04%
+VPN: 105.0M COP
+P(VPN>0): 100%
+p05: 55.7M  p50: 103.3M  p95: 160.5M
 
 ✓ Defensible in front of any committee.</code></pre>
 
@@ -504,9 +504,9 @@ for c in [Country.UNITED_STATES, Country.COLOMBIA, Country.ARGENTINA]:
     r = wacc_from_defaults(c, beta_unlevered=1.2, debt_to_total_capital_pct=30.0)
     print(f"{c.value:5s}  Ke={r.cost_of_equity_pct:5.2f}%  WACC={r.wacc_pct:5.2f}%")
 
-# US    Ke=13.13%  WACC=10.73%
-# CO    Ke=15.54%  WACC=14.27%
-# AR    Ke=25.07%  WACC=26.33%</code></pre>
+# US     Ke=11.34%  WACC= 8.99%
+# CO     Ke=15.04%  WACC=11.71%
+# AR     Ke=25.57%  WACC=19.95%</code></pre>
       </div>
       <div class="tab-content" id="bash">
         <pre><code># Run the API locally
@@ -518,14 +518,14 @@ docker run -p 8000:8000 andresgm7/latam-valuation-engine
       <div class="tab-content" id="api">
         <pre><code>{
   "country": "CO",
-  "wacc_pct": 14.27,
-  "cost_of_equity_pct": 15.54,
-  "vpn_mean": 36.71,
-  "vpn_std": 25.65,
-  "vpn_p05": -8.42,
-  "vpn_p50": 28.20,
-  "vpn_p95": 74.13,
-  "prob_vpn_positivo": 0.928,
+  "wacc_pct": 11.71,
+  "cost_of_equity_pct": 15.04,
+  "vpn_mean": 105.03,
+  "vpn_std": 31.90,
+  "vpn_p05": 55.66,
+  "vpn_p50": 103.31,
+  "vpn_p95": 160.48,
+  "prob_vpn_positivo": 1.0,
   "prob_tir_supera_wacc": 0.479,
   "n_iterations": 10000
 }</code></pre>
@@ -542,7 +542,7 @@ docker run -p 8000:8000 andresgm7/latam-valuation-engine
     <div class="audience-list">
       <div class="audience-card">
         <h4>Big 4 / tier-1 consultants</h4>
-        <p>McKinsey QuantumBlack, BCG Gamma, PwC Valuations, Deloitte, EY-Parthenon, KPMG. The only open-source toolkit that respects EMBI sovereign risk — for engagements in CO/AR/MX/CL/PE.</p>
+        <p>McKinsey QuantumBlack, BCG Gamma, PwC Valuations, Deloitte, EY-Parthenon, KPMG. For engagements in CO/AR/MX/CL/PE.</p>
       </div>
       <div class="audience-card">
         <h4>Family offices & angel investors</h4>

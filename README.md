@@ -9,47 +9,58 @@ DCF + Monte Carlo + Latam-specific WACC for Colombia & Argentina.
 
 ---
 
-## The thesis
+## Status
 
-Off-the-shelf SaaS valuation tools (ValuationApp, Eqvista, Verko, BizEquity)
-apply US discount rates to Latam businesses. They systematically
-**overvalue Colombian and Argentine SMEs by 30-60%** because they ignore
-sovereign risk.
+Release `v0.2.0` contained figures and statements that did not hold up against
+their sources. They are listed, with corrections, in
+[`docs/ERRATA.md`](docs/ERRATA.md). Third-party material and data are
+inventoried in [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
-This engine does the opposite:
+## The idea
 
-| Country | WACC (retail tech, β=1.2, 30% D/V) | Cost of Equity |
-|---------|------------------------------------:|---------------:|
-| 🇺🇸 United States | **10.7%** | 13.1% |
-| 🇨🇴 Colombia      | **14.3%** (+3.6 pp) | 15.5% |
-| 🇦🇷 Argentina     | **26.3%** (+15.6 pp) | 25.1% |
+A discount rate built for a U.S. company understates the cost of capital of a
+company exposed to Latin American sovereign risk. This engine makes the country
+risk premium an explicit, sourced input.
 
-Argentina is 2.5× more expensive to finance than the US. Apply the US
-WACC to an Argentine SME and you're handing your client a number that
-will fail any competent investment committee.
+Default WACC for the same business (unlevered beta 1.2, 30% debt to total
+capital), in U.S. dollars:
 
-This toolkit lets you defend your DCF in front of a *McKinsey partner,
-a BCG engagement manager, or a PwC valuation analyst* — because every
-constant is sourced, every formula is auditable, and every result is
-reproducible.
+| Country | WACC | Cost of equity |
+|---------|-----:|---------------:|
+| United States | 8.99% | 11.34% |
+| Colombia      | 11.71% (+2.72 pp) | 15.04% |
+| Argentina     | 19.95% (+10.97 pp) | 25.57% |
+
+Inputs: Damodaran's country risk premiums, January 2026 edition, and the U.S.
+Treasury 10-year yield of 2025-12-31. Each default cites its edition and cell in
+`src/core/valuation/wacc.py`. Reproduce the table with the Quickstart below.
+
+These are model outputs under stated inputs. They are not forecasts, and the
+company scenarios in `docs/cases/` are not validated against any analyst.
 
 ---
 
 ## What it does
 
-1. **WACC with country risk premium** — `ke = rf + β·ERP + CRP`
-   for Colombia and Argentina, calibrated against current EMBI spreads,
-   Damodaran ERPs, and central-bank lending rates.
-2. **Vectorized Monte Carlo DCF** — 100,000 iterations in **~120 ms**
-   (vs. minutes in Excel). Triangular distributions for early-stage
-   businesses where normal isn't justifiable.
+1. **WACC with country risk premium** — two mutually exclusive paths
+   (total equity risk premium, or mature premium plus an explicit country
+   risk premium) for seven countries, with dated Damodaran inputs and a
+   currency conversion for the resulting rate.
+2. **Vectorized Monte Carlo of a project NPV** — triangular distributions
+   over a five-year cash flow vector, without terminal value. On an Apple
+   M2 with Python 3.12.9 and NumPy 2.5.5, 100,000 iterations took a median
+   of about 11 ms; measure it on your machine with
+   `python scripts/benchmark_monte_carlo.py`.
 3. **Business Model Canvas schema** — JSON Schema 2020-12 for the 9
    Osterwalder blocks, validated with Pydantic.
-4. **Macro data layer** — `data/macro/{colombia,argentina}.yaml` with
-   IPC, UVR / BADLAR, EMBI, unemployment, GDP growth, min wage.
-   Refresh quarterly; provenance documented per field.
+4. **Macro snapshots** — `data/macro/{colombia,argentina}.yaml`. Several
+   fields are marked as placeholders pending verification; the WACC
+   defaults do not read them.
 5. **Open API** — REST endpoints for DCF, WACC, macro snapshot.
    Deployable as a microservice or embeddable as a Python library.
+6. **Sourced company scenarios** — `data/cases/*.yaml` separate facts
+   (with source, locator and date) from assumptions and from unverified
+   third-party figures. See `docs/cases/`.
 
 ---
 
@@ -72,7 +83,7 @@ python -c "
 import numpy as np
 from src.core.valuation import MonteCarloConfig, run_monte_carlo
 flujos = np.array([50.0, 70.0, 95.0, 120.0, 150.0])
-cfg = MonteCarloConfig(n_iterations=10_000, wacc_pct=14.27, inversion_inicial=300.0)
+cfg = MonteCarloConfig(n_iterations=10_000, wacc_pct=11.71, inversion_inicial=300.0)
 res = run_monte_carlo(flujos, cfg)
 print(f'VPN mean: {res.vpn_mean:.1f}M  P(VPN>0): {res.prob_exito_vpn_positivo():.1%}')
 "
@@ -109,10 +120,10 @@ Excel workbook (`PlaneaciónFra CANVAS.xlsm`), whose macros
 The workbook and its macros are not distributed here: see
 [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
-The Python port is **10,000× faster** than the VBA loop (NumPy
-vectorization), **auditable** (every constant is a named parameter,
-not a cell reference), and **deployable** as a microservice — none of
-which were true of the Excel workbook.
+The Python port is vectorized with NumPy, uses named parameters instead
+of cell references, and can be deployed as a service. The rest of the
+workbook's financial chain (income statement, working capital, free cash
+flow, loan table) has not been ported yet.
 
 ---
 
@@ -124,14 +135,15 @@ src/
 ├── core/
 │   ├── distributions/    # triangular, normal, uniform sampling
 │   ├── valuation/        # DCF, WACC, Monte Carlo, escenarios
-│   ├── financiero/       # PyG, FCL, KTNO (workbook port)
+│   ├── financiero/       # Empty: the workbook's financial chain is not ported yet
 │   ├── canvas/           # Business Model Canvas JSON schema
 │   └── macro/            # Country macro data loader
 ├── infrastructure/       # db, cache, payments (Stripe)
 └── services/             # PDF report generation, email
 data/
-├── macro/                # Country YAML snapshots, refreshed quarterly
-└── tasas/                # Bank lending rates, sovereign yields
+├── cases/                # Company scenarios: facts, assumptions, references
+├── sources/              # Registry of cited sources
+└── macro/                # Country YAML snapshots (several placeholders)
 tests/
 ├── unit/                 # Fast, isolated, no I/O
 └── integration/          # End-to-end API + DB
@@ -148,9 +160,10 @@ docs/
 - [x] WACC with country risk premium (CO, AR, US)
 - [x] Macro data layer (YAML-backed, quarterly refresh)
 - [x] REST API (FastAPI)
-- [ ] Business Model Canvas wizard (JSON Schema → API)
-- [ ] React UI for guided valuation flow
-- [ ] PDF report generation (ReportLab)
+- [x] Business Model Canvas model (`src/core/canvas/`)
+- [x] React UI for the canvas wizard (`frontend/`)
+- [x] PDF report generator (legacy v0.2 layout, superseded)
+- [ ] Port of the workbook's income statement, working capital and free cash flow
 - [ ] Stripe / Lemon Squeezy payment integration
 - [ ] Spanish + Portuguese localization
 
@@ -162,7 +175,6 @@ This engine is built for:
 
 1. **Big 4 / tier-1 consultants** doing Latam valuation work — McKinsey
    QuantumBlack, BCG Gamma, PwC Valuations, Deloitte, EY-Parthenon, KPMG.
-   It is the only open-source toolkit that respects EMBI sovereign risk.
 2. **Family offices and angel investors** evaluating PYMEs in CO/AR/MX.
    Free API tier for up to 100 valuations / month.
 3. **Latam founders** seeking a defensible valuation for fundraising,

@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import pytest
 
+from pydantic import ValidationError
+
 from src.core.valuation.wacc import (
+    DEFAULTS_2026,
+    MATURE_MARKET_ERP_PCT,
+    RISK_FREE_RATE_PCT,
     Country,
+    WACCInputs,
+    convert_rate_between_currencies,
     relever_beta,
-    wacc_from_defaults,
     wacc_decomposable,
+    wacc_from_defaults,
 )
 
 
@@ -83,3 +90,77 @@ class TestWACCComponents:
         for key in ["rf", "beta_levered", "erp_effective", "crp", "fx_risk",
                     "kd_pretax", "kd_after_tax", "D_over_V", "E_over_V", "erp_path"]:
             assert key in r.components
+
+
+class TestDefaultsMatchTheirSource:
+    """DEFAULTS_2026 quotes Damodaran's January 2026 edition (see wacc.py for cells)."""
+
+    @pytest.mark.parametrize("country", list(Country))
+    def test_total_erp_minus_crp_is_the_mature_market_premium(self, country):
+        """In the source, total ERP = mature premium + CRP for every country.
+
+        Tolerance 0.011: both published figures are rounded to two decimals.
+        """
+        d = DEFAULTS_2026[country]
+        implied = d.equity_risk_premium_pct - d.country_risk_premium_pct
+        assert implied == pytest.approx(MATURE_MARKET_ERP_PCT, abs=0.011)
+
+    @pytest.mark.parametrize(
+        ("country", "total_erp", "crp", "spread"),
+        [
+            (Country.COLOMBIA, 7.08, 2.85, 1.87),
+            (Country.ARGENTINA, 13.94, 9.71, 6.37),
+            (Country.MEXICO, 6.69, 2.46, 1.62),
+            (Country.CHILE, 5.33, 1.10, 0.72),
+            (Country.BRAZIL, 7.47, 3.24, 2.13),
+            (Country.PERU, 6.30, 2.07, 1.36),
+            (Country.UNITED_STATES, 4.46, 0.23, 0.23),
+        ],
+    )
+    def test_values_transcribed_from_the_january_2026_edition(self, country, total_erp, crp, spread):
+        d = DEFAULTS_2026[country]
+        assert (d.equity_risk_premium_pct, d.country_risk_premium_pct, d.default_spread_pct) == (
+            total_erp, crp, spread,
+        )
+
+    def test_cost_of_debt_is_risk_free_plus_default_spread(self):
+        for d in DEFAULTS_2026.values():
+            assert d.risk_free_rate_pct == RISK_FREE_RATE_PCT
+            assert d.cost_of_debt_pretax_pct == pytest.approx(RISK_FREE_RATE_PCT + d.default_spread_pct)
+
+    @pytest.mark.parametrize("country", list(Country))
+    def test_cost_of_equity_exceeds_after_tax_cost_of_debt(self, country):
+        r = wacc_from_defaults(country, beta_unlevered=1.0, debt_to_total_capital_pct=30.0)
+        assert r.cost_of_equity_pct > r.cost_of_debt_after_tax_pct
+
+
+class TestInputValidation:
+    def test_unknown_field_is_rejected(self):
+        with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+            WACCInputs(
+                country=Country.COLOMBIA,
+                risk_free_rate_pct=4.18,
+                beta_unlevered=1.0,
+                beta_levered=1.3,
+                debt_to_total_capital_pct=30.0,
+                cost_of_debt_pretax_pct=6.0,
+                tax_rate_pct=35.0,
+                equity_risk_premium_pct=7.08,
+            )
+
+
+class TestCurrencyConversion:
+    def test_equal_inflation_leaves_the_rate_unchanged(self):
+        assert convert_rate_between_currencies(10.0, 3.0, 3.0) == pytest.approx(10.0)
+
+    def test_higher_target_inflation_raises_the_rate(self):
+        # (1.10 * 1.105 / 1.025 - 1) = 18.585...%
+        assert convert_rate_between_currencies(10.0, 2.5, 10.5) == pytest.approx(18.5853658, rel=1e-8)
+
+    def test_round_trip_returns_the_original_rate(self):
+        there = convert_rate_between_currencies(9.0, 2.0, 6.0)
+        assert convert_rate_between_currencies(there, 6.0, 2.0) == pytest.approx(9.0)
+
+    def test_inflation_at_or_below_minus_100_is_rejected(self):
+        with pytest.raises(ValueError, match="greater than -100%"):
+            convert_rate_between_currencies(10.0, -100.0, 2.0)

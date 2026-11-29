@@ -13,7 +13,7 @@ The original VBA loop:
 
 In Python we replace `Calculate` with explicit NumPy random draws, and we
 replace the per-iteration scalar assignment with vectorized numpy ops.
-The result: 10,000 iterations in milliseconds vs minutes in Excel.
+The result: 10,000 iterations in about a millisecond (see scripts/benchmark_monte_carlo.py).
 
 Each iteration produces one (VPN, TIR_proy, TIR_inv) sample. The summary
 function reports mean, std, percentiles, and probability of success

@@ -8,7 +8,7 @@ inflation_yoy_pct: 5.14        # World Bank 2025 (proxy oficial para Colombia)
 inflation_expectations_1y_pct: 4.50  # Banrep survey (placeholder, verify quarterly)
 inflation_expectations_2y_pct: 3.80
 reference_rate_pct: 9.25        # Banrep (verificar en sitio oficial, posible cambio 2026)
-embi_spread_bps: 320           # Damodaran 2026-Q1 default spread * 100 (verificar vs J.P. Morgan EMBI live)
+embi_spread_bps: 320           # NO es un spread EMBI. Damodaran ene-2026, CDS soberano neto del CDS suizo (3,20 %), hoja 'ERPs by country' fila 41 col. G
 country_risk_premium_pct: 2.85 # Damodaran Jan 2026 (Baa3 rated)
 equity_risk_premium_pct: 7.08  # Damodaran Jan 2026 (total ERP for Colombia)
 fx_rate_to_usd: 4053.14        # World Bank 2025 average

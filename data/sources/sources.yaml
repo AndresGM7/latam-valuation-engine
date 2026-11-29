@@ -1,0 +1,115 @@
+# Registry of sources cited by the case files in data/cases/.
+#
+# Fields: title, publisher, url, identifier (accession, dataset id, file hash),
+# published (date or edition of the document), retrieved (date it was read),
+# redistribution (what may be republished) and how_to_obtain.
+# No third-party file is stored in this repository: only individual figures
+# are quoted, each with a locator, in the case files.
+
+sec_ecopetrol_20f_fy2023:
+  title: "Ecopetrol S.A., Form 20-F for fiscal year 2023 (XBRL company facts)"
+  publisher: "U.S. Securities and Exchange Commission, EDGAR"
+  url: "https://data.sec.gov/api/xbrl/companyfacts/CIK0001444406.json"
+  identifier: "CIK 1444406; accession 0001410578-24-000515"
+  published: "2024-04-18"
+  retrieved: 2026-11-29
+  redistribution: "Public regulatory filing. Individual figures are quoted; the filing is not redistributed."
+  how_to_obtain: "curl with a descriptive User-Agent: https://data.sec.gov/api/xbrl/companyfacts/CIK0001444406.json"
+
+sec_ypf_20f_fy2023:
+  title: "YPF S.A., Form 20-F for fiscal year 2023 (XBRL company facts)"
+  publisher: "U.S. Securities and Exchange Commission, EDGAR"
+  url: "https://data.sec.gov/api/xbrl/companyfacts/CIK0000904851.json"
+  identifier: "CIK 904851; accession 0001193125-24-114066"
+  published: "2024-04-25"
+  retrieved: 2026-11-29
+  redistribution: "Public regulatory filing. Individual figures are quoted; the filing is not redistributed."
+  how_to_obtain: "curl with a descriptive User-Agent: https://data.sec.gov/api/xbrl/companyfacts/CIK0000904851.json"
+
+walmex_annual_report_2023:
+  title: "Wal-Mart de México S.A.B. de C.V., Reporte Anual 2023 (BMV)"
+  publisher: "Wal-Mart de México S.A.B. de C.V."
+  url: "https://files.walmex.mx/upload/files/2023/ES/Anual/Walmex_Reporte_Anual_BMV_2023.pdf"
+  identifier: "335-page PDF; page numbers are PDF page indices"
+  published: "2024-04-29"
+  retrieved: 2026-11-29
+  redistribution: "Issuer's public annual report. Individual figures are quoted; the PDF is not redistributed."
+
+damodaran_ctryprem_jan2024:
+  title: "Country Default Spreads and Risk Premiums, January 2024 edition"
+  publisher: "Aswath Damodaran, NYU Stern"
+  url: "https://pages.stern.nyu.edu/~adamodar/pc/archives/ctryprem23.xlsx"
+  identifier: "sheet 'ERPs by country'; SHA-256 f21387c855873c841619e421df2db3da997fb6bea10f061cfa6f68b93644dcb2"
+  published: "2024-01"
+  retrieved: 2026-11-29
+  redistribution: "Author's statement: 'no strings attached' (datahistory.html). Values quoted with attribution; workbook not redistributed."
+
+damodaran_ctryprem_jan2026:
+  title: "Country Default Spreads and Risk Premiums, January 2026 edition (updated February 16)"
+  publisher: "Aswath Damodaran, NYU Stern"
+  url: "https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx"
+  identifier: "sheet 'ERPs by country'; SHA-256 b5200e8abcb09f55a4a56c9493657d7556af30ede0d10928c403e352627109c9"
+  published: "2026-01"
+  retrieved: 2026-11-29
+  redistribution: "Author's statement: 'no strings attached' (datahistory.html). Values quoted with attribution; workbook not redistributed."
+
+damodaran_betas_global_jan2024:
+  title: "Betas by Sector, Global, January 2024 edition"
+  publisher: "Aswath Damodaran, NYU Stern"
+  url: "https://pages.stern.nyu.edu/~adamodar/pc/archives/betaGlobal23.xls"
+  identifier: "sheet 'Industry Averages', updated 2024-01-05; SHA-256 ce58f2fa3a0715438487f95c4f8fda62a07523150a95466e662e09fe57edcfd2"
+  published: "2024-01-05"
+  retrieved: 2026-11-29
+  redistribution: "Author's statement: 'no strings attached' (datahistory.html). Values quoted with attribution; workbook not redistributed."
+
+damodaran_betas_global_jan2026:
+  title: "Betas by Sector, Global, January 2026 edition"
+  publisher: "Aswath Damodaran, NYU Stern"
+  url: "https://pages.stern.nyu.edu/~adamodar/pc/datasets/betaGlobal.xls"
+  identifier: "sheet 'Industry Averages', updated 2026-01-05; SHA-256 10c33f46df2a35fa7e4e8c4386c01f9da636fc2ab3e1e98307a52a947c9ab52b"
+  published: "2026-01-05"
+  retrieved: 2026-11-29
+  redistribution: "Author's statement: 'no strings attached' (datahistory.html). Values quoted with attribution; workbook not redistributed."
+
+us_treasury_par_yield_curve:
+  title: "Daily Treasury Par Yield Curve Rates"
+  publisher: "U.S. Department of the Treasury"
+  url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2023/all?type=daily_treasury_yield_curve&field_tdr_date_value=2023&page&_format=csv"
+  identifier: "column '10 Yr'; replace 2023 with the year needed"
+  published: "daily"
+  retrieved: 2026-11-29
+  redistribution: "U.S. government work."
+
+superfinanciera_trm:
+  title: "Tasa de Cambio Representativa del Mercado (TRM), histórico"
+  publisher: "Superintendencia Financiera de Colombia, via datos.gov.co"
+  url: "https://www.datos.gov.co/resource/32sa-8pi3.json"
+  identifier: "dataset 32sa-8pi3; fields valor, vigenciadesde, vigenciahasta"
+  published: "daily"
+  retrieved: 2026-11-29
+  redistribution: "Creative Commons Attribution-ShareAlike 4.0 International (dataset metadata)."
+
+yahoo_finance_chart:
+  title: "Daily closing prices (chart API)"
+  publisher: "Yahoo Finance"
+  url: "https://query1.finance.yahoo.com/v8/finance/chart/"
+  identifier: "symbols EC, ECOPETROL.CL, YPF, WALMEX.MX; unadjusted close"
+  published: "daily"
+  retrieved: 2026-11-29
+  redistribution: "Vendor data, not an official exchange record. Single closing prices are quoted; no series is redistributed."
+
+federal_reserve_inflation_goal:
+  title: "Monetary Policy: What Are Its Goals? How Does It Work?"
+  publisher: "Board of Governors of the Federal Reserve System"
+  url: "https://www.federalreserve.gov/monetarypolicy/monetary-policy-what-are-its-goals-how-does-it-work.htm"
+  identifier: "'low and stable inflation at the rate of 2 percent per year, as measured by the annual change in the price index for personal consumption expenditures'"
+  retrieved: 2026-11-29
+  redistribution: "U.S. government work."
+
+banxico_inflation_target:
+  title: "Semblanza histórica del Banco de México"
+  publisher: "Banco de México"
+  url: "https://www.banxico.org.mx/conociendo-banxico/semblanza-historica-historia-.html"
+  identifier: "'La determinación de que el objetivo de largo plazo fuera de 3 por ciento anual se anunció en 2002.'"
+  retrieved: 2026-11-29
+  redistribution: "Quoted with attribution."

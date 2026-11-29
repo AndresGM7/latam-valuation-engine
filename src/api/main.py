@@ -26,7 +26,7 @@ app = FastAPI(
     title="latam-valuation-engine",
     description=(
         "DCF + Monte Carlo + country-specific WACC for Colombia and Argentina. "
-        "Built to be the only open-source toolkit that respects EMBI sovereign risk."
+        "Country risk premiums are explicit, dated inputs."
     ),
     version="0.1.0",
     contact={

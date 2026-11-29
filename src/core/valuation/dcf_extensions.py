@@ -88,24 +88,26 @@ def terminal_value_two_stage(
     fcf_explicit: list[float],
     wacc_pct: float,
     terminal_growth_pct: float,
-    fade_years: int = 5,
     terminal_fcf_margin_to_avg: float | None = None,
 ) -> float:
-    """Two-stage TV for businesses with heavy early capex / negative early FCFs.
+    """Terminal value for projections with negative early FCFs.
 
     The standard Gordon Growth formula breaks down when explicit-period FCFs are
     negative or highly variable (e.g., oil & gas with multi-year capex plans).
 
     This method:
-    1. Computes average FCF across years where FCF > 0 (the "stable" period).
-    2. Applies Gordon Growth from that average, with a fade-in horizon.
-    3. The fade years smooth the transition from explicit to terminal.
+    1. Averages the FCF of the years where FCF > 0.
+    2. Applies Gordon Growth to that average.
+
+    Limitation: discarding the negative years makes the terminal cash flow
+    higher than the average of the whole explicit period. There is no fade
+    period between the explicit horizon and the terminal value; an earlier
+    signature accepted a `fade_years` argument that was never used.
 
     Args:
         fcf_explicit: list of FCF values for years 1..N.
         wacc_pct: discount rate in %.
         terminal_growth_pct: long-term growth in %.
-        fade_years: how many years of "fade-in" between explicit and terminal.
         terminal_fcf_margin_to_avg: optional override. If provided, terminal
             FCF = average positive FCF × this margin (e.g., 0.85 = 85%).
     """

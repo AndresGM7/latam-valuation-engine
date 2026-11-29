@@ -1,0 +1,192 @@
+# YPF S.A. - scenario dated at the end of fiscal year 2023.
+# Facts come from the 2023 Form 20-F, which is reported in U.S. dollars.
+# The projection parameters are the author's scenario assumptions.
+case_id: ypf_fy2023
+company: "YPF S.A."
+country: AR
+sector: "Oil/Gas (Integrated)"
+valuation_date: 2023-12-29
+currency: USD
+unit: "USD millions"
+price_basis: nominal
+share_unit: "share (one ADS assumed to represent one share)"
+wacc_path: B
+
+inputs:
+  revenue_base:
+    value: 17311
+    unit: "USD millions"
+    kind: fact
+    source: sec_ypf_20f_fy2023
+    locator: "ifrs-full:Revenue, 2023-01-01..2023-12-31"
+    as_of: 2023-12-31
+  total_debt:
+    value: 8190
+    unit: "USD millions"
+    kind: fact
+    source: sec_ypf_20f_fy2023
+    locator: "ifrs-full:Borrowings, 2023-12-31"
+    as_of: 2023-12-31
+    note: "Loans only. Lease liabilities (USD 666 million, see context) are not included."
+  cash:
+    value: 1123
+    unit: "USD millions"
+    kind: fact
+    source: sec_ypf_20f_fy2023
+    locator: "ifrs-full:CashAndCashEquivalents, 2023-12-31"
+    as_of: 2023-12-31
+  shares_outstanding_m:
+    value: 393.312793
+    unit: "millions of shares"
+    kind: fact
+    source: sec_ypf_20f_fy2023
+    locator: "dei:EntityCommonStockSharesOutstanding, 2023-12-31 (393,312,793)"
+    as_of: 2023-12-31
+  price_per_share:
+    value: 17.19
+    unit: "USD per ADS"
+    kind: fact
+    source: yahoo_finance_chart
+    locator: "YPF, close of 2023-12-29 (NYSE)"
+    as_of: 2023-12-29
+    status: pending
+    note: "Applied to all shares on the assumption that one ADS represents one share. That ratio has not been read on the Form 20-F cover page (the SEC archive rejected the automated request)."
+
+  revenue_growth_pct:
+    value: 8.0
+    unit: "% per year, nominal USD"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2."
+  ebitda_margin_pct:
+    value: 32.0
+    unit: "% of revenue"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2. FY2023 operating result plus depreciation and impairment was about 24.7% of revenue (see context)."
+  da_pct_of_revenue:
+    value: 11.0
+    unit: "% of revenue"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2. FY2023 depreciation was 18.7% of revenue (see context)."
+  capex_annual:
+    value: 5000
+    unit: "USD millions per year"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2 and held flat. FY2023 purchases were USD 5,673 million (see context)."
+  wc_pct_of_revenue_change:
+    value: 1.5
+    unit: "% of the change in revenue"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2."
+  tax_rate_pct:
+    value: 35.0
+    unit: "%"
+    kind: assumption
+    note: "Argentine statutory corporate rate used as the scenario rate."
+  terminal_growth_pct:
+    value: 3.0
+    unit: "% per year, nominal USD"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2. It is below the risk-free rate used."
+
+  risk_free_rate_pct:
+    value: 3.88
+    unit: "%"
+    kind: fact
+    source: us_treasury_par_yield_curve
+    locator: "10 Yr, 12/29/2023"
+    as_of: 2023-12-29
+  beta_unlevered:
+    value: 0.876
+    unit: "unlevered beta"
+    kind: fact
+    source: damodaran_betas_global_jan2024
+    locator: "Industry Averages, row 'Oil/Gas (Integrated)', column 'Unlevered beta' (0.876441, 36 firms)"
+    as_of: 2024-01-05
+  mature_erp_pct:
+    value: 4.60
+    unit: "%"
+    kind: fact
+    source: damodaran_ctryprem_jan2024
+    locator: "ERPs by country, row 158 (United States, Aaa), column E"
+    as_of: 2024-01-01
+  country_risk_premium_pct:
+    value: 17.55
+    unit: "%"
+    kind: fact
+    source: damodaran_ctryprem_jan2024
+    locator: "ERPs by country, row 12 (Argentina, Ca), column F 'Country Risk Premium'"
+    as_of: 2024-01-01
+  sovereign_default_spread_pct:
+    value: 13.07
+    unit: "%"
+    kind: fact
+    source: damodaran_ctryprem_jan2024
+    locator: "ERPs by country, row 12 (Argentina, Ca), column D 'Rating-based Default Spread'"
+    as_of: 2024-01-01
+    note: "Cost of debt = risk-free rate + this spread. It prices the sovereign's credit risk, not YPF's own."
+
+context:
+  operating_result_fy2023:
+    value: -1248
+    unit: "USD millions"
+    kind: fact
+    source: sec_ypf_20f_fy2023
+    locator: "ifrs-full:ProfitLossFromOperatingActivities, 2023"
+    as_of: 2023-12-31
+  depreciation_ppe_fy2023:
+    value: 3016
+    unit: "USD millions"
+    kind: fact
+    source: sec_ypf_20f_fy2023
+    locator: "ifrs-full:DepreciationPropertyPlantAndEquipment, 2023"
+    as_of: 2023-12-31
+  depreciation_right_of_use_fy2023:
+    value: 220
+    unit: "USD millions"
+    kind: fact
+    source: sec_ypf_20f_fy2023
+    locator: "ifrs-full:DepreciationRightofuseAssets, 2023"
+    as_of: 2023-12-31
+  impairment_fy2023:
+    value: 2288
+    unit: "USD millions"
+    kind: fact
+    source: sec_ypf_20f_fy2023
+    locator: "ifrs-full:ImpairmentLossRecognisedInProfitOrLoss, 2023"
+    as_of: 2023-12-31
+  purchases_of_ppe_and_intangibles_fy2023:
+    value: 5673
+    unit: "USD millions"
+    kind: fact
+    source: sec_ypf_20f_fy2023
+    locator: "ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets, 2023"
+    as_of: 2023-12-31
+  lease_liabilities:
+    value: 666
+    unit: "USD millions"
+    kind: fact
+    source: sec_ypf_20f_fy2023
+    locator: "ifrs-full:LeaseLiabilities, 2023-12-31"
+    as_of: 2023-12-31
+
+references:
+  sellside_target_price:
+    value: 35.00
+    unit: "USD, share unit not stated"
+    kind: unverified_reference
+    note: "Described in v0.2 as an 'average of Balanz, Goldman, Banco Comafi', dated '2024-Q1'. No report has been located."
+  sellside_wacc_pct:
+    value: 27.8
+    unit: "%"
+    kind: unverified_reference
+    note: "Same attribution as the target price. No report has been located."
+  v02_embi_spread_pct:
+    value: 10.92
+    unit: "%"
+    kind: unverified_reference
+    note: "EMBI spread used as country risk premium in v0.2. It is a reading of November 2026 applied to a 2023 valuation; replaced by the dated Damodaran premium."
+  v02_fx_risk_premium_pct:
+    value: 10.0
+    unit: "%"
+    kind: unverified_reference
+    note: "FX premium added to the cost of equity in v0.2 without a source. Dropped: cash flows and rates are both in U.S. dollars."

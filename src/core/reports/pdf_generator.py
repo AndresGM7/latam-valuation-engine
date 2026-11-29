@@ -1,7 +1,13 @@
-"""Professional PDF valuation report generator (ReportLab platypus).
+"""Legacy generator of the v0.2 report (ReportLab platypus).
 
-Generates McKinsey/Deloitte-style PDF reports that validate our DCF outputs
-against published sell-side analyses for Latam public companies.
+STATUS: superseded. This module reproduces the layout and wording of
+`reports/latam_valuation_report_v0.2.pdf`. Several statements of that report
+are not supported by evidence; they are listed in `docs/ERRATA.md`. The
+sell-side figures it prints have not been located in any primary document, and
+a comparison with them is not a validation. The module is kept so that the
+historical report stays reproducible; every PDF it writes now carries a notice
+on the cover. Current, sourced scenarios live in `data/cases/` and are
+evaluated by `src.core.valuation.cases`.
 
 Public API:
     generate_valuation_report(output_path, companies_data)
@@ -339,6 +345,11 @@ def _build_cover(styles: dict, version: str, report_date: str) -> list:
     story.append(Spacer(1, 0.4 * inch))
     story.append(Paragraph(
         "<i>For informational purposes only. Not investment advice.</i>",
+        styles["cover_meta"],
+    ))
+    story.append(Paragraph(
+        "<b>Superseded report.</b> Several statements below are not supported by "
+        "evidence and the sell-side figures are unverified. See docs/ERRATA.md.",
         styles["cover_meta"],
     ))
     story.append(PageBreak())
@@ -928,7 +939,6 @@ def _compute_one(company: dict) -> dict:
             country=country_enum,
             risk_free_rate_pct=rf,
             beta_unlevered=beta_unlevered,
-            beta_levered=beta_levered,
             cost_of_debt_pretax_pct=float(company["cost_of_debt_pretax_pct"]),
             tax_rate_pct=tax,
             debt_to_total_capital_pct=d_over_v_pct,

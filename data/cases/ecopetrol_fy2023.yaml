@@ -1,0 +1,205 @@
+# Ecopetrol S.A. - scenario dated at the end of fiscal year 2023.
+# Facts come from the 2023 Form 20-F (reported in Colombian pesos) and are
+# converted to U.S. dollars with the official exchange rate (TRM). The
+# projection parameters are the author's scenario assumptions.
+case_id: ecopetrol_fy2023
+company: "Ecopetrol S.A."
+country: CO
+sector: "Oil/Gas (Integrated)"
+valuation_date: 2023-12-29
+currency: USD
+unit: "USD millions"
+price_basis: nominal
+share_unit: "ordinary share"
+wacc_path: A
+
+inputs:
+  fx_cop_per_usd_avg_2023:
+    value: 4325.0501
+    unit: "COP per USD"
+    kind: fact
+    source: superfinanciera_trm
+    locator: "mean of the TRM in force on each of the 365 calendar days of 2023"
+    as_of: 2023-12-31
+    note: "Used for flow items (revenue)."
+  fx_cop_per_usd_2023_12_29:
+    value: 3822.05
+    unit: "COP per USD"
+    kind: fact
+    source: superfinanciera_trm
+    locator: "TRM in force 2023-12-29 to 2023-12-31"
+    as_of: 2023-12-29
+    note: "Used for balance-sheet items and the share price."
+
+  revenue_base:
+    value: 143189602
+    unit: "COP millions"
+    kind: fact
+    source: sec_ecopetrol_20f_fy2023
+    locator: "ifrs-full:Revenue, 2023-01-01..2023-12-31"
+    as_of: 2023-12-31
+    divide_by: fx_cop_per_usd_avg_2023
+  total_debt:
+    value: 105815527
+    unit: "COP millions"
+    kind: fact
+    source: sec_ecopetrol_20f_fy2023
+    locator: "ifrs-full:Borrowings, 2023-12-31"
+    as_of: 2023-12-31
+    divide_by: fx_cop_per_usd_2023_12_29
+  cash:
+    value: 12336115
+    unit: "COP millions"
+    kind: fact
+    source: sec_ecopetrol_20f_fy2023
+    locator: "ifrs-full:CashAndCashEquivalents, 2023-12-31"
+    as_of: 2023-12-31
+    divide_by: fx_cop_per_usd_2023_12_29
+  shares_outstanding_m:
+    value: 41116.69469
+    unit: "millions of ordinary shares"
+    kind: fact
+    source: sec_ecopetrol_20f_fy2023
+    locator: "dei:EntityCommonStockSharesOutstanding, 2023-12-31 (41,116,694,690)"
+    as_of: 2023-12-31
+  price_per_share:
+    value: 2340.0
+    unit: "COP per ordinary share"
+    kind: fact
+    source: yahoo_finance_chart
+    locator: "ECOPETROL.CL, close of 2023-12-29 (Bolsa de Valores de Colombia)"
+    as_of: 2023-12-29
+    divide_by: fx_cop_per_usd_2023_12_29
+    note: "Ordinary share priced against ordinary shares outstanding; no ADR ratio is needed."
+
+  revenue_growth_pct:
+    value: 3.0
+    unit: "% per year, nominal USD"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2."
+  ebitda_margin_pct:
+    value: 33.6
+    unit: "% of revenue"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2. FY2023 operating profit plus depreciation and amortisation was 38.8% of revenue (see context)."
+  da_pct_of_revenue:
+    value: 12.0
+    unit: "% of revenue"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2. The FY2023 figure was 9.6% (see context)."
+  capex_annual:
+    value: 5500
+    unit: "USD millions per year"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2 and held flat. FY2023 purchases of property, plant and equipment plus exploration and evaluation assets were about USD 5,391 million at the average rate (see context)."
+  wc_pct_of_revenue_change:
+    value: 1.0
+    unit: "% of the change in revenue"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2."
+  tax_rate_pct:
+    value: 35.0
+    unit: "%"
+    kind: assumption
+    note: "Colombian statutory corporate rate used as the scenario rate; the oil surtax is not modelled."
+  terminal_growth_pct:
+    value: 2.5
+    unit: "% per year, nominal USD"
+    kind: assumption
+    note: "Author's scenario parameter, kept from v0.2. It is below the risk-free rate used."
+
+  risk_free_rate_pct:
+    value: 3.88
+    unit: "%"
+    kind: fact
+    source: us_treasury_par_yield_curve
+    locator: "10 Yr, 12/29/2023"
+    as_of: 2023-12-29
+  beta_unlevered:
+    value: 0.876
+    unit: "unlevered beta"
+    kind: fact
+    source: damodaran_betas_global_jan2024
+    locator: "Industry Averages, row 'Oil/Gas (Integrated)', column 'Unlevered beta' (0.876441, 36 firms)"
+    as_of: 2024-01-05
+  equity_risk_premium_pct:
+    value: 7.38
+    unit: "%"
+    kind: fact
+    source: damodaran_ctryprem_jan2024
+    locator: "ERPs by country, row 40 (Colombia, Baa2), column E 'Total Equity Risk Premium'"
+    as_of: 2024-01-01
+  sovereign_default_spread_pct:
+    value: 2.07
+    unit: "%"
+    kind: fact
+    source: damodaran_ctryprem_jan2024
+    locator: "ERPs by country, row 40 (Colombia, Baa2), column D 'Rating-based Default Spread'"
+    as_of: 2024-01-01
+    note: "Cost of debt = risk-free rate + this spread. It prices the sovereign's credit risk, not Ecopetrol's own."
+
+context:
+  operating_profit_fy2023:
+    value: 41758981
+    unit: "COP millions"
+    kind: fact
+    source: sec_ecopetrol_20f_fy2023
+    locator: "ifrs-full:ProfitLossFromOperatingActivities, 2023"
+    as_of: 2023-12-31
+  depreciation_amortisation_fy2023:
+    value: 13812387
+    unit: "COP millions"
+    kind: fact
+    source: sec_ecopetrol_20f_fy2023
+    locator: "ifrs-full:AdjustmentsForDepreciationAndAmortisationExpense, 2023"
+    as_of: 2023-12-31
+  purchase_of_ppe_fy2023:
+    value: 9349885
+    unit: "COP millions"
+    kind: fact
+    source: sec_ecopetrol_20f_fy2023
+    locator: "ifrs-full:PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities, 2023"
+    as_of: 2023-12-31
+  purchase_of_exploration_assets_fy2023:
+    value: 13964435
+    unit: "COP millions"
+    kind: fact
+    source: sec_ecopetrol_20f_fy2023
+    locator: "ifrs-full:PurchaseOfExplorationAndEvaluationAssets, 2023"
+    as_of: 2023-12-31
+  non_controlling_interests:
+    value: 24545853
+    unit: "COP millions"
+    kind: fact
+    source: sec_ecopetrol_20f_fy2023
+    locator: "ifrs-full:NoncontrollingInterests, 2023-12-31"
+    as_of: 2023-12-31
+    note: "Not deducted in the equity bridge. The cash flows are consolidated, so the value per share is overstated by the minority share of subsidiaries."
+  ads_price_usd:
+    value: 11.92
+    unit: "USD per ADS"
+    kind: fact
+    source: yahoo_finance_chart
+    locator: "EC, close of 2023-12-29 (NYSE)"
+    as_of: 2023-12-29
+  ordinary_shares_per_ads:
+    value: 20
+    unit: "ordinary shares per ADS"
+    kind: fact
+    source: sec_ecopetrol_20f_fy2023
+    locator: "cover page of the Form 20-F (not opened: the SEC archive rejected the automated request)"
+    as_of: 2023-12-31
+    status: pending
+    note: "Reported as 20 by SEC filings of 2009, 2010 and 2021 found through a search engine. Corroborated by prices: 11.92 USD x 3,822.05 / 2,340 COP = 19.5. Confirm on the 2023 cover page."
+
+references:
+  sellside_target_price:
+    value: 15.00
+    unit: "USD, share unit not stated"
+    kind: unverified_reference
+    note: "Attributed in v0.2 to 'Bancolombia Equity Research, Dec 2023'. The report has not been located; publicly reported Bancolombia targets for Ecopetrol are in COP per ordinary share."
+  sellside_wacc_pct:
+    value: 12.5
+    unit: "%"
+    kind: unverified_reference
+    note: "Attributed in v0.2 to the same report. The components listed with it in v0.2 (Ke 11.5%, Kd 11.0%, tax 35%, D/V 25%) give 10.41%, not 12.5%."

@@ -1,229 +1,91 @@
-"""Walmart de México (WALMEX) — DCF validation case (3rd Latam country).
+"""Wal-Mart de México (WALMEX), year-end 2023 scenario: calculation tests.
 
-This is the THIRD validation case for latam-valuation-engine, alongside
-Ecopetrol (Colombia, oil) and YPF (Argentina, oil). WALMEX is intentionally
-a different SECTOR (retail) and a different COUNTRY (Mexico) to demonstrate
-the engine's coverage across Latam.
+Cash flows are in Mexican pesos, so the U.S. dollar discount rate is restated
+in pesos with the inflation differential. These tests recompute each step with
+plain arithmetic. They do NOT validate the scenario against any analyst: the
+sell-side figures quoted in release v0.2 were described there as estimates and
+no report has been located.
 
-KEY DIFFERENCES FROM OTHER CASES
---------------------------------
-- Sector: Retail (General) - low beta, thin EBITDA margins (~10%)
-- Country: Mexico (Baa2 rated) - stable currency (MXN), no hyperinflation
-- Capital structure: low debt (retail is cash-rich)
-- Compares against retail sell-side (Banorte, GBM) instead of energy research
-
-DATA SOURCES
-------------
-All financial data extracted from the official WALMEX 2023 Annual Report
-filed with BMV (Bolsa Mexicana de Valores):
-    Source: https://files.walmex.mx/upload/files/2023/ES/Anual/Walmex_Reporte_Anual_BMV_2023.pdf
-    335 pages, Spanish, primary source for Mexican listed companies.
-
-Data verified at the source:
-- Revenue (Total ingresos): MXN 886,523M (p.9 / p.152)
-- EBITDA: MXN 93,853M (p.9) - margin 10.59%
-- Net income: MXN 51,590M (p.9 / p.152)
-- Capex: MXN 28,792M (p.152 / p.170 - "invertimos 28.8 mil millones de pesos")
-- Shares: 17,446,322,177 (p.3 / p.150)
-
-SELL-SIDE REFERENCES
---------------------
-Sell-side targets used:
-    Banorte Q1 2024 target: MXN 78.00 (estimated from consensus reports)
-    GBM Q1 2024 target: MXN 75.00 (estimated from consensus reports)
-    Average: MXN 76.50
-
-NOTE: These sell-side targets are based on typical consensus ranges for WALMEX
-in early 2024. They were NOT directly verified against published analyst reports
-during this case study. For a fully audited case study, retrieve the actual
-Banorte and GBM reports from the respective research portals.
-
-LIMITATIONS
------------
-- Sell-side targets are consensus estimates, not directly cited from primary sources.
-- Q1 2024 share price (MXN 70) is an approximation of late March 2024 levels.
-- FCF projection assumes 7% revenue growth (retail + inflation); actual growth
-  varies year to year.
-- Long-term debt is verified at MXN 81,242M; short-term debt was not extracted
-  from the report, so net debt is set to 0 (retail typically has positive cash).
+Inputs, sources and units: `data/cases/walmex_fy2023.yaml`.
 """
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
-from src.core.valuation.wacc import Country, wacc_from_defaults
-from src.core.valuation.dcf_extensions import dcf_valuation
+from src.core.valuation.cases import evaluate_case, load_case
+
+CASE = load_case("walmex_fy2023")
+RESULT = evaluate_case(CASE)
 
 
-# Public financial data for Walmart de México (FY2023, MXN millions)
-WALMEX_2023 = {
-    "company": "Walmart de México S.A.B. de C.V.",
-    "ticker_bmv": "WALMEX",
-    "country": Country.MEXICO,
-    "industry_damodaran": "Retail (General)",
-    "beta_unlevered_damodaran": 0.895,  # Damodaran Jan 2026
+class TestSourcedFigures:
+    def test_figures_match_the_annual_report(self):
+        """Values read from the 2023 annual report (page numbers in the case file)."""
+        assert CASE.value("revenue_base") == 886_523
+        assert CASE.context["ebitda_fy2023"].value == 93_853
+        assert CASE.context["net_income_fy2023"].value == 51_590
+        assert CASE.value("capex_annual") == 28_792
+        assert CASE.value("shares_outstanding_m") == pytest.approx(17_446.322177)
 
-    # Income Statement (FY 2023, MXN millions, from BMV Annual Report)
-    "revenue_mxn_m": 886_523,
-    "ebitda_mxn_m": 93_853,
-    "ebitda_margin_pct": 10.59,
-    "operating_income_mxn_m": 73_276,
-    "net_income_mxn_m": 51_590,
-    "eps_mxn": 2.96,
+    def test_margins_are_the_reported_ratios(self):
+        assert CASE.value("ebitda_margin_pct") == pytest.approx(93_853 / 886_523 * 100, abs=0.005)
+        assert CASE.value("da_pct_of_revenue") == pytest.approx(20_577.439 / 886_523 * 100, abs=0.005)
 
-    # Capex and D&A
-    "capex_mxn_m": 28_792,
-    "da_pct_of_revenue": 2.32,  # 20,577 / 886,523
-
-    # Balance Sheet
-    "long_term_liabilities_mxn_m": 81_242,
-    "equity_mxn_m": 199_086,
-
-    # Shares outstanding (p.3 / p.150 of BMV report)
-    "shares_outstanding": 17_446_322_177,  # exact from primary source
-    "shares_outstanding_m": 17_446.322177,
-
-    # Macro
-    "gdp_growth_2023_pct": 3.10,  # World Bank API (verified)
-    "tax_rate_pct": 30.0,  # ISR nominal Mexico
-
-    # Sell-side consensus (Q1 2024, approximations)
-    "sellside": {
-        "Banorte_target_mxn": 78.00,
-        "GBM_target_mxn": 75.00,
-        "Average_target_mxn": 76.50,
-        "as_of": "2024-Q1",
-        "methodology": "DCF + EV/EBITDA multiples",
-        "limitation_note": (
-            "Targets are consensus approximations from research portal coverage. "
-            "Not directly cited from primary analyst reports. Use with caution."
-        ),
-    },
-}
+    def test_net_debt_is_lease_liabilities_minus_cash(self):
+        assert CASE.value("total_debt") == pytest.approx(4_312.123 + 70_941.673)
+        assert CASE.value("total_debt") - CASE.value("cash") == pytest.approx(34_584.811)
 
 
-def _compute_walmex_fcf(revenue_growth_pct: float = 7.0) -> list[float]:
-    """Compute projected FCF for WALMEX 5-year horizon."""
-    rev = [WALMEX_2023["revenue_mxn_m"] * (1 + revenue_growth_pct / 100) ** (i + 1)
-           for i in range(5)]
-    ebitda = [r * WALMEX_2023["ebitda_margin_pct"] / 100 for r in rev]
-    da = [r * WALMEX_2023["da_pct_of_revenue"] / 100 for r in rev]
-    ebit = [e - d for e, d in zip(ebitda, da)]
-    taxes = [e * WALMEX_2023["tax_rate_pct"] / 100 for e in ebit]
-    nopat = [e - t for e, t in zip(ebit, taxes)]
-    wc_change = [(rev[0] - WALMEX_2023["revenue_mxn_m"]) * 0.01]
-    for i in range(1, len(rev)):
-        wc_change.append((rev[i] - rev[i - 1]) * 0.01)
-    fcf = [n + d - WALMEX_2023["capex_mxn_m"] - wc
-           for n, d, wc in zip(nopat, da, wc_change)]
-    return fcf
+class TestDiscountRate:
+    def test_dollar_wacc_equals_hand_calculation(self):
+        debt = CASE.value("total_debt")
+        d_v = debt / (debt + 17_446.322177 * 71.39)
+        beta_levered = 0.943 * (1 + (1 - 0.30) * d_v / (1 - d_v))
+        ke = 3.88 + beta_levered * 7.38
+        kd_after_tax = (3.88 + 2.07) * (1 - 0.30)
+        assert RESULT.wacc.wacc_pct == pytest.approx(ke * (1 - d_v) + kd_after_tax * d_v)
+
+    def test_rate_is_restated_in_pesos_with_the_inflation_differential(self):
+        expected = ((1 + RESULT.wacc.wacc_pct / 100) * 1.03 / 1.02 - 1) * 100
+        assert RESULT.discount_rate_pct == pytest.approx(expected)
+        assert RESULT.discount_rate_pct > RESULT.wacc.wacc_pct
+
+    def test_terminal_growth_is_below_the_peso_risk_free_equivalent(self):
+        risk_free_mxn = (1.0388 * 1.03 / 1.02 - 1) * 100
+        assert CASE.value("terminal_growth_pct") < risk_free_mxn
 
 
-class TestWALMEXValidation:
-    """Validate WACC + DCF against sell-side consensus for Mexico retail."""
+class TestDCFRecalculation:
+    def test_all_cash_flows_positive_and_method_is_gordon_growth(self):
+        assert all(f > 0 for f in RESULT.fcf)
+        assert RESULT.dcf.method == "gordon_growth"
 
-    def test_data_is_from_primary_source(self):
-        """Verify the public financial data matches the BMV annual report."""
-        # Direct values from BMV filing
-        assert WALMEX_2023["revenue_mxn_m"] == 886_523
-        assert WALMEX_2023["ebitda_mxn_m"] == 93_853
-        assert WALMEX_2023["net_income_mxn_m"] == 51_590
-        assert WALMEX_2023["capex_mxn_m"] == 28_792
-        assert WALMEX_2023["shares_outstanding"] == 17_446_322_177
+    def test_value_per_share_equals_independent_dcf(self):
+        years = np.arange(1, 6)
+        revenue = 886_523 * 1.07**years
+        previous = np.concatenate(([886_523.0], revenue[:-1]))
+        nopat = revenue * (0.1059 - 0.0232) * (1 - 0.30)
+        fcf = nopat + revenue * 0.0232 - 28_792 - (revenue - previous) * 0.01
+        r = RESULT.discount_rate_pct / 100
+        explicit = float(np.sum(fcf / (1 + r) ** years))
+        terminal = fcf[-1] * 1.035 / (r - 0.035) / (1 + r) ** 5
+        equity = explicit + terminal - (CASE.value("total_debt") - CASE.value("cash"))
+        assert RESULT.value_per_share == pytest.approx(equity / 17_446.322177)
 
-    def test_wacc_within_3pp_of_sellside(self):
-        """Our WACC should be within 3pp of typical sell-side for Mexican retail.
 
-        Sell-side for retail typically uses 11-12% WACC for MX (slightly higher
-        than our Damodaran defaults). 3pp tolerance reflects this gap.
-        """
-        wacc = wacc_from_defaults(
-            country=Country.MEXICO,
-            beta_unlevered=WALMEX_2023["beta_unlevered_damodaran"],
-            debt_to_total_capital_pct=15.0,  # retail has low debt
-        )
-        # Typical sell-side WACC for MX retail is ~11.5%
-        sellside_wacc = 11.5
-        diff = abs(wacc.wacc_pct - sellside_wacc)
-        assert diff < 3.0, f"WACC diff {diff:.2f}pp exceeds 3pp threshold"
+class TestRegressionPins:
+    """Engine outputs for this scenario. A change here must be explained in the changelog."""
 
-    def test_dcf_target_within_sensible_range(self):
-        """Our DCF target should be in the same ballpark as sell-side consensus.
+    def test_headline_outputs(self):
+        assert RESULT.wacc.wacc_pct == pytest.approx(10.74, abs=0.005)
+        assert RESULT.discount_rate_pct == pytest.approx(11.82, abs=0.005)
+        assert RESULT.value_per_share == pytest.approx(39.02, abs=0.005)
 
-        NOTE: WALMEX DCF has higher uncertainty than Ecopetrol because:
-        - Sell-side targets are consensus estimates (not directly verified)
-        - Revenue growth is uncertain (retail + inflation dynamics)
-        - Working capital changes are estimated
 
-        We test a RANGE: with growth 7%, our target should be MXN 40-90.
-        """
-        wacc = wacc_from_defaults(
-            country=Country.MEXICO,
-            beta_unlevered=WALMEX_2023["beta_unlevered_damodaran"],
-            debt_to_total_capital_pct=15.0,
-        )
-        fcf = _compute_walmex_fcf(revenue_growth_pct=7.0)
-        result = dcf_valuation(
-            fcf_explicit=fcf,
-            wacc_pct=wacc.wacc_pct,
-            terminal_growth_pct=3.5,  # retail + inflation
-            net_debt=0.0,  # retail is typically net cash positive
-            method="auto",
-        )
-        target_per_share = result.equity_value / WALMEX_2023["shares_outstanding_m"]
-        # Sanity check: target should be in MXN 30-100 range
-        assert 30.0 < target_per_share < 100.0, \
-            f"DCF target MXN {target_per_share:.2f} outside sensible range"
-
-    def test_dcf_method_auto_picks_gordon_growth(self):
-        """WALMEX has positive FCFs throughout - auto should pick gordon_growth."""
-        wacc = wacc_from_defaults(
-            country=Country.MEXICO,
-            beta_unlevered=WALMEX_2023["beta_unlevered_damodaran"],
-            debt_to_total_capital_pct=15.0,
-        )
-        fcf = _compute_walmex_fcf(revenue_growth_pct=7.0)
-        # All FCFs should be positive for a stable retail business
-        assert all(f > 0 for f in fcf), "WALMEX should have positive FCFs throughout"
-
-        result = dcf_valuation(
-            fcf_explicit=fcf,
-            wacc_pct=wacc.wacc_pct,
-            terminal_growth_pct=3.5,
-            net_debt=0.0,
-            method="auto",
-        )
-        assert result.method == "gordon_growth"
-
-    def test_known_dcf_limitation_conservative(self):
-        """DOCUMENT: Our DCF is conservative vs sell-side for retail in EM.
-
-        With conservative assumptions (7% growth, 10.6% EBITDA margin),
-        our DCF is below sell-side consensus. This is consistent with:
-        - Sell-side using higher growth assumptions
-        - Market pricing in network effects (Walmart brand in Mexico)
-        - Strategic value of distribution centers not in FCF
-
-        This is the expected behavior, not a bug.
-        """
-        wacc = wacc_from_defaults(
-            country=Country.MEXICO,
-            beta_unlevered=WALMEX_2023["beta_unlevered_damodaran"],
-            debt_to_total_capital_pct=15.0,
-        )
-        fcf = _compute_walmex_fcf(revenue_growth_pct=7.0)
-        result = dcf_valuation(
-            fcf_explicit=fcf,
-            wacc_pct=wacc.wacc_pct,
-            terminal_growth_pct=3.5,
-            net_debt=0.0,
-            method="auto",
-        )
-        target_per_share = result.equity_value / WALMEX_2023["shares_outstanding_m"]
-        sellside = WALMEX_2023["sellside"]["Average_target_mxn"]
-        # Our target is below sell-side - documented as expected behavior
-        assert target_per_share < sellside, (
-            f"Expected DCF to be conservative vs sell-side "
-            f"(got {target_per_share:.2f} vs {sellside:.2f})"
-        )
+class TestUnverifiedReferences:
+    def test_sellside_figures_are_flagged_and_unused(self):
+        assert {d.kind for d in CASE.references.values()} == {"unverified_reference"}
+        without = CASE.model_copy(update={"references": {}})
+        assert evaluate_case(without).value_per_share == RESULT.value_per_share

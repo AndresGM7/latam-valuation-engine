@@ -4,31 +4,49 @@ How this engine builds a DCF, line by line.
 
 ## 1. WACC with country risk
 
-The standard textbook WACC:
-
 ```
 WACC = ke · (E/V) + kd · (1 − t) · (D/V)
 ```
 
-For Latam, this is incomplete. We add a **country risk premium** to the
-cost of equity:
+The cost of equity adds country risk in one of two ways, never both:
 
 ```
-ke = rf + β · ERP + CRP
+Path A:  ke = rf + β · total_ERP                  (total ERP = mature ERP + CRP)
+Path B:  ke = rf + β · mature_ERP + CRP
 ```
 
-Where:
+Path A scales the country risk premium by beta; Path B adds it in full. Using a
+total ERP and a separate CRP together counts the premium twice, and the input
+model rejects that combination. Unknown inputs are rejected too.
 
-| Variable | Meaning | Source (CO 2026) | Source (AR 2026) |
-|----------|---------|------------------|------------------|
-| `rf` | Risk-free rate (US 10Y proxy) | 4.30% | 4.30% |
-| `β` | Levered beta (Hamada) | user input | user input |
-| `ERP` | Equity risk premium (Damodaran) | 5.50% | 8.00% |
-| `CRP` | Country risk premium (EMBI) | 2.80% | 8.50% |
+Defaults (U.S. dollars; Damodaran, January 2026 edition, sheet "ERPs by
+country"; risk-free rate = U.S. Treasury 10-year par yield of 2025-12-31):
 
-**The country risk premium alone accounts for 30-60% of valuation
-differences between US and Latam businesses.** Most off-the-shelf
-SaaS tools ignore it. This engine doesn't.
+| Variable | Meaning | Colombia | Argentina | United States |
+|----------|---------|---------:|----------:|--------------:|
+| `rf` | Risk-free rate | 4.18% | 4.18% | 4.18% |
+| total ERP | Mature premium + CRP (column E) | 7.08% | 13.94% | 4.46% |
+| `CRP` | Country risk premium (column F) | 2.85% | 9.71% | 0.23% |
+| default spread | Rating-based (column D) | 1.87% | 6.37% | 0.23% |
+| `kd` | `rf` + default spread | 6.05% | 10.55% | 4.41% |
+
+In that edition the mature market premium is 4.23%, and total ERP minus CRP
+equals it for every country; a unit test enforces this. The country risk
+premium is Damodaran's rating-based default spread scaled by relative equity
+volatility. It is not an EMBI spread: the EMBI series is an optional,
+user-supplied input (see `data/macro/EMBI_LATAM_README.md`).
+
+**Currency.** All defaults are dollar rates. To discount cash flows in another
+currency, restate the rate with the expected inflation differential
+(`convert_rate_between_currencies`):
+
+```
+rate_local = (1 + rate_USD) · (1 + inflation_local) / (1 + inflation_USD) − 1
+```
+
+**Cost of debt.** `rf` plus the sovereign default spread prices the
+government's credit risk. A company should use its own borrowing spread when it
+is known.
 
 ## 2. Triangular Monte Carlo
 
@@ -51,29 +69,46 @@ else:
     X = c − √((1−R) · (c−a) · (c−b))
 ```
 
-That's the formula in the original VBA `Module1.TRIANGULAR()`. We
-port it to NumPy vectorization: 100,000 iterations in ~120ms.
+That is the formula of the original VBA `Module1.TRIANGULAR()`, ported
+to NumPy.
+
+Timing: on an Apple M2 with Python 3.12.9 and NumPy 2.5.5, 100,000
+iterations over a five-year vector took a median of about 11 ms (21 timed
+calls after one warm-up, `time.perf_counter`). The figure depends on the
+machine; `scripts/benchmark_monte_carlo.py` prints the method, the timings and
+the environment.
+
+Scope: `run_monte_carlo` simulates the net present value of a project over the
+explicit horizon. It adds no terminal value, varies only the growth of the
+cash flows, and does not use the tax rate or the turnover fields of its
+configuration. Its "TIR" outputs are a linear proxy, not a solved internal rate
+of return.
 
 ## 3. Free Cash Flow → VPN
 
 ```
-FCF_year_n = (Revenue_year_n − Costs_year_n) · (1 − tax)
-VPN = Σ FCF_year_n / (1 + WACC)^n − Initial_Investment
+VPN = Σ FCF_year_n / (1 + WACC)^n − Initial_Investment        n = 1..5
 ```
 
-We expose `VPN_mean`, `VPN_p05`, `VPN_p50`, `VPN_p95`, and
-`P(VPN > 0)`. The probability of success is what matters for an
-investment committee, not the point estimate.
+`run_monte_carlo` takes the free cash flows as given and exposes `VPN_mean`,
+`VPN_p05`, `VPN_p50`, `VPN_p95` and `P(VPN > 0)`. Building those cash flows
+from an income statement (revenue, costs, taxes, working capital) is the part
+of the workbook that has not been ported yet.
+
+For company scenarios, `src/core/valuation/cases.py` projects free cash flow
+from revenue, margin, depreciation, capital expenditure and working capital,
+and `dcf_valuation` adds a terminal value and the bridge to equity.
 
 ## 4. Sources of truth
 
-Every default is documented in `data/macro/{country}.yaml`. Each field
-has a `source` string naming the public origin (Banrep, DANE, BCRA,
-INDEC, J.P. Morgan EMBI, Damodaran).
+Macro snapshots live in `data/macro/{country}.yaml`, with a comment per field
+naming its origin.
 
-We do NOT scrape these endpoints live — that's a v2 feature. For now,
-quarterly manual refresh is the standard practice at tier-1 consulting
-firms for any Latam valuation engagement.
+These files are refreshed by hand and several fields are marked as
+placeholders pending verification. The WACC defaults do not read them: they
+come from the dated constants in `src/core/valuation/wacc.py`. Company
+scenarios keep their own inputs, each with source, locator and date, in
+`data/cases/` and `data/sources/sources.yaml`.
 
 ## 5. Original VBA → Python port
 
@@ -81,7 +116,7 @@ firms for any Latam valuation engagement.
 |-----------------------|--------------|
 | `Module1.TRIANGULAR()` | `core.distributions.triangular_sample` |
 | `Module2.SIMULACION()` loop | `core.valuation.run_monte_carlo` (vectorized) |
-| Excel `PMT()` for amortización | `core.financiero.credito.cuota()` |
+| Excel `PMT()` for amortización | not ported yet |
 | Excel `=RAND()*(max-min)+min` | `numpy.random.uniform` |
 | Excel cell ranges | Pydantic models |
 | Hardcoded macros | CLI / API |
