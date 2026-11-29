@@ -59,9 +59,30 @@ they remain identifiable.
 | `README.md`, `landing/index.html`, `docs/methodology.md` | SaaS tools "overvalue Colombian and Argentine SMEs by 30-60%"; the country risk premium "accounts for 30-60% of valuation differences" | No calculation or data in the repository supports the range. Removed. |
 | `README.md` | "The Python port is 10,000x faster than the VBA loop" | The VBA loop was never benchmarked. Removed. |
 | `README.md`, `landing/index.html`, `docs/methodology.md` | "100,000 iterations in ~120 ms" | Measured median: about 11 ms on an Apple M2 with Python 3.12.9 and NumPy 2.5.5 (`scripts/benchmark_monte_carlo.py`). The figure is machine-dependent. |
-| `README.md`, `landing/index.html`, API description | "the only open-source toolkit that respects EMBI sovereign risk" | The EMBI series does not enter the default WACC, and other open projects use country risk premiums. Removed. |
+| `README.md`, `landing/index.html`, API description | A claim of being unique among open-source tools in handling EMBI sovereign risk | The EMBI series does not enter the default WACC, and other open projects use country risk premiums. Removed. |
 | `README.md`, `landing/index.html` | "Free API tier for up to 100 valuations / month"; `pip install latam-valuation-engine`; `docker pull andresgm7/latam-valuation-engine`; a `curl` to `api.latam-valuation.app`; "Defensible in front of any committee" | There is no hosted service, the package is not on PyPI and the image is not on Docker Hub (checked 2026-11-29). The examples now build and run locally. |
 | `docs/cases/walmex_2024.md` | Cross-country table with a United States WACC of 9.70% | No beta or capital structure was stated for that column. Removed. |
 | `CHANGELOG.md`, entry 0.2.0 | "WACC delta 0.33pp; DCF target within 7% of sell-side"; "67 passing" | The entry is kept as written. The measured gap to the unverified 12.5% figure was 2.48 points, and the suite at that commit had 99 tests, 9 of which failed for a missing dependency. |
 | `src/core/valuation/wacc.py` | Defaults for Mexico, Chile, Brazil, Peru and the United States described as "Damodaran Jan 2026" | Those five entries did not match the January 2026 edition (nor July 2025, April 2026 or July 2026). All seven countries now quote that edition, with row references. |
 | `src/core/valuation/industry_betas.py` | "Damodaran Jan 2026 betas" | 16 of 60 industries did not match the January 2026 global file and one industry is not in it. The table now matches the file for 59 industries. |
+
+## Inventory of the 35 documentation figures that disagreed with the code at v0.2.0
+
+Each figure below was quoted in a document of release `v0.2.0` and differed
+from what the code of that same commit computed. "Generated" means the figure
+is now written by `scripts/generate_docs.py` and checked by the test suite, so
+it cannot drift again.
+
+| # | Document | Figure at v0.2.0 (documented vs computed then) | Resolution |
+|---|---|---|---|
+| 1-6 | `README.md` | Colombia WACC 14.3 vs 14.01, delta 3.6 vs 3.27, Ke 15.5 vs 15.16; Argentina WACC 26.3 vs 26.76, delta 15.6 vs 16.02, Ke 25.1 vs 25.69 | Generated (`default-wacc-table`). The values also changed because the defaults were corrected. |
+| 7, 13, 27 | `README.md`, `docs/methodology.md`, `landing/index.html` | Monte Carlo "~120 ms" vs about 11 ms measured | Replaced by the measured figure with its method and environment. Not generated: it depends on the machine. |
+| 8 | `README.md` | Quickstart literal `wacc_pct=14.27` vs 14.01 | Generated (`quickstart`). |
+| 9-12 | `docs/methodology.md` | ERP 5.50 and 8.00 vs 7.08 and 13.94; CRP 2.80 and 8.50 vs 2.85 and 9.71 | Generated (`defaults-table`). |
+| 14-21 | `landing/index.html` | Colombia and Argentina Ke, WACC and their deltas (eight figures) | Generated (`wacc-rows`, `python-sample`, `country-loop`). |
+| 22-26 | `landing/index.html` | Monte Carlo sample: mean 36.71 vs 77.93, P(VPN>0) 92.8% vs 99.9%, p05 -8.4 vs 32.2, p50 28.2 vs 76.4, p95 74.1 vs 129.1 | Generated (`sample-output`, `api-response`). |
+| 28-30 | `CHANGELOG.md`, entry 0.2.0 | "WACC delta 0.33pp" vs 2.48; "67 passing" vs 90 of 99; "18 countries" vs 17 | Historical entry kept as written; corrected here. |
+| 31 | `docs/cases/walmex_2024.md` | Target 51.43 vs 51.45 | The document was rebuilt; its figures are generated. |
+| 32-34 | `docs/cases/walmex_2024.md` | Cross-country WACC 12.74, 24.26 and 11.19 vs 10.02, 21.28 and 10.18 | Table removed. |
+| 35 | `tests/integration/test_ecopetrol_vs_sellside.py` | Docstring "within 1pp", assertion 3pp, measured gap 2.48 | The comparison against an unverified figure was removed. |
+

@@ -25,15 +25,19 @@ risk premium an explicit, sourced input.
 Default WACC for the same business (unlevered beta 1.2, 30% debt to total
 capital), in U.S. dollars:
 
+<!-- BEGIN GENERATED: default-wacc-table -->
 | Country | WACC | Cost of equity |
 |---------|-----:|---------------:|
 | United States | 8.99% | 11.34% |
-| Colombia      | 11.71% (+2.72 pp) | 15.04% |
-| Argentina     | 19.95% (+10.97 pp) | 25.57% |
+| Colombia | 11.71% (+2.72 pp) | 15.04% |
+| Argentina | 19.95% (+10.97 pp) | 25.57% |
+<!-- END GENERATED: default-wacc-table -->
 
 Inputs: Damodaran's country risk premiums, January 2026 edition, and the U.S.
 Treasury 10-year yield of 2025-12-31. Each default cites its edition and cell in
-`src/core/valuation/wacc.py`. Reproduce the table with the Quickstart below.
+`src/core/valuation/wacc.py`. The table, the Quickstart and every engine figure
+in `docs/` are written by `python scripts/generate_docs.py`; the test suite
+fails if they drift from the code.
 
 These are model outputs under stated inputs. They are not forecasts, and the
 company scenarios in `docs/cases/` are not validated against any analyst.
@@ -66,19 +70,21 @@ company scenarios in `docs/cases/` are not validated against any analyst.
 
 ## Quickstart
 
+<!-- BEGIN GENERATED: quickstart -->
 ```bash
 git clone https://github.com/AndresGM7/latam-valuation-engine.git
 cd latam-valuation-engine
 pip install -e .
 
-# Compute WACC for a Colombian retail business
+# WACC for a Colombian business (unlevered beta 1.2, 30% debt)
 python -c "
 from src.core.valuation import wacc_from_defaults, Country
 r = wacc_from_defaults(Country.COLOMBIA, beta_unlevered=1.2, debt_to_total_capital_pct=30.0)
 print(f'CO WACC: {r.wacc_pct:.2f}%  Ke: {r.cost_of_equity_pct:.2f}%')
 "
+# CO WACC: 11.71%  Ke: 15.04%
 
-# Run 10,000-iteration Monte Carlo on a 5-year DCF
+# 10,000-iteration Monte Carlo of a project NPV (five years, no terminal value)
 python -c "
 import numpy as np
 from src.core.valuation import MonteCarloConfig, run_monte_carlo
@@ -87,7 +93,9 @@ cfg = MonteCarloConfig(n_iterations=10_000, wacc_pct=11.71, inversion_inicial=30
 res = run_monte_carlo(flujos, cfg)
 print(f'VPN mean: {res.vpn_mean:.1f}M  P(VPN>0): {res.prob_exito_vpn_positivo():.1%}')
 "
+# VPN mean: 105.0M  P(VPN>0): 100.0%
 ```
+<!-- END GENERATED: quickstart -->
 
 ## API
 

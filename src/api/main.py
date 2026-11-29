@@ -28,7 +28,7 @@ app = FastAPI(
         "DCF + Monte Carlo + country-specific WACC for Colombia and Argentina. "
         "Country risk premiums are explicit, dated inputs."
     ),
-    version="0.1.0",
+    version="0.3.0.dev0",
     contact={
         "name": "Andres Giraldo",
         "url": "https://github.com/AndresGM7/latam-valuation-engine",

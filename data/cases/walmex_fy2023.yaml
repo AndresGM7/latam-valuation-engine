@@ -64,12 +64,12 @@ inputs:
     value: 10.59
     unit: "% of revenue"
     kind: assumption
-    note: "Held at the FY2023 level: EBITDA 93,853 / revenue 886,523 (annual report, p. 9)."
+    note: "Held at the FY2023 level (EBITDA over revenue, annual report p. 9)."
   da_pct_of_revenue:
     value: 2.32
     unit: "% of revenue"
     kind: assumption
-    note: "Held at the FY2023 level: depreciation and amortisation 20,577 / revenue 886,523 (annual report, p. 152)."
+    note: "Held at the FY2023 level (depreciation and amortisation over revenue, annual report p. 152)."
   capex_annual:
     value: 28792
     unit: "MXN millions per year"
@@ -89,7 +89,7 @@ inputs:
     value: 3.5
     unit: "% per year, nominal MXN"
     kind: assumption
-    note: "Author's scenario parameter, kept from v0.2. It is below the peso equivalent of the risk-free rate (about 4.9%)."
+    note: "Author's scenario parameter, kept from v0.2."
 
   risk_free_rate_pct:
     value: 3.88

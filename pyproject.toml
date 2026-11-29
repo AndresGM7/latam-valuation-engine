@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "latam-valuation-engine"
-version = "0.1.0"
+version = "0.3.0.dev0"
 description = "Valuation toolkit for Latam SMEs: DCF + Monte Carlo + country-specific WACC for Colombia and Argentina"
 readme = "README.md"
 license = {text = "MIT"}

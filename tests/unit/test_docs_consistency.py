@@ -1,25 +1,35 @@
 """Checks that the documentation agrees with the code in this checkout.
 
-Three kinds of check:
+- every generated block equals what `scripts/generate_docs.py` produces now;
+- a few figures are checked again here, independently of that script;
 - relative links in Markdown files point to files that exist;
-- figures quoted in the documents equal what the engine computes now;
 - statements that were retired for lack of evidence have not come back.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
 
+from src.core.settings import Settings
 from src.core.valuation import Country, wacc_from_defaults
 from src.core.valuation.cases import evaluate_case, load_case
 from src.core.valuation.wacc import DEFAULTS_2026
 
 ROOT = Path(__file__).resolve().parents[2]
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+
+
+def _generator():
+    spec = importlib.util.spec_from_file_location("generate_docs", ROOT / "scripts" / "generate_docs.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _tracked_markdown() -> list[Path]:
@@ -34,12 +44,8 @@ def _read(relative: str) -> str:
     return (ROOT / relative).read_text(encoding="utf-8")
 
 
-def _money(x: float) -> str:
-    return f"{x:,.0f}"
-
-
 def _row(text: str, label: str) -> str:
-    """The single Markdown table row whose first cell starts with `label`."""
+    """The single Markdown table row whose first cell is `label` (or, failing that, starts with it)."""
     rows = [
         line for line in text.splitlines()
         if line.startswith("|") and line.lstrip("| *").startswith(label)
@@ -48,6 +54,76 @@ def _row(text: str, label: str) -> str:
     rows = exact or rows
     assert len(rows) == 1, (label, rows)
     return rows[0]
+
+
+class TestGeneratedBlocks:
+    def test_every_generated_file_is_up_to_date(self):
+        """Fails when a document was edited by hand inside a block or the code changed without regenerating."""
+        stale = [
+            path for path, text in _generator().render().items()
+            if not (ROOT / path).exists() or (ROOT / path).read_text(encoding="utf-8") != text
+        ]
+        assert not stale, f"run `python scripts/generate_docs.py`: {stale}"
+
+    def test_a_block_edited_by_hand_is_detected(self, tmp_path, monkeypatch):
+        generator = _generator()
+        fake_root = tmp_path / "repo"
+        for path in generator.render():
+            target = fake_root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text((ROOT / path).read_text(encoding="utf-8"), encoding="utf-8")
+        tampered = fake_root / "docs/cases/YPF_2024.md"
+        text = tampered.read_text(encoding="utf-8")
+        row = _row(text, "WACC, U.S. dollars")
+        tampered.write_text(text.replace(row, "| WACC, U.S. dollars | 1.00% |"), encoding="utf-8")
+        monkeypatch.setattr(generator, "ROOT", fake_root)
+        assert generator.main(["--check"]) == 1
+
+
+class TestIndependentSpotChecks:
+    """Recomputed here without the generator, so an error in the generator cannot certify itself."""
+
+    COUNTRIES = [
+        (Country.UNITED_STATES, "United States", "wacc-us"),
+        (Country.COLOMBIA, "Colombia", "wacc-co"),
+        (Country.ARGENTINA, "Argentina", "wacc-ar"),
+    ]
+
+    @pytest.mark.parametrize(("country", "name", "css"), COUNTRIES)
+    def test_readme_row_quotes_engine_output(self, country, name, css):
+        r = wacc_from_defaults(country, beta_unlevered=1.2, debt_to_total_capital_pct=30.0)
+        row = _row(_read("README.md"), name)
+        assert f"| {r.wacc_pct:.2f}%" in row
+        assert f"| {r.cost_of_equity_pct:.2f}% |" in row
+
+    @pytest.mark.parametrize(("country", "name", "css"), COUNTRIES)
+    def test_landing_cells_quote_engine_output(self, country, name, css):
+        r = wacc_from_defaults(country, beta_unlevered=1.2, debt_to_total_capital_pct=30.0)
+        cells = re.findall(rf'<td class="wacc-val {css}">([0-9.]+%)', _read("landing/index.html"))
+        assert cells == [f"{r.cost_of_equity_pct:.2f}%", f"{r.wacc_pct:.2f}%"]
+
+    def test_methodology_row_quotes_the_default_premiums(self):
+        cells = [c.strip() for c in _row(_read("docs/methodology.md"), "total ERP").strip("|").split("|")][-3:]
+        expected = [
+            f"{DEFAULTS_2026[c].equity_risk_premium_pct:.2f}%"
+            for c in (Country.COLOMBIA, Country.ARGENTINA, Country.UNITED_STATES)
+        ]
+        assert cells == expected
+
+    @pytest.mark.parametrize(
+        ("case_id", "document", "unit", "decimals"),
+        [
+            ("ecopetrol_fy2023", "docs/cases/Ecopetrol_2024.md", "USD", 3),
+            ("ypf_fy2023", "docs/cases/YPF_2024.md", "USD", 2),
+            ("walmex_fy2023", "docs/cases/walmex_2024.md", "MXN", 2),
+        ],
+    )
+    def test_case_document_headline_rows(self, case_id, document, unit, decimals):
+        r = evaluate_case(load_case(case_id))
+        text = _read(document)
+        assert f"**{unit} {r.value_per_share:.{decimals}f}**" in _row(text, "Value per share (model output)")
+        assert f"{r.wacc.wacc_pct:.2f}%" in _row(text, "WACC, U.S. dollars")
+        assert f"{unit} {r.dcf.enterprise_value:,.0f} M" in _row(text, "Enterprise value")
 
 
 class TestLinks:
@@ -63,99 +139,7 @@ class TestLinks:
         assert not broken, broken
 
 
-class TestCountryTable:
-    """README and landing quote the default WACC for beta 1.2 and 30% debt."""
-
-    COUNTRIES = [
-        (Country.UNITED_STATES, "United States", "wacc-us"),
-        (Country.COLOMBIA, "Colombia", "wacc-co"),
-        (Country.ARGENTINA, "Argentina", "wacc-ar"),
-    ]
-
-    @pytest.mark.parametrize(("country", "name", "css"), COUNTRIES)
-    def test_readme_row_quotes_engine_output(self, country, name, css):
-        r = wacc_from_defaults(country, beta_unlevered=1.2, debt_to_total_capital_pct=30.0)
-        row = _row(_read("README.md"), name)
-        assert f"| {r.wacc_pct:.2f}%" in row
-        assert f"| {r.cost_of_equity_pct:.2f}% |" in row
-        if country is not Country.UNITED_STATES:
-            us = wacc_from_defaults(Country.UNITED_STATES, 1.2, 30.0)
-            assert f"(+{r.wacc_pct - us.wacc_pct:.2f} pp)" in row
-
-    @pytest.mark.parametrize(("country", "name", "css"), COUNTRIES)
-    def test_landing_cells_quote_engine_output(self, country, name, css):
-        r = wacc_from_defaults(country, beta_unlevered=1.2, debt_to_total_capital_pct=30.0)
-        cells = re.findall(rf'<td class="wacc-val {css}">([0-9.]+%)', _read("landing/index.html"))
-        assert cells == [f"{r.cost_of_equity_pct:.2f}%", f"{r.wacc_pct:.2f}%"]
-
-    @pytest.mark.parametrize(
-        ("label", "attribute"),
-        [
-            ("total ERP", "equity_risk_premium_pct"),
-            ("`CRP`", "country_risk_premium_pct"),
-            ("default spread", "default_spread_pct"),
-            ("`kd`", "cost_of_debt_pretax_pct"),
-        ],
-    )
-    def test_methodology_rows_quote_the_defaults(self, label, attribute):
-        row = _row(_read("docs/methodology.md"), label)
-        cells = [c.strip() for c in row.strip("|").split("|")][-3:]
-        expected = [
-            f"{getattr(DEFAULTS_2026[c], attribute):.2f}%"
-            for c in (Country.COLOMBIA, Country.ARGENTINA, Country.UNITED_STATES)
-        ]
-        assert cells == expected
-
-
-class TestCaseDocuments:
-    CASES = [
-        ("ecopetrol_fy2023", "docs/cases/Ecopetrol_2024.md", "USD", 3, "Value per ordinary share", "Equity value before minorities"),
-        ("ypf_fy2023", "docs/cases/YPF_2024.md", "USD", 2, "Value per share", "Equity value before minorities"),
-        ("walmex_fy2023", "docs/cases/walmex_2024.md", "MXN", 2, "Value per share", "Equity value"),
-    ]
-
-    @pytest.mark.parametrize(("case_id", "document", "unit", "decimals", "value_label", "equity_label"), CASES)
-    def test_output_rows_quote_engine_output(self, case_id, document, unit, decimals, value_label, equity_label):
-        r = evaluate_case(load_case(case_id))
-        text = _read(document)
-        expected = {
-            value_label: f"**{unit} {r.value_per_share:.{decimals}f}**",
-            "Market capitalisation": f"{unit} {_money(r.market_cap)} M",
-            "Debt / (debt + equity)": f"{r.debt_to_total_capital_pct:.1f}%",
-            "Cost of equity": f"{r.wacc.cost_of_equity_pct:.2f}%",
-            "WACC": f"{r.wacc.wacc_pct:.2f}%",
-            "Free cash flow, years 1 to 5": "; ".join(_money(f) for f in r.fcf),
-            "Present value of explicit cash flows": f"{unit} {_money(r.dcf.explicit_period_pv)} M",
-            "Present value of terminal value": f"{unit} {_money(r.dcf.terminal_value_pv)} M",
-            "Enterprise value": f"{unit} {_money(r.dcf.enterprise_value)} M",
-            "Net debt": f"{unit} {_money(r.dcf.net_debt)} M",
-            equity_label: f"{unit} {_money(r.dcf.equity_value)} M",
-        }
-        wrong = {label: _row(text, label) for label, value in expected.items() if value not in _row(text, label)}
-        assert not wrong, wrong
-
-    @pytest.mark.parametrize(
-        ("case_id", "document"),
-        [("ecopetrol_fy2023", "docs/cases/Ecopetrol_2024.md"), ("ypf_fy2023", "docs/cases/YPF_2024.md")],
-    )
-    def test_minority_rows(self, case_id, document):
-        r = evaluate_case(load_case(case_id))
-        text = _read(document)
-        assert f"USD {_money(r.non_controlling_interests)} M" in _row(text, "Non-controlling interests (book value)")
-        assert f"USD {_money(r.equity_value_to_shareholders)} M" in _row(text, "Equity value to shareholders")
-
-    def test_walmex_peso_discount_rate_row(self):
-        r = evaluate_case(load_case("walmex_fy2023"))
-        assert f"{r.discount_rate_pct:.2f}%" in _row(_read("docs/cases/walmex_2024.md"), "Discount rate, pesos")
-
-    def test_ypf_sensitivity_rows(self):
-        case = load_case("ypf_fy2023")
-        text = _read("docs/cases/YPF_2024.md")
-        for capex, label in ((5_000, "5,000 (scenario)"), (4_000, "4,000"), (3_000, "3,000")):
-            variant = case.model_copy(deep=True)
-            variant.inputs["capex_annual"].value = capex
-            assert f"USD {evaluate_case(variant).value_per_share:.2f} |" in _row(text, label)
-
+class TestCaseDocumentWording:
     def test_case_documents_do_not_claim_validation(self):
         for document in ("Ecopetrol_2024.md", "YPF_2024.md", "walmex_2024.md"):
             text = _read(f"docs/cases/{document}")
@@ -164,24 +148,31 @@ class TestCaseDocuments:
             assert "correctly conservative" not in text
             assert "tight match" not in text
 
+    def test_outputs_and_facts_are_labelled_as_such(self):
+        for document in ("Ecopetrol_2024.md", "YPF_2024.md", "walmex_2024.md"):
+            text = _read(f"docs/cases/{document}")
+            assert "Value per share (model output)" in text
+            assert "Market price per share on the price date (fact)" in text
+
 
 class TestRetiredStatements:
+    UNIQUENESS = [r"\bthe only\b", r"only open-source", r"\búnico\b"]
     RETIRED = [
         r"30\s?[-–]\s?60\s?%",
         r"10,000\s?[×x]",
         r"~\s?120\s?ms",
-        r"only open-source toolkit",
-        r"único toolkit",
         r"public domain",
         r"free (api )?tier",
         r"pip install latam-valuation-engine",
         r"docker pull",
         r"api\.latam-valuation\.app",
+        *UNIQUENESS,
     ]
 
     @pytest.mark.parametrize(
         "document",
-        ["README.md", "landing/index.html", "docs/methodology.md", "docs/cases/walmex_2024.md",
+        ["README.md", "landing/index.html", "docs/methodology.md", "THIRD_PARTY.md",
+         "docs/cases/Ecopetrol_2024.md", "docs/cases/YPF_2024.md", "docs/cases/walmex_2024.md",
          "data/macro/EMBI_LATAM_README.md", "src/core/valuation/wacc.py", "src/api/main.py"],
     )
     def test_retired_statements_are_absent(self, document):
@@ -192,6 +183,21 @@ class TestRetiredStatements:
             found = [p for p in found if p != r"public domain"]
         assert not found, (document, found)
 
+    @pytest.mark.parametrize("document", ["docs/ERRATA.md", "CHANGELOG.md"])
+    def test_no_uniqueness_claim_survives_even_as_a_quotation(self, document):
+        """The errata and the changelog quote other retired statements, but not this one."""
+        text = _read(document)
+        assert not [p for p in self.UNIQUENESS if re.search(p, text, flags=re.I)]
+
     def test_errata_is_linked_from_the_readme(self):
         assert "docs/ERRATA.md" in _read("README.md")
         assert "THIRD_PARTY.md" in _read("README.md")
+
+
+class TestVersion:
+    def test_package_settings_and_api_declare_the_same_version(self):
+        from src.api.main import app
+
+        declared = tomllib.loads(_read("pyproject.toml"))["project"]["version"]
+        assert Settings().app_version == declared
+        assert app.version == declared

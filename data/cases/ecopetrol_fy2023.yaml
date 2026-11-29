@@ -94,17 +94,17 @@ inputs:
     value: 33.6
     unit: "% of revenue"
     kind: assumption
-    note: "Author's scenario parameter, kept from v0.2. FY2023 operating profit plus depreciation and amortisation was 38.8% of revenue (see context)."
+    note: "Author's scenario parameter, kept from v0.2."
   da_pct_of_revenue:
     value: 12.0
     unit: "% of revenue"
     kind: assumption
-    note: "Author's scenario parameter, kept from v0.2. The FY2023 figure was 9.6% (see context)."
+    note: "Author's scenario parameter, kept from v0.2 (depreciation)."
   capex_annual:
     value: 5500
     unit: "USD millions per year"
     kind: assumption
-    note: "Author's scenario parameter, kept from v0.2 and held flat. FY2023 purchases of property, plant and equipment plus exploration and evaluation assets were about USD 5,391 million at the average rate (see context)."
+    note: "Author's scenario parameter, kept from v0.2 and held flat."
   wc_pct_of_revenue_change:
     value: 1.0
     unit: "% of the change in revenue"

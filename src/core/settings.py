@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     app_name: str = "latam-valuation-engine"
-    app_version: str = "0.1.0"
+    app_version: str = "0.3.0.dev0"
     log_level: str = "INFO"
     secret_key: str = "dev-secret-CHANGE-ME"
 

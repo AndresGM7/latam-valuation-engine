@@ -22,6 +22,7 @@ model rejects that combination. Unknown inputs are rejected too.
 Defaults (U.S. dollars; Damodaran, January 2026 edition, sheet "ERPs by
 country"; risk-free rate = U.S. Treasury 10-year par yield of 2025-12-31):
 
+<!-- BEGIN GENERATED: defaults-table -->
 | Variable | Meaning | Colombia | Argentina | United States |
 |----------|---------|---------:|----------:|--------------:|
 | `rf` | Risk-free rate | 4.18% | 4.18% | 4.18% |
@@ -31,7 +32,10 @@ country"; risk-free rate = U.S. Treasury 10-year par yield of 2025-12-31):
 | `kd` | `rf` + default spread | 6.05% | 10.55% | 4.41% |
 
 In that edition the mature market premium is 4.23%, and total ERP minus CRP
-equals it for every country; a unit test enforces this. The country risk
+equals it for every country; a unit test enforces this.
+<!-- END GENERATED: defaults-table -->
+
+The country risk
 premium is Damodaran's rating-based default spread scaled by relative equity
 volatility. It is not an EMBI spread: the EMBI series is an optional,
 user-supplied input (see `data/macro/EMBI_LATAM_README.md`).

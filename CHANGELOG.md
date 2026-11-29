@@ -7,7 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Target version: 0.3.0. The package metadata now reads `0.3.0.dev0`. Tag `v0.2.0`
+was published while the metadata still read `0.1.0` and its entry below is
+marked "in development"; both are left as they were.
+
 ### Added
+- `scripts/generate_docs.py` writes every engine figure quoted in `README.md`,
+  `landing/index.html`, `docs/methodology.md` and `docs/cases/`, and a
+  machine-readable copy in `docs/generated/figures.json`. Facts, assumptions
+  and model outputs are kept in separate tables. The test suite fails when a
+  generated block is out of date.
 - Company scenarios as structured data: `data/cases/*.yaml` and the source
   registry `data/sources/sources.yaml`, loaded and evaluated by
   `src/core/valuation/cases.py`. Every input is a fact (source, locator, date),
@@ -50,8 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 - Unsupported statements: "30-60%" overvaluation, "10,000x faster than VBA",
-  "~120 ms", "the only open-source toolkit that respects EMBI sovereign risk"
-  and the United States column of the WALMEX cross-country table.
+  "~120 ms", every claim of being unique among open-source tools, and the
+  United States column of the WALMEX cross-country table.
 - Third-party material without documented redistribution permission was removed
   from the repository tree: seven Strategyzer worksheets and slide sets, the
   co-authored user guide, the workshop workbook and its 13 VBA modules, and the
