@@ -17,8 +17,9 @@ because:
 - The seven Strategyzer files carry a copyright notice and no open licence.
   An earlier version of this README stated that all Osterwalder/Strategyzer
   material was CC BY-SA 3.0; that was true only for the Business Model Canvas.
-- The user guide is co-authored (Andrés Felipe Giraldo M. and Harold Mauricio
-  Ramos P.) and the co-author's permission to redistribute is not on file.
+- The text of the user guide is the repository owner's own work. Its graphic
+  design is by Harold Mauricio Ramos P., whose permission to redistribute the
+  designed PDF is not on file.
 
 ## Methodological lineage
 
