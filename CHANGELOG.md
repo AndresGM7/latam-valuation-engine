@@ -32,11 +32,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   industries. Sixteen rows differed (Oil/Gas (Integrated) was 0.764, the file
   says 0.593) and "Retail (Online)" is not in that file and was removed.
 - The Ecopetrol, YPF and WALMEX cases were rebuilt from primary sources with
-  inputs dated at the end of 2023. Value per share: Ecopetrol USD 14.04 (unit
-  undefined) -> USD 0.854 per ordinary share; YPF USD -14.67 -> USD -10.66;
-  WALMEX MXN 51.45 -> MXN 39.02. Details in `docs/cases/`.
-- `WACCInputs` rejects unknown fields. `terminal_value_two_stage` lost its
-  `fade_years` argument, which was never used.
+  a share price of 2023-12-29 (retrospective scenarios). Value per share:
+  Ecopetrol USD 14.04 (unit undefined) -> USD 0.698 per ordinary share, after
+  deducting minority interests; YPF USD -14.67 -> USD -12.45, with leases as
+  debt and minority interests deducted; WALMEX MXN 51.45 -> MXN 39.02. Details in `docs/cases/`.
+- `WACCInputs` rejects unknown fields and a separate country risk premium on
+  top of a total ERP. `terminal_value_two_stage` lost its `fade_years`
+  argument, which was never used. `beta_for_index_country` raises when a
+  sector of the index has no beta instead of returning a partial sum.
+- The `/dcf` endpoint documents that cash flows must be in U.S. dollars, the
+  currency of the default WACC.
 - The integration tests are calculation tests (independent recomputation and
   regression pins). Tests that compared outputs with unverified sell-side
   figures inside wide bands were removed.

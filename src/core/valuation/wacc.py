@@ -97,6 +97,11 @@ class WACCInputs(BaseModel):
                 "Provide either `equity_risk_premium_pct` OR `mature_erp_pct`, not both. "
                 "Using both double-counts CRP."
             )
+        if self.equity_risk_premium_pct is not None and self.country_risk_premium_pct != 0.0:
+            raise ValueError(
+                "`country_risk_premium_pct` must be 0 with `equity_risk_premium_pct`: the total "
+                "ERP already contains the country premium. Use `mature_erp_pct` to add it separately."
+            )
         return self
 
     @field_validator("risk_free_rate_pct", "country_risk_premium_pct", "fx_risk_premium_pct",
@@ -113,6 +118,8 @@ class WACCResult:
     cost_of_equity_pct: float
     cost_of_debt_after_tax_pct: float
     wacc_pct: float
+    # Premiums added separately from beta x ERP (explicit CRP plus FX premium).
+    # It is 0 on Path A, where the country premium is embedded in the total ERP.
     country_risk_premium_applied_pct: float
     components: dict
 
@@ -141,7 +148,11 @@ def compute_wacc(inputs: WACCInputs) -> WACCResult:
         Path B: `mature_erp_pct` (just the mature market portion; CRP added separately)
 
     Cost of debt and WACC follow the standard formula.
+
+    The inputs are validated again, so an instance altered after construction
+    cannot carry a combination the model rejects.
     """
+    inputs = WACCInputs.model_validate(inputs.model_dump())
     d_over_v = inputs.debt_to_total_capital_pct / 100.0
     e_over_v = 1.0 - d_over_v
 

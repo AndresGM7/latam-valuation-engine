@@ -38,6 +38,18 @@ def _money(x: float) -> str:
     return f"{x:,.0f}"
 
 
+def _row(text: str, label: str) -> str:
+    """The single Markdown table row whose first cell starts with `label`."""
+    rows = [
+        line for line in text.splitlines()
+        if line.startswith("|") and line.lstrip("| *").startswith(label)
+    ]
+    exact = [line for line in rows if line.split("|")[1].strip(" *") == label]
+    rows = exact or rows
+    assert len(rows) == 1, (label, rows)
+    return rows[0]
+
+
 class TestLinks:
     def test_relative_markdown_links_resolve(self):
         broken = []
@@ -54,62 +66,101 @@ class TestLinks:
 class TestCountryTable:
     """README and landing quote the default WACC for beta 1.2 and 30% debt."""
 
-    @pytest.mark.parametrize("country", [Country.UNITED_STATES, Country.COLOMBIA, Country.ARGENTINA])
-    def test_readme_and_landing_quote_engine_output(self, country):
+    COUNTRIES = [
+        (Country.UNITED_STATES, "United States", "wacc-us"),
+        (Country.COLOMBIA, "Colombia", "wacc-co"),
+        (Country.ARGENTINA, "Argentina", "wacc-ar"),
+    ]
+
+    @pytest.mark.parametrize(("country", "name", "css"), COUNTRIES)
+    def test_readme_row_quotes_engine_output(self, country, name, css):
         r = wacc_from_defaults(country, beta_unlevered=1.2, debt_to_total_capital_pct=30.0)
-        for document in ("README.md", "landing/index.html"):
-            text = _read(document)
-            assert f"{r.wacc_pct:.2f}%" in text, (document, country.value, "WACC")
-            assert f"{r.cost_of_equity_pct:.2f}%" in text, (document, country.value, "cost of equity")
+        row = _row(_read("README.md"), name)
+        assert f"| {r.wacc_pct:.2f}%" in row
+        assert f"| {r.cost_of_equity_pct:.2f}% |" in row
+        if country is not Country.UNITED_STATES:
+            us = wacc_from_defaults(Country.UNITED_STATES, 1.2, 30.0)
+            assert f"(+{r.wacc_pct - us.wacc_pct:.2f} pp)" in row
 
-    def test_readme_deltas_against_the_united_states(self):
-        us = wacc_from_defaults(Country.UNITED_STATES, 1.2, 30.0)
-        text = _read("README.md")
-        for country in (Country.COLOMBIA, Country.ARGENTINA):
-            delta = wacc_from_defaults(country, 1.2, 30.0).wacc_pct - us.wacc_pct
-            assert f"(+{delta:.2f} pp)" in text
+    @pytest.mark.parametrize(("country", "name", "css"), COUNTRIES)
+    def test_landing_cells_quote_engine_output(self, country, name, css):
+        r = wacc_from_defaults(country, beta_unlevered=1.2, debt_to_total_capital_pct=30.0)
+        cells = re.findall(rf'<td class="wacc-val {css}">([0-9.]+%)', _read("landing/index.html"))
+        assert cells == [f"{r.cost_of_equity_pct:.2f}%", f"{r.wacc_pct:.2f}%"]
 
-    @pytest.mark.parametrize("country", [Country.COLOMBIA, Country.ARGENTINA, Country.UNITED_STATES])
-    def test_methodology_table_quotes_the_defaults(self, country):
-        d = DEFAULTS_2026[country]
-        text = _read("docs/methodology.md")
-        for value in (
-            d.equity_risk_premium_pct, d.country_risk_premium_pct,
-            d.default_spread_pct, d.cost_of_debt_pretax_pct,
-        ):
-            assert f"{value:.2f}%" in text, (country.value, value)
+    @pytest.mark.parametrize(
+        ("label", "attribute"),
+        [
+            ("total ERP", "equity_risk_premium_pct"),
+            ("`CRP`", "country_risk_premium_pct"),
+            ("default spread", "default_spread_pct"),
+            ("`kd`", "cost_of_debt_pretax_pct"),
+        ],
+    )
+    def test_methodology_rows_quote_the_defaults(self, label, attribute):
+        row = _row(_read("docs/methodology.md"), label)
+        cells = [c.strip() for c in row.strip("|").split("|")][-3:]
+        expected = [
+            f"{getattr(DEFAULTS_2026[c], attribute):.2f}%"
+            for c in (Country.COLOMBIA, Country.ARGENTINA, Country.UNITED_STATES)
+        ]
+        assert cells == expected
 
 
 class TestCaseDocuments:
-    @pytest.mark.parametrize(
-        ("case_id", "document", "unit", "decimals"),
-        [
-            ("ecopetrol_fy2023", "docs/cases/Ecopetrol_2024.md", "USD", 3),
-            ("ypf_fy2023", "docs/cases/YPF_2024.md", "USD", 2),
-            ("walmex_fy2023", "docs/cases/walmex_2024.md", "MXN", 2),
-        ],
-    )
-    def test_document_quotes_engine_output(self, case_id, document, unit, decimals):
+    CASES = [
+        ("ecopetrol_fy2023", "docs/cases/Ecopetrol_2024.md", "USD", 3, "Value per ordinary share", "Equity value before minorities"),
+        ("ypf_fy2023", "docs/cases/YPF_2024.md", "USD", 2, "Value per share", "Equity value before minorities"),
+        ("walmex_fy2023", "docs/cases/walmex_2024.md", "MXN", 2, "Value per share", "Equity value"),
+    ]
+
+    @pytest.mark.parametrize(("case_id", "document", "unit", "decimals", "value_label", "equity_label"), CASES)
+    def test_output_rows_quote_engine_output(self, case_id, document, unit, decimals, value_label, equity_label):
         r = evaluate_case(load_case(case_id))
         text = _read(document)
-        expected = [
-            f"**{unit} {r.value_per_share:.{decimals}f}**",
-            f"{r.wacc.wacc_pct:.2f}%",
-            f"{r.wacc.cost_of_equity_pct:.2f}%",
-            f"{r.debt_to_total_capital_pct:.1f}%",
-            f"{unit} {_money(r.market_cap)} M",
-            f"{unit} {_money(r.dcf.enterprise_value)} M",
-            f"{unit} {_money(r.dcf.net_debt)} M",
-            f"{unit} {_money(r.dcf.equity_value)} M",
-            "; ".join(_money(f) for f in r.fcf),
-        ]
-        missing = [e for e in expected if e not in text]
-        assert not missing, missing
+        expected = {
+            value_label: f"**{unit} {r.value_per_share:.{decimals}f}**",
+            "Market capitalisation": f"{unit} {_money(r.market_cap)} M",
+            "Debt / (debt + equity)": f"{r.debt_to_total_capital_pct:.1f}%",
+            "Cost of equity": f"{r.wacc.cost_of_equity_pct:.2f}%",
+            "WACC": f"{r.wacc.wacc_pct:.2f}%",
+            "Free cash flow, years 1 to 5": "; ".join(_money(f) for f in r.fcf),
+            "Present value of explicit cash flows": f"{unit} {_money(r.dcf.explicit_period_pv)} M",
+            "Present value of terminal value": f"{unit} {_money(r.dcf.terminal_value_pv)} M",
+            "Enterprise value": f"{unit} {_money(r.dcf.enterprise_value)} M",
+            "Net debt": f"{unit} {_money(r.dcf.net_debt)} M",
+            equity_label: f"{unit} {_money(r.dcf.equity_value)} M",
+        }
+        wrong = {label: _row(text, label) for label, value in expected.items() if value not in _row(text, label)}
+        assert not wrong, wrong
+
+    @pytest.mark.parametrize(
+        ("case_id", "document"),
+        [("ecopetrol_fy2023", "docs/cases/Ecopetrol_2024.md"), ("ypf_fy2023", "docs/cases/YPF_2024.md")],
+    )
+    def test_minority_rows(self, case_id, document):
+        r = evaluate_case(load_case(case_id))
+        text = _read(document)
+        assert f"USD {_money(r.non_controlling_interests)} M" in _row(text, "Non-controlling interests (book value)")
+        assert f"USD {_money(r.equity_value_to_shareholders)} M" in _row(text, "Equity value to shareholders")
+
+    def test_walmex_peso_discount_rate_row(self):
+        r = evaluate_case(load_case("walmex_fy2023"))
+        assert f"{r.discount_rate_pct:.2f}%" in _row(_read("docs/cases/walmex_2024.md"), "Discount rate, pesos")
+
+    def test_ypf_sensitivity_rows(self):
+        case = load_case("ypf_fy2023")
+        text = _read("docs/cases/YPF_2024.md")
+        for capex, label in ((5_000, "5,000 (scenario)"), (4_000, "4,000"), (3_000, "3,000")):
+            variant = case.model_copy(deep=True)
+            variant.inputs["capex_annual"].value = capex
+            assert f"USD {evaluate_case(variant).value_per_share:.2f} |" in _row(text, label)
 
     def test_case_documents_do_not_claim_validation(self):
         for document in ("Ecopetrol_2024.md", "YPF_2024.md", "walmex_2024.md"):
             text = _read(f"docs/cases/{document}")
             assert "not a validation against any" in text
+            assert "retrospective" in text
             assert "correctly conservative" not in text
             assert "tight match" not in text
 
@@ -120,7 +171,12 @@ class TestRetiredStatements:
         r"10,000\s?[×x]",
         r"~\s?120\s?ms",
         r"only open-source toolkit",
+        r"único toolkit",
         r"public domain",
+        r"free (api )?tier",
+        r"pip install latam-valuation-engine",
+        r"docker pull",
+        r"api\.latam-valuation\.app",
     ]
 
     @pytest.mark.parametrize(

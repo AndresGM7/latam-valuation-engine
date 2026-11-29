@@ -83,9 +83,17 @@ class TestDCFRecalculation:
         w = RESULT.wacc.wacc_pct / 100
         explicit = float(np.sum(fcf / (1 + w) ** years))
         terminal = fcf[-1] * 1.025 / (w - 0.025) / (1 + w) ** 5
-        equity = explicit + terminal - (CASE.value("total_debt") - CASE.value("cash"))
+        net_debt = (105_815_527 - 12_336_115) / 3_822.05
+        minorities = 24_545_853 / 3_822.05  # non-controlling interests at book value
+        equity = explicit + terminal - net_debt - minorities
         assert RESULT.dcf.method == "gordon_growth"
-        assert RESULT.value_per_share == pytest.approx(equity / CASE.value("shares_outstanding_m"))
+        assert RESULT.value_per_share == pytest.approx(equity / 41_116.69469)
+
+    def test_minority_interests_are_deducted_in_the_bridge(self):
+        assert RESULT.non_controlling_interests == pytest.approx(24_545_853 / 3_822.05)
+        assert RESULT.equity_value_to_shareholders == pytest.approx(
+            RESULT.dcf.equity_value - RESULT.non_controlling_interests
+        )
 
     def test_terminal_growth_is_below_the_risk_free_rate(self):
         assert CASE.value("terminal_growth_pct") < CASE.value("risk_free_rate_pct")
@@ -96,7 +104,7 @@ class TestRegressionPins:
 
     def test_headline_outputs(self):
         assert RESULT.wacc.wacc_pct == pytest.approx(9.15, abs=0.005)
-        assert RESULT.value_per_share == pytest.approx(0.854, abs=0.0005)
+        assert RESULT.value_per_share == pytest.approx(0.698, abs=0.0005)
         assert RESULT.terminal_value_share_of_ev == pytest.approx(0.748, abs=0.0005)
 
 

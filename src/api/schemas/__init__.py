@@ -35,7 +35,7 @@ class DCFRequest(BaseModel):
     country: Country = Field(..., description="CO, AR, or US")
     flujos_base: list[float] = Field(
         ..., min_length=1, max_length=20,
-        description="Baseline free cash flows in millions of local currency. Must be non-empty.",
+        description="Baseline free cash flows in millions of U.S. dollars (the default WACC is a dollar rate). Must be non-empty.",
     )
     inversion_inicial: float = Field(0.0, ge=0, description="Initial investment (same unit as flujos_base)")
     beta_unlevered: float = Field(1.0, ge=0.1, le=3.0, description="Industry beta (unlevered)")

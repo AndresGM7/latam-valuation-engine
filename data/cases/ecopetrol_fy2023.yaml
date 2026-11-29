@@ -2,11 +2,15 @@
 # Facts come from the 2023 Form 20-F (reported in Colombian pesos) and are
 # converted to U.S. dollars with the official exchange rate (TRM). The
 # projection parameters are the author's scenario assumptions.
+# Retrospective scenario: the share price is the close of 2023-12-29, but the
+# financial statements were published in April 2024 and the discount-rate data
+# in January 2024. It could not have been produced on the price date.
 case_id: ecopetrol_fy2023
 company: "Ecopetrol S.A."
 country: CO
 sector: "Oil/Gas (Integrated)"
-valuation_date: 2023-12-29
+price_date: 2023-12-29
+information_as_of: 2024-04-18
 currency: USD
 unit: "USD millions"
 price_basis: nominal
@@ -62,6 +66,15 @@ inputs:
     source: sec_ecopetrol_20f_fy2023
     locator: "dei:EntityCommonStockSharesOutstanding, 2023-12-31 (41,116,694,690)"
     as_of: 2023-12-31
+  non_controlling_interests:
+    value: 24545853
+    unit: "COP millions"
+    kind: fact
+    source: sec_ecopetrol_20f_fy2023
+    locator: "ifrs-full:NoncontrollingInterests, 2023-12-31"
+    as_of: 2023-12-31
+    divide_by: fx_cop_per_usd_2023_12_29
+    note: "Book value, deducted in the equity bridge because the cash flows are consolidated. Book value is an approximation of the minorities' claim."
   price_per_share:
     value: 2340.0
     unit: "COP per ordinary share"
@@ -167,14 +180,6 @@ context:
     source: sec_ecopetrol_20f_fy2023
     locator: "ifrs-full:PurchaseOfExplorationAndEvaluationAssets, 2023"
     as_of: 2023-12-31
-  non_controlling_interests:
-    value: 24545853
-    unit: "COP millions"
-    kind: fact
-    source: sec_ecopetrol_20f_fy2023
-    locator: "ifrs-full:NoncontrollingInterests, 2023-12-31"
-    as_of: 2023-12-31
-    note: "Not deducted in the equity bridge. The cash flows are consolidated, so the value per share is overstated by the minority share of subsidiaries."
   ads_price_usd:
     value: 11.92
     unit: "USD per ADS"

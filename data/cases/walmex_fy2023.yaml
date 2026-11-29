@@ -2,11 +2,15 @@
 # Facts come from the 2023 annual report (Mexican pesos). Cash flows stay in
 # pesos; the U.S. dollar discount rate is restated in pesos with the inflation
 # differential. The projection parameters are the author's scenario assumptions.
+# Retrospective scenario: the share price is the close of 2023-12-29, but the
+# financial statements were published in April 2024 and the discount-rate data
+# in January 2024. It could not have been produced on the price date.
 case_id: walmex_fy2023
 company: "Wal-Mart de México S.A.B. de C.V."
 country: MX
 sector: "Retail (General)"
-valuation_date: 2023-12-29
+price_date: 2023-12-29
+information_as_of: 2024-04-29
 currency: MXN
 unit: "MXN millions"
 price_basis: nominal

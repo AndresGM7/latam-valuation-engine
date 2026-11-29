@@ -2,7 +2,8 @@
 
 The scenario produces a negative equity value. That number is the arithmetic
 consequence of the scenario's assumptions (capital expenditure held flat at
-USD 5,000 million against the assumed margins, and a 19% discount rate). These
+USD 5,000 million against the assumed margins, and a 19% discount rate) and of
+its debt, which includes lease liabilities. These
 tests pin that arithmetic. They make no claim about why the market price is
 higher, and they do NOT validate the scenario against any analyst: the
 sell-side figures quoted in release v0.2 have not been located.
@@ -22,8 +23,12 @@ RESULT = evaluate_case(CASE)
 
 
 class TestWACCRecalculation:
+    def test_debt_is_loans_plus_leases(self):
+        assert CASE.value("total_debt") == 8_190 + 666
+        assert CASE.context["borrowings"].value + CASE.context["lease_liabilities"].value == 8_856
+
     def test_wacc_equals_hand_calculation(self):
-        debt = CASE.value("total_debt")
+        debt = 8_856.0
         d_v = debt / (debt + 393.312793 * 17.19)
         beta_levered = 0.876 * (1 + (1 - 0.35) * d_v / (1 - d_v))
         ke = 3.88 + beta_levered * 4.60 + 17.55  # Path B: mature ERP plus explicit CRP
@@ -55,7 +60,7 @@ class TestDCFRecalculation:
         explicit = float(np.sum(fcf / (1 + w) ** years))
         # two_stage: terminal cash flow is the mean of the positive explicit cash flows
         terminal = fcf[fcf > 0].mean() * 1.03 / (w - 0.03) / (1 + w) ** 5
-        equity = explicit + terminal - (8_190 - 1_123)
+        equity = explicit + terminal - (8_856 - 1_123) - 102  # net debt, then minorities at book value
         assert RESULT.value_per_share == pytest.approx(equity / 393.312793)
 
     def test_equity_is_negative_because_enterprise_value_is_below_net_debt(self):
@@ -74,13 +79,14 @@ class TestRegressionPins:
     """Engine outputs for this scenario. A change here must be explained in the changelog."""
 
     def test_headline_outputs(self):
-        assert RESULT.wacc.wacc_pct == pytest.approx(18.98, abs=0.005)
-        assert RESULT.value_per_share == pytest.approx(-10.66, abs=0.005)
+        assert RESULT.wacc.wacc_pct == pytest.approx(18.76, abs=0.005)
+        assert RESULT.value_per_share == pytest.approx(-12.45, abs=0.005)
 
 
 class TestPendingAndUnverified:
-    def test_share_price_unit_is_flagged_as_pending(self):
+    def test_share_price_unit_is_flagged_as_pending_and_explicitly_accepted(self):
         assert CASE.inputs["price_per_share"].status == "pending"
+        assert CASE.accepted_pending_inputs == ["price_per_share"]
 
     def test_sellside_figures_are_flagged_and_unused(self):
         assert {d.kind for d in CASE.references.values()} == {"unverified_reference"}

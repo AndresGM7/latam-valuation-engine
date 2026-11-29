@@ -14,6 +14,14 @@ scenario. Each input is one of:
 `evaluate_case` turns the inputs into a WACC, a free-cash-flow projection and a
 DCF value per share. Everything it returns is a model output for that scenario,
 not a forecast and not a measure of accuracy.
+
+Dates: `price_date` is the date of the share price. `information_as_of` is the
+date by which every figure used had been published. When it is later than the
+price date the case is retrospective: it could not have been produced on the
+price date.
+
+Equity bridge: enterprise value - net debt - non-controlling interests (when
+that optional input is given).
 """
 
 from __future__ import annotations
@@ -55,6 +63,12 @@ PATH_INPUTS = {
     "A": ("equity_risk_premium_pct",),
     "B": ("mature_erp_pct", "country_risk_premium_pct"),
 }
+INFLATION_INPUTS = ("inflation_rate_currency_pct", "inflation_case_currency_pct")
+OPTIONAL_INPUTS = (*INFLATION_INPUTS, "non_controlling_interests")
+# Amounts that must be in the case currency, natively or through a declared conversion.
+MONETARY_INPUTS = (
+    "revenue_base", "capex_annual", "total_debt", "cash", "price_per_share", "non_controlling_interests",
+)
 HORIZON_YEARS = 5
 
 
@@ -110,12 +124,14 @@ class Case(BaseModel):
     company: str
     country: Country
     sector: str
-    valuation_date: date
+    price_date: date
+    information_as_of: date
     currency: str
     unit: str
     price_basis: Literal["nominal", "real"]
     share_unit: str
     wacc_path: Literal["A", "B"]
+    accepted_pending_inputs: list[str] = []
     inputs: dict[str, Datum]
     context: dict[str, Datum] = {}
     references: dict[str, Datum] = {}
@@ -125,17 +141,50 @@ class Case(BaseModel):
         missing = [n for n in (*REQUIRED_INPUTS, *PATH_INPUTS[self.wacc_path]) if n not in self.inputs]
         if missing:
             raise ValueError(f"case {self.case_id!r} lacks inputs: {missing}")
+        read = {*REQUIRED_INPUTS, *PATH_INPUTS[self.wacc_path], *OPTIONAL_INPUTS}
+        divisors = {d.divide_by for n, d in self.inputs.items() if n in read and d.divide_by is not None}
+        consumed = read | divisors
+        unused = sorted(set(self.inputs) - consumed)
+        if unused:
+            raise ValueError(
+                f"case {self.case_id!r} declares inputs the calculation does not use: {unused}. "
+                "Move informational figures to `context`."
+            )
         for name, datum in self.inputs.items():
             if datum.kind == "unverified_reference":
                 raise ValueError(f"input {name!r}: an unverified reference cannot enter a calculation")
             if datum.divide_by is not None and datum.divide_by not in self.inputs:
                 raise ValueError(f"input {name!r}: divisor {datum.divide_by!r} is not an input")
+            if datum.divide_by == name or (name in divisors and datum.divide_by is not None):
+                raise ValueError(f"input {name!r}: a divisor cannot itself be converted")
+            if name in MONETARY_INPUTS and datum.divide_by is None and not datum.unit.startswith(self.currency):
+                raise ValueError(
+                    f"input {name!r} is in {datum.unit!r}, not in {self.currency}; "
+                    "declare its conversion with `divide_by`"
+                )
+            if datum.status == "pending" and name not in self.accepted_pending_inputs:
+                raise ValueError(
+                    f"input {name!r} is pending verification; list it in `accepted_pending_inputs` "
+                    "to let it enter the calculation"
+                )
+        stale = sorted(set(self.accepted_pending_inputs) - {n for n, d in self.inputs.items() if d.status == "pending"})
+        if stale:
+            raise ValueError(f"`accepted_pending_inputs` lists inputs that are not pending: {stale}")
         for name, datum in self.references.items():
             if datum.kind != "unverified_reference":
                 raise ValueError(f"reference {name!r} must be an unverified_reference")
-        converting = {"inflation_rate_currency_pct", "inflation_case_currency_pct"} & set(self.inputs)
-        if len(converting) == 1:
+        if len(set(INFLATION_INPUTS) & set(self.inputs)) == 1:
             raise ValueError("provide both inflation inputs to convert the discount rate, or neither")
+        if self.price_date > self.information_as_of:
+            raise ValueError("`information_as_of` cannot be earlier than `price_date`")
+        late = sorted(
+            name
+            for group in (self.inputs, self.context)
+            for name, datum in group.items()
+            if datum.as_of is not None and datum.as_of > self.information_as_of
+        )
+        if late:
+            raise ValueError(f"figures dated after `information_as_of`: {late}")
         return self
 
     def value(self, name: str) -> float:
@@ -167,6 +216,8 @@ class CaseResult:
     wacc: WACCResult
     discount_rate_pct: float
     dcf: DCFResult
+    non_controlling_interests: float
+    equity_value_to_shareholders: float
     value_per_share: float
     price_per_share: float
     terminal_value_share_of_ev: float
@@ -182,14 +233,46 @@ def list_cases() -> list[str]:
     return sorted(p.stem for p in _CASES_DIR.glob("*.yaml"))
 
 
+def _publication_date(published: str | None) -> date | None:
+    """Parse `YYYY-MM-DD` or `YYYY-MM` (first day of the month); anything else has no date."""
+    if published is None:
+        return None
+    parts = published.split("-")
+    try:
+        if len(parts) == 3:
+            return date(int(parts[0]), int(parts[1]), int(parts[2]))
+        if len(parts) == 2:
+            return date(int(parts[0]), int(parts[1]), 1)
+    except ValueError:
+        return None
+    return None
+
+
+def check_sources(case: Case) -> None:
+    """Every cited source is registered and was published by `information_as_of`."""
+    sources = load_sources()
+    unknown = case.source_ids() - set(sources)
+    if unknown:
+        raise ValueError(f"case {case.case_id!r} cites unknown sources: {sorted(unknown)}")
+    late = sorted(
+        source_id
+        for source_id in case.source_ids()
+        if (published := _publication_date(sources[source_id].published)) is not None
+        and published > case.information_as_of
+    )
+    if late:
+        raise ValueError(
+            f"case {case.case_id!r}: sources published after `information_as_of` "
+            f"({case.information_as_of}): {late}"
+        )
+
+
 def load_case(case_id: str) -> Case:
     path = _CASES_DIR / f"{case_id}.yaml"
     if not path.exists():
         raise FileNotFoundError(f"No case {case_id!r}. Available: {list_cases()}")
     case = Case(**yaml.safe_load(path.read_text(encoding="utf-8")))
-    unknown = case.source_ids() - set(load_sources())
-    if unknown:
-        raise ValueError(f"case {case_id!r} cites unknown sources: {sorted(unknown)}")
+    check_sources(case)
     return case
 
 
@@ -228,7 +311,12 @@ def project_fcf(case: Case) -> dict[str, list[float]]:
 
 
 def evaluate_case(case: Case) -> CaseResult:
-    """Run WACC, projection and DCF for a case."""
+    """Run WACC, projection and DCF for a case.
+
+    The case is validated again first, so a copy mutated after loading cannot
+    carry an input that the rules would have rejected.
+    """
+    case = Case.model_validate(case.model_dump())
     debt = case.value("total_debt")
     market_cap = case.value("shares_outstanding_m") * case.value("price_per_share")
     d_over_v_pct = debt / (debt + market_cap) * 100.0
@@ -264,6 +352,8 @@ def evaluate_case(case: Case) -> CaseResult:
         net_debt=debt - case.value("cash"),
         method="auto",
     )
+    minorities = case.value("non_controlling_interests") if "non_controlling_interests" in case.inputs else 0.0
+    equity_to_shareholders = dcf.equity_value - minorities
     return CaseResult(
         case_id=case.case_id,
         market_cap=market_cap,
@@ -272,7 +362,9 @@ def evaluate_case(case: Case) -> CaseResult:
         wacc=wacc,
         discount_rate_pct=discount_rate,
         dcf=dcf,
-        value_per_share=dcf.equity_value / case.value("shares_outstanding_m"),
+        non_controlling_interests=minorities,
+        equity_value_to_shareholders=equity_to_shareholders,
+        value_per_share=equity_to_shareholders / case.value("shares_outstanding_m"),
         price_per_share=case.value("price_per_share"),
         terminal_value_share_of_ev=dcf.terminal_value_pv / dcf.enterprise_value,
         **projection,
@@ -287,6 +379,7 @@ __all__ = [
     "load_sources",
     "list_cases",
     "load_case",
+    "check_sources",
     "project_fcf",
     "evaluate_case",
 ]

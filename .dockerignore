@@ -1,0 +1,6 @@
+# User-supplied third-party data must never enter an image: no spreadsheet
+# under data/ is copied, whatever its name.
+data/**/*.xlsx
+data/**/*.xlsm
+data/**/*.xls
+reports/reproduced_v0.2_report.pdf

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Latam Valuation Engine — DCF + WACC país-específico para Colombia y Argentina</title>
-<meta name="description" content="El único toolkit open-source que respeta el riesgo soberano EMBI para valorizar PYMEs en Latam. DCF + Monte Carlo vectorizado + WACC calibrado por país.">
+<meta name="description" content="Toolkit open-source de valoración para Latam: DCF, Monte Carlo vectorizado y WACC con prima de riesgo país explícita y fechada.">
 <meta property="og:title" content="Latam Valuation Engine">
 <meta property="og:description" content="DCF + WACC país-específico para Colombia y Argentina. Respeta el riesgo soberano.">
 <meta property="og:url" content="https://andresgm7.github.io/latam-valuation-engine/">
@@ -417,7 +417,7 @@ footer {
       <div class="feature">
         <div class="feature-icon">🔌</div>
         <h3>Open REST API</h3>
-        <p>Four endpoints: <code>POST /valuation/dcf</code>, <code>POST /valuation/wacc</code>, <code>GET /valuation/macro/{country}</code>, <code>GET /health</code>. Free tier up to 100 valuations/month.</p>
+        <p>Four endpoints: <code>POST /valuation/dcf</code>, <code>POST /valuation/wacc</code>, <code>GET /valuation/macro/{country}</code>, <code>GET /health</code>.</p>
       </div>
       <div class="feature">
         <div class="feature-icon">🧪</div>
@@ -435,12 +435,12 @@ footer {
 
     <div class="demo-grid">
       <div class="api-call">
-        <div class="api-header">$ pip install latam-valuation-engine</div>
+        <div class="api-header">$ pip install -e .  (from a clone of the repository)</div>
         <div class="api-content">
-          <pre><code>from latam_valuation_engine import (
+          <pre><code>from src.core.valuation import (
     wacc_from_defaults, Country
 )
-from latam_valuation_engine.monte_carlo import (
+from src.core.valuation import (
     MonteCarloConfig, run_monte_carlo
 )
 import numpy as np
@@ -454,14 +454,14 @@ wacc = wacc_from_defaults(
 # → WACC: 11.71%   Ke: 15.04%
 
 # 10,000-iteration DCF
-flujos = np.array([50, 70, 95, 120, 150])  # M COP
+flujos = np.array([50, 70, 95, 120, 150])  # USD millions
 cfg = MonteCarloConfig(
     n_iterations=10_000,
     wacc_pct=wacc.wacc_pct,
     inversion_inicial=300.0
 )
 result = run_monte_carlo(flujos, cfg)
-print(f"VPN: {result.vpn_mean:.1f}M COP")
+print(f"VPN: {result.vpn_mean:.1f}M USD")
 print(f"P(VPN>0): {result.prob_exito_vpn_positivo():.0%}")</code></pre>
         </div>
       </div>
@@ -470,15 +470,14 @@ print(f"P(VPN>0): {result.prob_exito_vpn_positivo():.0%}")</code></pre>
         <div class="api-header">output</div>
         <div class="api-content">
           <pre><code>WACC: 11.71%   Ke: 15.04%
-VPN: 105.0M COP
+VPN: 105.0M USD
 P(VPN>0): 100%
 p05: 55.7M  p50: 103.3M  p95: 160.5M
-
-✓ Defensible in front of any committee.</code></pre>
+</code></pre>
 
           <div style="margin-top:24px;">
             <div class="endpoint">POST /api/v1/valuation/dcf</div>
-            <pre><code>curl -X POST https://api.latam-valuation.app/v1/valuation/dcf \
+            <pre><code>curl -X POST http://localhost:8000/api/v1/valuation/dcf \
   -H "Content-Type: application/json" \
   -d '{
     "country": "CO",
@@ -510,8 +509,8 @@ for c in [Country.UNITED_STATES, Country.COLOMBIA, Country.ARGENTINA]:
       </div>
       <div class="tab-content" id="bash">
         <pre><code># Run the API locally
-docker pull andresgm7/latam-valuation-engine
-docker run -p 8000:8000 andresgm7/latam-valuation-engine
+docker build -t latam-valuation-engine .
+docker run -p 8000:8000 latam-valuation-engine
 
 # Open http://localhost:8000/docs for interactive Swagger UI</code></pre>
       </div>
@@ -546,7 +545,7 @@ docker run -p 8000:8000 andresgm7/latam-valuation-engine
       </div>
       <div class="audience-card">
         <h4>Family offices & angel investors</h4>
-        <p>Evaluating PYMEs in Latam. Free API tier for up to 100 valuations / month. Pro tier for portfolios with monthly rebalances.</p>
+        <p>Evaluating PYMEs in Latam.</p>
       </div>
       <div class="audience-card">
         <h4>Latam founders</h4>

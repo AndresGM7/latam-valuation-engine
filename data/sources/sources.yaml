@@ -3,8 +3,10 @@
 # Fields: title, publisher, url, identifier (accession, dataset id, file hash),
 # published (date or edition of the document), retrieved (date it was read),
 # redistribution (what may be republished) and how_to_obtain.
-# No third-party file is stored in this repository: only individual figures
-# are quoted, each with a locator, in the case files.
+# None of these source files is stored in this repository: only individual
+# figures are quoted, each with a locator, in the case files. (The one
+# third-party file that is redistributed, a CC BY-SA canvas PDF, is listed in
+# THIRD_PARTY.md and is not a data source.)
 
 sec_ecopetrol_20f_fy2023:
   title: "Ecopetrol S.A., Form 20-F for fiscal year 2023 (XBRL company facts)"

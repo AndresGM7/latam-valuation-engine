@@ -11,6 +11,7 @@ from src.core.valuation.wacc import (
     RISK_FREE_RATE_PCT,
     Country,
     WACCInputs,
+    compute_wacc,
     convert_rate_between_currencies,
     relever_beta,
     wacc_decomposable,
@@ -91,8 +92,57 @@ class TestWACCComponents:
             assert key in r.components
 
 
+class TestCountryPremiumEffect:
+    def test_explicit_premium_moves_cost_of_equity_one_for_one(self):
+        """Same inputs except the country premium: the cost of equity differs by exactly that premium."""
+        common = dict(
+            country=Country.COLOMBIA, mature_erp_pct=4.23, beta_unlevered=1.0,
+            debt_to_total_capital_pct=30.0, risk_free_rate_pct=4.18,
+            cost_of_debt_pretax_pct=6.0, tax_rate_pct=35.0,
+        )
+        without = wacc_decomposable(country_risk_premium_pct=0.0, **common)
+        with_crp = wacc_decomposable(country_risk_premium_pct=5.0, **common)
+        assert with_crp.cost_of_equity_pct - without.cost_of_equity_pct == pytest.approx(5.0)
+        assert with_crp.wacc_pct - without.wacc_pct == pytest.approx(5.0 * 0.7)
+
+    @pytest.mark.parametrize("beta", [0.8, 1.5])
+    def test_total_erp_path_scales_the_premium_by_beta(self, beta):
+        """Path A with no debt: Ke = rf + beta x total ERP, so the embedded country premium scales with beta.
+
+        Colombia, January 2026: rf 4.18, total ERP 7.08. With beta 1.5 the cost of
+        equity is 4.18 + 1.5 x 7.08 = 14.80; adding the premium outside beta
+        would give 4.18 + 1.5 x 4.23 + 2.85 = 13.375.
+        """
+        r = wacc_from_defaults(Country.COLOMBIA, beta_unlevered=beta, debt_to_total_capital_pct=0.0)
+        assert r.cost_of_equity_pct == pytest.approx(4.18 + beta * 7.08)
+
+    def test_inputs_altered_after_construction_are_validated_again(self):
+        inputs = WACCInputs(
+            country=Country.COLOMBIA, risk_free_rate_pct=4.0, beta_unlevered=1.0,
+            debt_to_total_capital_pct=30.0, cost_of_debt_pretax_pct=6.0, tax_rate_pct=35.0,
+            equity_risk_premium_pct=7.0,
+        )
+        altered = inputs.model_copy(update={"country_risk_premium_pct": 5.0})
+        with pytest.raises(ValidationError, match="must be 0 with"):
+            compute_wacc(altered)
+
+    def test_separate_premium_on_top_of_total_erp_is_rejected(self):
+        """Path A already contains the country premium; a second one would be ignored or double-counted."""
+        with pytest.raises(ValidationError, match="must be 0 with"):
+            WACCInputs(
+                country=Country.COLOMBIA, risk_free_rate_pct=4.0, beta_unlevered=1.0,
+                debt_to_total_capital_pct=30.0, cost_of_debt_pretax_pct=6.0, tax_rate_pct=35.0,
+                equity_risk_premium_pct=7.0, country_risk_premium_pct=5.0,
+            )
+
+
 class TestDefaultsMatchTheirSource:
-    """DEFAULTS_2026 quotes Damodaran's January 2026 edition (see wacc.py for cells)."""
+    """DEFAULTS_2026 quotes Damodaran's January 2026 edition (see wacc.py for cells).
+
+    The source workbook is not redistributed, so these tests cannot read it.
+    They are a double-entry check: the values below were transcribed from the
+    workbook separately from the constants in wacc.py.
+    """
 
     @pytest.mark.parametrize("country", list(Country))
     def test_total_erp_minus_crp_is_the_mature_market_premium(self, country):
@@ -163,3 +213,27 @@ class TestCurrencyConversion:
     def test_inflation_at_or_below_minus_100_is_rejected(self):
         with pytest.raises(ValueError, match="greater than -100%"):
             convert_rate_between_currencies(10.0, -100.0, 2.0)
+
+
+class TestIndexBeta:
+    def test_index_with_an_unmapped_sector_raises_instead_of_returning_a_partial_sum(self):
+        from src.core.valuation.industry_betas import beta_for_index_country
+
+        with pytest.raises(ValueError, match="have no beta"):
+            beta_for_index_country("AR")
+
+    def test_index_weights_must_sum_to_one(self, tmp_path, monkeypatch):
+        import json
+
+        from src.core.valuation import industry_betas
+
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        (data_dir / "index_composition.json").write_text(
+            json.dumps({"XX": {"sectors": {"Advertising": 0.5, "Apparel": 0.4}}}), encoding="utf-8"
+        )
+        fake_module = tmp_path / "a" / "b" / "c" / "industry_betas.py"
+        fake_module.parent.mkdir(parents=True)
+        monkeypatch.setattr(industry_betas, "__file__", str(fake_module))
+        with pytest.raises(ValueError, match="sum to 0.900"):
+            industry_betas.beta_for_index_country("XX")

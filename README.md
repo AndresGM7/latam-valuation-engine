@@ -176,7 +176,6 @@ This engine is built for:
 1. **Big 4 / tier-1 consultants** doing Latam valuation work — McKinsey
    QuantumBlack, BCG Gamma, PwC Valuations, Deloitte, EY-Parthenon, KPMG.
 2. **Family offices and angel investors** evaluating PYMEs in CO/AR/MX.
-   Free API tier for up to 100 valuations / month.
 3. **Latam founders** seeking a defensible valuation for fundraising,
    credit applications, or M&A.
 

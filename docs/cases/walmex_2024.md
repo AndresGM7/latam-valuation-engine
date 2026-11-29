@@ -11,7 +11,8 @@ end and in [`docs/ERRATA.md`](../ERRATA.md).
 
 | | |
 |---|---|
-| Valuation date | 2023-12-29 |
+| Price date | 2023-12-29 |
+| Information as of | 2024-04-29 (retrospective: the FY2023 statements and the January 2024 discount-rate data were published after the price date) |
 | Currency and basis | Mexican pesos, nominal |
 | Share unit | Ordinary share (17,446,322,177 outstanding) |
 | Case file | [`data/cases/walmex_fy2023.yaml`](../../data/cases/walmex_fy2023.yaml) |
@@ -112,7 +113,7 @@ has been tested against the company's history.
   treated as debt. The long-term figure comes from note 16; the short-term one
   from the balance sheet.
 - **Inflation expectations are central-bank targets**, not market forecasts
-  dated at the valuation date.
+  dated at the price date.
 - **Cost of debt is sovereign, not corporate.**
 - **Share price from a data vendor**, not from an official exchange record.
 

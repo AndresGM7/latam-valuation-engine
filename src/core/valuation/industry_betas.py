@@ -130,12 +130,10 @@ def beta_for_index_country(country_code: str) -> float:
     Reads from `data/index_composition.json`. If the country isn't there,
     raises FileNotFoundError with a helpful message.
 
-    Sectors present in the composition file but missing from Damodaran's
-    INDUSTRY_BETAS dict are reported via stderr (so users know they need
-    to map them) and skipped from the weighted average. The returned beta
-    is therefore the best estimate given available data, not a fixed answer.
+    Every sector of the composition file must exist in INDUSTRY_BETAS. If one
+    is missing the function raises: a weighted sum over part of the index is
+    not a beta.
     """
-    import sys
     path = Path(__file__).resolve().parents[3] / "data" / "index_composition.json"
     if not path.exists():
         raise FileNotFoundError(
@@ -161,19 +159,14 @@ def beta_for_index_country(country_code: str) -> float:
         total_weight += weight
 
     if missing_sectors:
-        print(
-            f"[WARN] {country_code}: {len(missing_sectors)} sector(s) not in INDUSTRY_BETAS — "
-            f"weighted beta uses {total_weight*100:.1f}% of total weight:",
-            file=sys.stderr,
+        names = ", ".join(f"{name} ({weight * 100:.1f}%)" for name, weight in missing_sectors)
+        raise ValueError(
+            f"{country_code}: {len(missing_sectors)} sector(s) of the index composition have no beta "
+            f"in INDUSTRY_BETAS ({names}); only {total_weight * 100:.1f}% of the weight is mapped."
         )
-        for s, w in missing_sectors:
-            print(f"  - {s} ({w*100:.1f}%)", file=sys.stderr)
-
-    if total_weight < 0.99:
-        print(
-            f"[WARN] {country_code}: only {total_weight*100:.1f}% of index weight mapped to "
-            f"known Damodaran industries. Beta is incomplete.",
-            file=sys.stderr,
+    if abs(total_weight - 1.0) > 0.005:
+        raise ValueError(
+            f"{country_code}: index weights sum to {total_weight:.3f}, not 1 (tolerance 0.005 for rounding)."
         )
 
     return beta_weighted

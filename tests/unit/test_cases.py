@@ -12,6 +12,7 @@ from src.core.valuation.cases import (
     REQUIRED_INPUTS,
     Case,
     Datum,
+    check_sources,
     evaluate_case,
     list_cases,
     load_case,
@@ -26,18 +27,18 @@ ASSUMPTION = {"kind": "assumption", "note": "test parameter"}
 def _minimal_case(**overrides) -> dict:
     """A synthetic case with round numbers. It describes no real company."""
     inputs = {
-        "revenue_base": {"value": 1000.0, "unit": "m", **FACT},
+        "revenue_base": {"value": 1000.0, "unit": "USD m", **FACT},
         "revenue_growth_pct": {"value": 10.0, "unit": "%", **ASSUMPTION},
         "ebitda_margin_pct": {"value": 30.0, "unit": "%", **ASSUMPTION},
         "da_pct_of_revenue": {"value": 10.0, "unit": "%", **ASSUMPTION},
-        "capex_annual": {"value": 50.0, "unit": "m", **ASSUMPTION},
+        "capex_annual": {"value": 50.0, "unit": "USD m", **ASSUMPTION},
         "wc_pct_of_revenue_change": {"value": 10.0, "unit": "%", **ASSUMPTION},
         "tax_rate_pct": {"value": 25.0, "unit": "%", **ASSUMPTION},
         "terminal_growth_pct": {"value": 2.0, "unit": "%", **ASSUMPTION},
-        "total_debt": {"value": 400.0, "unit": "m", **FACT},
-        "cash": {"value": 100.0, "unit": "m", **FACT},
+        "total_debt": {"value": 400.0, "unit": "USD m", **FACT},
+        "cash": {"value": 100.0, "unit": "USD m", **FACT},
         "shares_outstanding_m": {"value": 100.0, "unit": "m shares", **FACT},
-        "price_per_share": {"value": 16.0, "unit": "per share", **FACT},
+        "price_per_share": {"value": 16.0, "unit": "USD per share", **FACT},
         "risk_free_rate_pct": {"value": 4.0, "unit": "%", **FACT},
         "beta_unlevered": {"value": 1.0, "unit": "beta", **FACT},
         "sovereign_default_spread_pct": {"value": 2.0, "unit": "%", **FACT},
@@ -48,7 +49,8 @@ def _minimal_case(**overrides) -> dict:
         "company": "Synthetic Co.",
         "country": "US",
         "sector": "none",
-        "valuation_date": date(2023, 12, 29),
+        "price_date": date(2023, 12, 29),
+        "information_as_of": date(2024, 4, 30),
         "currency": "USD",
         "unit": "USD millions",
         "price_basis": "nominal",
@@ -88,7 +90,7 @@ class TestCaseStructure:
     def test_unverified_reference_cannot_be_an_input(self):
         raw = _minimal_case()
         raw["inputs"]["capex_annual"] = {
-            "value": 50.0, "unit": "m", "kind": "unverified_reference", "note": "broker X",
+            "value": 50.0, "unit": "USD m", "kind": "unverified_reference", "note": "broker X",
         }
         with pytest.raises(ValidationError, match="cannot enter a calculation"):
             Case(**raw)
@@ -98,6 +100,57 @@ class TestCaseStructure:
         raw["inputs"]["fx"] = {"value": 4.0, "unit": "local per USD", **FACT}
         raw["inputs"]["revenue_base"] = {"value": 4000.0, "unit": "local m", "divide_by": "fx", **FACT}
         assert Case(**raw).value("revenue_base") == pytest.approx(1000.0)
+
+    def test_input_the_calculation_does_not_use_is_rejected(self):
+        """A declared `size_premium_pct` would otherwise be silently ignored."""
+        raw = _minimal_case()
+        raw["inputs"]["size_premium_pct"] = {"value": 5.0, "unit": "%", **ASSUMPTION}
+        with pytest.raises(ValidationError, match="does not use"):
+            Case(**raw)
+
+    def test_unused_input_cannot_hide_as_its_own_divisor(self):
+        raw = _minimal_case()
+        raw["inputs"]["unused_bonus"] = {"value": 5.0, "unit": "%", "divide_by": "unused_bonus", **ASSUMPTION}
+        with pytest.raises(ValidationError, match="does not use"):
+            Case(**raw)
+
+    def test_amount_in_another_currency_needs_a_declared_conversion(self):
+        """A peso amount without `divide_by` would be subtracted as if it were dollars."""
+        raw = _minimal_case()
+        raw["inputs"]["non_controlling_interests"] = {"value": 24_545_853.0, "unit": "COP millions", **FACT}
+        with pytest.raises(ValidationError, match="declare its conversion"):
+            Case(**raw)
+
+    def test_case_mutated_after_validation_is_checked_again_on_evaluation(self):
+        case = Case(**_minimal_case())
+        case.inputs["cash"].status = "pending"
+        case.inputs["cash"].note = "not confirmed"
+        with pytest.raises(ValidationError, match="pending verification"):
+            evaluate_case(case)
+
+    def test_pending_input_needs_explicit_acceptance(self):
+        raw = _minimal_case()
+        raw["inputs"]["price_per_share"] = {
+            "value": 16.0, "unit": "USD per share", "status": "pending", "note": "unit not confirmed", **FACT,
+        }
+        with pytest.raises(ValidationError, match="pending verification"):
+            Case(**raw)
+        raw["accepted_pending_inputs"] = ["price_per_share"]
+        assert Case(**raw).value("price_per_share") == 16.0
+
+    def test_accepted_pending_list_cannot_name_verified_inputs(self):
+        raw = _minimal_case(accepted_pending_inputs=["cash"])
+        with pytest.raises(ValidationError, match="not pending"):
+            Case(**raw)
+
+    def test_figure_dated_after_the_information_date_is_rejected(self):
+        raw = _minimal_case()
+        raw["inputs"]["cash"] = {
+            "value": 100.0, "unit": "USD m", "kind": "fact", "source": "s", "locator": "cell",
+            "as_of": date(2024, 6, 30),
+        }
+        with pytest.raises(ValidationError, match="dated after"):
+            Case(**raw)
 
     def test_conversion_needs_both_inflation_inputs(self):
         raw = _minimal_case()
@@ -134,6 +187,14 @@ class TestPipelineAgainstHandCalculation:
         assert r.dcf.equity_value == pytest.approx(r.dcf.enterprise_value - (400.0 - 100.0))
         assert r.value_per_share == pytest.approx(r.dcf.equity_value / 100.0)
 
+    def test_non_controlling_interests_are_deducted_from_equity(self):
+        raw = _minimal_case()
+        base = evaluate_case(Case(**raw))
+        raw["inputs"]["non_controlling_interests"] = {"value": 50.0, "unit": "USD m", **FACT}
+        r = evaluate_case(Case(**raw))
+        assert r.equity_value_to_shareholders == pytest.approx(base.dcf.equity_value - 50.0)
+        assert r.value_per_share == pytest.approx(base.value_per_share - 0.5)
+
     def test_discount_rate_is_restated_when_inflation_inputs_are_given(self):
         raw = _minimal_case()
         raw["inputs"]["inflation_rate_currency_pct"] = {"value": 2.0, "unit": "%", **ASSUMPTION}
@@ -151,13 +212,31 @@ class TestShippedCaseFiles:
         case = load_case(case_id)
         assert case.source_ids() <= set(load_sources())
 
-    @pytest.mark.parametrize("case_id", ["ecopetrol_fy2023", "walmex_fy2023", "ypf_fy2023"])
-    def test_no_input_is_dated_after_the_valuation_month(self, case_id):
-        """Inputs of a year-end 2023 scenario come from that date or the January 2024 editions."""
+    @pytest.mark.parametrize(
+        ("case_id", "published"),
+        [
+            ("ecopetrol_fy2023", date(2024, 4, 18)),
+            ("ypf_fy2023", date(2024, 4, 25)),
+            ("walmex_fy2023", date(2024, 4, 29)),
+        ],
+    )
+    def test_cases_declare_they_are_retrospective(self, case_id, published):
+        """The FY2023 statements were published after the 2023-12-29 price date.
+
+        `information_as_of` must be the publication date of the company report,
+        the latest source each case uses.
+        """
         case = load_case(case_id)
-        for name, datum in case.inputs.items():
-            if datum.as_of is not None:
-                assert datum.as_of <= date(2024, 1, 31), f"{name} is dated {datum.as_of}"
+        assert case.price_date == date(2023, 12, 29)
+        assert case.information_as_of == published
+
+    @pytest.mark.parametrize("case_id", ["ecopetrol_fy2023", "walmex_fy2023", "ypf_fy2023"])
+    def test_information_date_before_a_source_was_published_is_rejected(self, case_id):
+        """`information_as_of` is checked against the publication date of every cited source."""
+        case = load_case(case_id)
+        too_early = case.model_copy(update={"information_as_of": date(2024, 2, 1)})
+        with pytest.raises(ValueError, match="published after"):
+            check_sources(too_early)
 
     @pytest.mark.parametrize("case_id", ["ecopetrol_fy2023", "walmex_fy2023", "ypf_fy2023"])
     def test_references_do_not_enter_the_result(self, case_id):
@@ -180,6 +259,8 @@ class TestShippedCaseFiles:
             ("ecopetrol_fy2023", "context", "ordinary_shares_per_ads"),
             ("ypf_fy2023", "inputs", "price_per_share"),
         }
+        assert load_case("ypf_fy2023").accepted_pending_inputs == ["price_per_share"]
+        assert load_case("ecopetrol_fy2023").accepted_pending_inputs == []
 
     def test_required_input_names_are_stable(self):
         assert "sovereign_default_spread_pct" in REQUIRED_INPUTS

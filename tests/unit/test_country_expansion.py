@@ -4,13 +4,11 @@
 from src.core.valuation import Country, wacc_from_defaults
 
 
-def test_all_latam_countries_have_defaults():
-    """All Latam countries should have WACC defaults configured."""
-    countries = [Country.MEXICO, Country.CHILE, Country.BRAZIL, Country.PERU,
-                 Country.COLOMBIA, Country.ARGENTINA, Country.UNITED_STATES]
-    for c in countries:
+def test_all_countries_have_defaults_and_a_wacc_between_its_components():
+    """Every country has defaults, and its WACC lies between the after-tax cost of debt and the cost of equity."""
+    for c in Country:
         r = wacc_from_defaults(c, beta_unlevered=1.0, debt_to_total_capital_pct=30.0)
-        assert 5.0 < r.wacc_pct < 35.0, f"{c.value} WACC {r.wacc_pct:.2f}% outside reasonable range"
+        assert r.cost_of_debt_after_tax_pct < r.wacc_pct < r.cost_of_equity_pct, c.value
 
 
 def test_country_risk_ordering():

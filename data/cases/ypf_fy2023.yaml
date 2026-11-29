@@ -1,16 +1,21 @@
 # YPF S.A. - scenario dated at the end of fiscal year 2023.
 # Facts come from the 2023 Form 20-F, which is reported in U.S. dollars.
 # The projection parameters are the author's scenario assumptions.
+# Retrospective scenario: the share price is the close of 2023-12-29, but the
+# financial statements were published in April 2024 and the discount-rate data
+# in January 2024. It could not have been produced on the price date.
 case_id: ypf_fy2023
 company: "YPF S.A."
 country: AR
 sector: "Oil/Gas (Integrated)"
-valuation_date: 2023-12-29
+price_date: 2023-12-29
+information_as_of: 2024-04-25
 currency: USD
 unit: "USD millions"
 price_basis: nominal
 share_unit: "share (one ADS assumed to represent one share)"
 wacc_path: B
+accepted_pending_inputs: [price_per_share]
 
 inputs:
   revenue_base:
@@ -21,13 +26,13 @@ inputs:
     locator: "ifrs-full:Revenue, 2023-01-01..2023-12-31"
     as_of: 2023-12-31
   total_debt:
-    value: 8190
+    value: 8856
     unit: "USD millions"
     kind: fact
     source: sec_ypf_20f_fy2023
-    locator: "ifrs-full:Borrowings, 2023-12-31"
+    locator: "ifrs-full:Borrowings (8,190) + ifrs-full:LeaseLiabilities (666), 2023-12-31"
     as_of: 2023-12-31
-    note: "Loans only. Lease liabilities (USD 666 million, see context) are not included."
+    note: "Loans plus lease liabilities, the same treatment as in the WALMEX case."
   cash:
     value: 1123
     unit: "USD millions"
@@ -35,6 +40,14 @@ inputs:
     source: sec_ypf_20f_fy2023
     locator: "ifrs-full:CashAndCashEquivalents, 2023-12-31"
     as_of: 2023-12-31
+  non_controlling_interests:
+    value: 102
+    unit: "USD millions"
+    kind: fact
+    source: sec_ypf_20f_fy2023
+    locator: "ifrs-full:NoncontrollingInterests, 2023-12-31"
+    as_of: 2023-12-31
+    note: "Book value, deducted in the equity bridge as in the Ecopetrol case."
   shares_outstanding_m:
     value: 393.312793
     unit: "millions of shares"
@@ -160,6 +173,13 @@ context:
     kind: fact
     source: sec_ypf_20f_fy2023
     locator: "ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets, 2023"
+    as_of: 2023-12-31
+  borrowings:
+    value: 8190
+    unit: "USD millions"
+    kind: fact
+    source: sec_ypf_20f_fy2023
+    locator: "ifrs-full:Borrowings, 2023-12-31"
     as_of: 2023-12-31
   lease_liabilities:
     value: 666

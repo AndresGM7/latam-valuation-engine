@@ -24,9 +24,11 @@ router = APIRouter(prefix="/api/v1/valuation", tags=["valuation"])
 def dcf(req: DCFRequest) -> DCFResponse:
     """Run vectorized Monte Carlo DCF for the given country and cash flows.
 
-    The country-specific WACC (with EMBI sovereign risk premium) is
-    applied automatically. Returns mean, percentiles, and probability
-    of success (P(VPN > 0), P(TIR > WACC)).
+    The country default WACC is applied automatically. It is a U.S. dollar
+    rate built from Damodaran's country risk premiums (not from EMBI), so the
+    cash flows must be in U.S. dollars. Returns mean, percentiles and the
+    probability of a positive NPV. The TIR outputs are a proxy, not a solved
+    internal rate of return.
     """
     wacc_result = wacc_from_defaults(
         country=req.country,
