@@ -37,13 +37,15 @@ John Wiley & Sons.
 ## Removed from the repository tree
 
 These files were published up to release `v0.2.0` (commit `651289e`) and were
-removed afterwards because no redistribution permission is documented. They
-remain reachable in the git history until that history is rewritten, which is
-tracked as a separate decision.
+removed afterwards. For the third-party items the reason is that no
+redistribution permission is documented. The workshop workbook is the
+repository owner's own work and is listed here only because it was removed in
+the same change. All of them remain reachable in the git history until that
+history is rewritten, which is tracked as a separate decision.
 
 | Item | Owner | Why it was removed | How to obtain |
 |------|-------|--------------------|---------------|
 | Seven Strategyzer worksheets and slide sets (`docs/source/29701`, `29702`, `29704`, `29705`, `29708`, `29719`, `29720`) | Strategyzer AG / Business Model Foundry AG | Each file carries "Copyright Strategyzer A.G." or "Copyright Business Model Foundry AG" and no open licence. One of them states: "Las diapositivas y las imágenes son propiedad de Strategyzer A.G. y no pueden ser utilizadas en otros productos o software." | From the publisher: <https://www.strategyzer.com/library> |
 | `docs/source/Guía Usuario.pdf` ("Planeación Financiera bajo CANVAS") | Andrés Felipe Giraldo M. and Harold Mauricio Ramos P. | Co-authored work; the co-author's written permission to redistribute is not on file. | From the authors. |
-| `docs/assets/PlaneacionFra_CANVAS_original.xlsm`, `docs/assets/Workshop_Original_README.md`, `docs/vba_original/` (13 VBA modules) | Workshop companion workbook and its macros | Workshop material tied to the co-authored guide; redistribution permission is not on file. | From the authors. |
+| `docs/assets/PlaneacionFra_CANVAS_original.xlsm`, `docs/assets/Workshop_Original_README.md`, `docs/vba_original/` (13 VBA modules) | The repository owner (own work, not third-party material) | Removed in the same change as the guide. The engine and its tests do not need it; publishing it again is the owner's decision. | From the owner. |
 | `data/macro/EMBI_Latam_BCRD.xlsx` (EMBI spreads, daily series) | J.P. Morgan (index owner); republished by Banco Central de la República Dominicana | J.P. Morgan index material states: "This Material or any portion hereof may not be reprinted, sold or redistributed without the written consent of J.P. Morgan." (<https://www.jpmorgan.com/markets/index-research/composition-docs>). The central bank's site is marked "Todos los derechos reservados". | See `data/macro/EMBI_LATAM_README.md`. |

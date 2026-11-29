@@ -89,10 +89,11 @@ marked "in development"; both are left as they were.
   United States column of the WALMEX cross-country table.
 - Third-party material without documented redistribution permission was removed
   from the repository tree: seven Strategyzer worksheets and slide sets, the
-  co-authored user guide, the workshop workbook and its 13 VBA modules, and the
-  EMBI workbook (`data/macro/EMBI_Latam_BCRD.xlsx`). See `THIRD_PARTY.md` for
-  owners, licence evidence and how to obtain each item. The files remain in the
-  git history of releases up to `v0.2.0`.
+  co-authored user guide and the EMBI workbook
+  (`data/macro/EMBI_Latam_BCRD.xlsx`). The workshop workbook and its 13 VBA
+  modules, which are the repository owner's own work, were removed in the same
+  change. See `THIRD_PARTY.md` for owners, licence evidence and how to obtain
+  each item. The files remain in the git history of releases up to `v0.2.0`.
 
 ### Changed
 - The EMBI loader reads a user-supplied workbook (default path or the
