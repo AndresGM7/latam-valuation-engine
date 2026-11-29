@@ -5,10 +5,10 @@ try:
 except Exception as e:
     print("reportlab NOT INSTALLED:", e)
 try:
-    import PyPDF2
-    print(f"PyPDF2 {PyPDF2.__version__}")
+    import pypdf
+    print(f"pypdf {pypdf.__version__}")
 except Exception as e:
-    print("PyPDF2 NOT INSTALLED:", e)
+    print("pypdf NOT INSTALLED:", e)
 try:
     import pdfplumber
     print(f"pdfplumber {pdfplumber.__version__}")

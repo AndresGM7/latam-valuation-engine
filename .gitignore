@@ -77,3 +77,4 @@ out/
 
 # User-supplied EMBI workbook (third-party data, not redistributable)
 data/macro/EMBI_Latam_BCRD.xlsx
+reports/reproduced_v0.2_report.pdf

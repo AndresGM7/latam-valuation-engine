@@ -24,17 +24,15 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -e ".[dev,data]"
 
-      - name: Run tests with coverage
+      - name: Lint with ruff
         run: |
-          pytest tests/unit/ -v --tb=short --cov=src --cov-report=term-missing
+          ruff check src/ tests/ scripts/ examples/
 
-      - name: Lint with ruff (advisory, non-blocking)
-        continue-on-error: true
+      - name: Run the full test suite (unit and integration) with coverage
         run: |
-          pip install ruff
-          ruff check src/ tests/ || echo "lint advisory only, not failing the build"
+          pytest --tb=short --cov=src --cov-report=term-missing
 
   docker:
     runs-on: ubuntu-latest

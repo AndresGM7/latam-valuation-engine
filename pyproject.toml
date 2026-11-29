@@ -43,6 +43,7 @@ dependencies = [
     "passlib[bcrypt]>=1.7.4",
     "stripe>=11.0.0",
     "structlog>=24.4.0",
+    "pyyaml>=6.0.0",
 ]
 
 [project.optional-dependencies]
@@ -53,11 +54,12 @@ dev = [
     "httpx>=0.28.0",
     "ruff>=0.8.0",
     "mypy>=1.13.0",
+    "pypdf>=5.0.0",
+    "openpyxl>=3.1.0",
 ]
 data = [
     "openpyxl>=3.1.0",
     "xlrd>=2.0.0",
-    "pyyaml>=6.0.0",
 ]
 
 [project.urls]
@@ -70,6 +72,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 addopts = "-v --tb=short --strict-markers"

@@ -210,25 +210,25 @@ class TestGenerateValuationReport:
         assert pdf_path.stat().st_size > 1_000  # > 1 KB
 
     def test_pdf_has_at_least_five_pages(self, pdf_path: Path):
-        from PyPDF2 import PdfReader
+        from pypdf import PdfReader
         reader = PdfReader(str(pdf_path))
         assert len(reader.pages) >= 5
 
     def test_pdf_has_ten_pages_for_two_companies(self, pdf_path: Path):
         """Cover (1) + Exec (1) + Eco (3) + YPF (3) + Methodology (1) + Refs (1) = 10."""
-        from PyPDF2 import PdfReader
+        from pypdf import PdfReader
         reader = PdfReader(str(pdf_path))
         assert len(reader.pages) == 10
 
     def test_pdf_contains_company_names(self, pdf_path: Path):
-        from PyPDF2 import PdfReader
+        from pypdf import PdfReader
         reader = PdfReader(str(pdf_path))
         all_text = "\n".join((p.extract_text() or "") for p in reader.pages)
         assert "Ecopetrol" in all_text
         assert "YPF" in all_text
 
     def test_pdf_contains_methodology_keywords(self, pdf_path: Path):
-        from PyPDF2 import PdfReader
+        from pypdf import PdfReader
         reader = PdfReader(str(pdf_path))
         all_text = "\n".join((p.extract_text() or "") for p in reader.pages)
         # Methodology section markers
@@ -239,7 +239,7 @@ class TestGenerateValuationReport:
 
     def test_pdf_contains_formatted_numbers(self, pdf_path: Path):
         """Numbers must use thousands separators."""
-        from PyPDF2 import PdfReader
+        from pypdf import PdfReader
         reader = PdfReader(str(pdf_path))
         all_text = "\n".join((p.extract_text() or "") for p in reader.pages)
         # Ecopetrol revenue year 1 should appear with a comma separator
@@ -248,7 +248,7 @@ class TestGenerateValuationReport:
         assert "18,000" in all_text
 
     def test_pdf_contains_cover_title(self, pdf_path: Path):
-        from PyPDF2 import PdfReader
+        from pypdf import PdfReader
         reader = PdfReader(str(pdf_path))
         all_text = "\n".join((p.extract_text() or "") for p in reader.pages)
         assert "Validating Latam DCF against Sell-Side" in all_text
@@ -267,7 +267,7 @@ class TestDeterminism:
     def test_identical_input_yields_structurally_identical_pdf(
         self, tmp_path: Path
     ):
-        from PyPDF2 import PdfReader
+        from pypdf import PdfReader
 
         out_a = tmp_path / "a.pdf"
         out_b = tmp_path / "b.pdf"
@@ -336,7 +336,7 @@ class TestEmptyInput:
         out = tmp_path / "single.pdf"
         generate_valuation_report(str(out), [ECOPETROL])
         assert out.exists()
-        from PyPDF2 import PdfReader
+        from pypdf import PdfReader
         n = len(PdfReader(str(out)).pages)
         assert n >= 5  # cover + exec + 3 ecopetrol pages + methodology + refs = 8
 
@@ -345,7 +345,7 @@ class TestEmptyInput:
         generate_valuation_report(
             str(out), [ECOPETROL, YPF], report_date="2026-01-15"
         )
-        from PyPDF2 import PdfReader
+        from pypdf import PdfReader
         text = "\n".join(
             (p.extract_text() or "") for p in PdfReader(str(out)).pages
         )

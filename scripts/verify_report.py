@@ -1,4 +1,4 @@
-"""End-to-end verification script (mirrors the verification steps in the task)."""
+"""End-to-end check of the legacy v0.2 report generator (superseded report, see docs/ERRATA.md)."""
 from __future__ import annotations
 
 import os
@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
@@ -37,9 +37,9 @@ assert r.returncode == 0, "Generate report failed"
 
 print()
 print("=" * 70)
-print("VERIFICATION 3: PDF exists at reports/latam_valuation_report_v0.2.pdf")
+print("VERIFICATION 3: PDF exists at reports/reproduced_v0.2_report.pdf")
 print("=" * 70)
-pdf_path = ROOT / "reports" / "latam_valuation_report_v0.2.pdf"
+pdf_path = ROOT / "reports" / "reproduced_v0.2_report.pdf"
 exists = os.path.exists(str(pdf_path))
 size_kb = pdf_path.stat().st_size / 1024 if exists else 0
 print(f"Path: {pdf_path}")
