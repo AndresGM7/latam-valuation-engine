@@ -167,3 +167,17 @@ class TestNumericalResolutionAndRobustness:
         base = internal_rate_of_return(flows).rate
         assert internal_rate_of_return([f * 1e9 for f in flows]).rate == pytest.approx(base, abs=1e-12)
         assert internal_rate_of_return([f * 1e-9 for f in flows]).rate == pytest.approx(base, abs=1e-12)
+
+    def test_roots_just_inside_the_bounds_are_kept(self):
+        low = internal_rate_of_return([-100.0, 1.0000005])
+        assert low.status == "unique" and low.rate == pytest.approx(-0.989999995, abs=1e-10)
+        high = internal_rate_of_return([-1.0, 10.9999995])
+        assert high.status == "unique" and high.rate == pytest.approx(9.9999995, abs=1e-9)
+
+    def test_tiny_late_flow_that_matters_near_minus_99_percent_is_kept(self):
+        """A flow of 1e-201 in period 101 is discounted by up to 100^101: it is not negligible."""
+        flows = [-1.0] + [0.0] * 100 + [1e-201]
+        result = internal_rate_of_return(flows)
+        assert result.status == "unique"
+        assert result.rate == pytest.approx(-0.9897694027, abs=1e-9)
+        assert net_present_value(result.rate, flows) == pytest.approx(0.0, abs=1e-9)

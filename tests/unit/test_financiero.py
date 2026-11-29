@@ -223,10 +223,13 @@ class TestFinancialPlan:
         plan = financial_plan(self._plan())
         fcl = plan.cash_flow.free_cash_flow
         assert plan.project_flows_with_perpetuity[:-1] == pytest.approx(fcl[:-1])
-        # the valuation series assumes continuity: the last-year working-capital recovery is undone
+        # the valuation series assumes continuity: instead of recovering the working capital of
+        # the last year (10), it funds its growth for the next one (2% of 10)
         recovery = -plan.cash_flow.working_capital_increment[-1]
         assert recovery == pytest.approx(10.0)
-        assert plan.project_flows_with_perpetuity[-1] == pytest.approx(fcl[-1] - recovery + plan.perpetuity)
+        going_concern = fcl[-1] - recovery - 0.02 * 10.0
+        assert plan.project_flows_with_perpetuity[-1] == pytest.approx(going_concern + plan.perpetuity)
+        assert plan.perpetuity == pytest.approx(going_concern * 1.02 / (plan.wacc - 0.02))
 
     def test_default_convention_is_the_textbook_one(self):
         plan = self._plan()
@@ -240,7 +243,7 @@ class TestReviewRegressions:
         assert fixed_payment(100.0, 1e-12, 12) == pytest.approx(100.0 / 12, rel=1e-9)
         assert fixed_payment(100.0, 1e-16, 12) == pytest.approx(100.0 / 12, rel=1e-9)
 
-    def _zero_profit_plan(self, years: int) -> PlanInputs:
+    def _zero_profit_plan(self, years: int, growth: float = 0.0, debt_share: float = 1.0) -> PlanInputs:
         zeros = [0.0] * years
         return PlanInputs(
             revenue=[100.0] * years, variable_cost=[100.0] * years,
@@ -249,7 +252,8 @@ class TestReviewRegressions:
             distribution_channels=zeros, communication_channels=zeros, sales_depreciation=zeros,
             other_sales_expenses=zeros, tax_rate=[0.30] * years,
             working_capital_policy=WorkingCapitalPolicy(0, 0.0, 36, 0, 0.0),
-            initial_capex=90.0, debt_share=1.0, loan_rate=0.10, cost_of_equity=0.20, terminal_growth=0.0,
+            initial_capex=90.0, debt_share=debt_share, loan_rate=0.10, cost_of_equity=0.20,
+            terminal_growth=growth,
         )
 
     def test_no_tax_saving_from_interest_in_a_loss_year(self):
@@ -279,3 +283,38 @@ class TestReviewRegressions:
         assert plan.cash_flow.free_cash_flow == pytest.approx([-100.0, 10.0])
         assert plan.perpetuity == pytest.approx(0.0)
         assert plan.project_flows_with_perpetuity == pytest.approx([-100.0, 0.0])
+
+    def test_going_concern_funds_the_working_capital_that_growth_requires(self):
+        """Zero profit, inventory of 10, growth 2%, all equity at 20%.
+
+        Year 0: -100 (capex 90 + inventory 10). Year 1 as a going concern: no
+        recovery, and 0.2 more inventory for year 2. Perpetuity on -0.2:
+        -0.2 * 1.02 / (0.20 - 0.02).
+        """
+        plan = financial_plan(self._zero_profit_plan(1, growth=0.02, debt_share=0.0))
+        assert plan.wacc == pytest.approx(0.20)
+        assert plan.perpetuity == pytest.approx(-0.2 * 1.02 / 0.18)
+        assert plan.project_flows_with_perpetuity == pytest.approx([-100.0, -0.2 - 0.2 * 1.02 / 0.18])
+        assert plan.net_present_value == pytest.approx(-100.0 + (-0.2 - 0.2 * 1.02 / 0.18) / 1.2)
+
+    def test_tax_saving_is_partial_when_interest_exceeds_operating_profit(self):
+        """Operating profit 5, interest 10, tax 30%: without debt 1.5 of tax is due, with debt none.
+
+        The saving is 1.5, not interest x rate = 3.
+        """
+        years = 1
+        zeros = [0.0] * years
+        plan = PlanInputs(
+            revenue=[105.0], variable_cost=[100.0], production_salaries=zeros, production_depreciation=zeros,
+            admin_salaries=zeros, admin_depreciation=zeros, other_admin_expenses=zeros, sales_salaries=zeros,
+            distribution_channels=zeros, communication_channels=zeros, sales_depreciation=zeros,
+            other_sales_expenses=zeros, tax_rate=[0.30],
+            working_capital_policy=WorkingCapitalPolicy(0, 0.0, 0, 0, 0.0),
+            initial_capex=100.0, debt_share=1.0, loan_rate=0.10, cost_of_equity=0.20, terminal_growth=0.0,
+        )
+        result = financial_plan(plan)
+        assert result.statement.operating_profit == pytest.approx([5.0])
+        assert result.statement.taxes == [0.0]
+        project = result.cash_flow.free_cash_flow[1]
+        assert project == pytest.approx(5.0 - 1.5)
+        assert result.investor_cash_flow[1] == pytest.approx(project - 10.0 + 1.5 - 100.0)

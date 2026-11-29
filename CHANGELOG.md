@@ -34,7 +34,8 @@ marked "in development"; both are left as they were.
   and formulas only). Two conventions: `TEXTBOOK` (default) and
   `WORKBOOK_2016`, which reproduces three departures of the workbook. Under
   `TEXTBOOK` the investor flow adds only the tax actually saved by interest,
-  and the valuation series with perpetuity does not liquidate working capital.
+  and the valuation series with perpetuity funds the growth of working
+  capital instead of liquidating it.
 - `internal_rate_of_return`: solved over the complete sequence, with a stated
   domain; reports `unique`, `none` or `multiple` and never picks among several
   rates.

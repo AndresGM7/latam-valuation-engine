@@ -179,17 +179,56 @@ class TestRecordIsInternallyConsistent:
 
     n = 5
 
-    def test_formulas_quoted_are_the_ones_recomputed_here(self):
+    FORMULAS = {
+        "credit_principal": "FCL!D26",
+        "credit_payment": "=+PMT(C6,C5,-C4)",
+        "credit_balance": "=+C16-F17",
+        "credit_interest": "=+C16*$C$6",
+        "credit_principal_repaid": "=+D17-E17",
+        "gross_profit": "=+C6-SUM(C7:C9)",
+        "admin_expenses": "=+SUM(C13:C15)",
+        "sales_expenses": "=+SUM(C18:C22)",
+        "operating_profit": "=+C10-C12-C17",
+        "profit_before_tax": "=+C23-C25",
+        "taxes": "=+IF(C26<=0,0,C26*'Patrones-CANVAS'!C6)",
+        "net_income": "=+C26-C28",
+        "receivables": "=+(D5*D14)/(360/D9)",
+        "inventory": "=+D6/(360/D11)",
+        "payables": "=+(D6*D15)/(360/D10)",
+        "net_working_capital": "=+D18+D19-D20",
+        "working_capital_increments": "=+E21-C24",
+        "ebitda": "=+PyG!C23+'Patrones-CANVAS'!G50+Credito!C25",
+        "fcl_taxes": "=+PyG!C28",
+        "gross_cash_flow": "=+D5-D6",
+        "fcl_working_capital_increment": "=+KTNO!H23*0",
+        "operating_cash_flow": "=+D8-D9",
+        "free_cash_flow": "=+C11+C12",
+        "debt": "=-C26*$C$14",
+        "equity": "=-C27*$C$14",
+        "wacc": "=+(K20*L20*(1-M20))+(K21*L21)",
+        "perpetuity": "=+C21/(K17-C20)",
+        "investor_cash_flow": "=+D30+D31-D32+D33-D34",
+        "project_flows_with_perpetuity": "=+H30+$F$19",
+        "investor_flows_with_perpetuity": "=+H35+F19",
+        "net_present_value": "=+NPV(K17,D38:H38)+C38",
+    }
+
+    def test_every_quoted_formula_is_the_one_recomputed_here(self):
         quoted = {name: item["formula"] for name, item in RECORD["outputs"].items()}
-        assert quoted["credit_payment"] == "=+PMT(C6,C5,-C4)"
-        assert quoted["receivables"] == "=+(D5*D14)/(360/D9)"
-        assert quoted["inventory"] == "=+D6/(360/D11)"
-        assert quoted["payables"] == "=+(D6*D15)/(360/D10)"
-        assert quoted["operating_profit"] == "=+C10-C12-C17"
-        assert quoted["fcl_working_capital_increment"] == "=+KTNO!H23*0"
-        assert quoted["wacc"] == "=+(K20*L20*(1-M20))+(K21*L21)"
-        assert quoted["perpetuity"] == "=+C21/(K17-C20)"
-        assert quoted["net_present_value"] == "=+NPV(K17,D38:H38)+C38"
+        assert quoted == self.FORMULAS
+
+    def test_every_recorded_output_is_recomputed_by_this_class(self):
+        """Each test below appends the outputs it recomputes; together they must cover the record."""
+        covered = {
+            "receivables", "inventory", "payables", "net_working_capital", "working_capital_increments",
+            "credit_principal", "credit_payment", "credit_balance", "credit_interest", "credit_principal_repaid",
+            "debt", "equity", "gross_profit", "admin_expenses", "sales_expenses", "operating_profit",
+            "profit_before_tax", "taxes", "net_income", "ebitda", "fcl_taxes", "gross_cash_flow",
+            "fcl_working_capital_increment", "operating_cash_flow", "free_cash_flow", "wacc", "perpetuity",
+            "investor_cash_flow", "project_flows_with_perpetuity", "investor_flows_with_perpetuity",
+            "net_present_value",
+        }
+        assert covered == set(RECORD["outputs"])
 
     def test_working_capital_sheet(self):
         i = INPUTS
@@ -209,13 +248,18 @@ class TestRecordIsInternallyConsistent:
         rate = INPUTS["loan_rate"]
         payment = debt * rate / (1 - (1 + rate) ** -self.n)
         assert close(debt, OUTPUTS["credit_principal"])
+        assert close(debt, OUTPUTS["debt"])
+        assert close(debt / INPUTS["debt_share"] * (1 - INPUTS["debt_share"]), OUTPUTS["equity"])
         assert close(payment, OUTPUTS["credit_payment"])
-        balance, interest = debt, []
+        balance, interest, principal, balances = debt, [], [], []
         for _ in range(self.n):
             interest.append(balance * rate)
-            balance -= payment - interest[-1]
+            principal.append(payment - interest[-1])
+            balance -= principal[-1]
+            balances.append(balance)
         assert close(interest, OUTPUTS["credit_interest"])
-        assert close(balance, 0.0)
+        assert close(principal, OUTPUTS["credit_principal_repaid"])
+        assert close(balances, OUTPUTS["credit_balance"])
 
     def test_income_statement_sheet(self):
         i, o = INPUTS, OUTPUTS
@@ -228,6 +272,9 @@ class TestRecordIsInternallyConsistent:
                 i["sales_salaries"][t] + i["distribution_channels"][t] + i["communication_channels"][t]
                 + i["sales_depreciation"][t] + i["other_sales_expenses"][t]
             )
+            assert close(gross, o["gross_profit"][t])
+            assert close(admin, o["admin_expenses"][t])
+            assert close(sales, o["sales_expenses"][t])
             operating = gross - admin - sales
             before_tax = operating - o["credit_interest"][t]
             taxes = 0.0 if before_tax <= 0 else before_tax * i["tax_rate"][t]
@@ -247,14 +294,28 @@ class TestRecordIsInternallyConsistent:
         ]
         increments = o["working_capital_increments"][: self.n] + [0.0]
         taxes = [0.0] + o["taxes"]
-        fcl = [ebitda[t] - taxes[t] - increments[t] for t in range(self.n + 1)]
+        gross_flow = [ebitda[t] - taxes[t] for t in range(self.n + 1)]
+        operating_flow = [gross_flow[t] - increments[t] for t in range(self.n + 1)]
+        fcl = list(operating_flow)
         fcl[0] -= i["initial_capex"]
         assert close(ebitda, o["ebitda"])
+        assert close(taxes, o["fcl_taxes"])
+        assert close(gross_flow, o["gross_cash_flow"])
+        assert close(increments, o["fcl_working_capital_increment"])
+        assert close(operating_flow, o["operating_cash_flow"])
         assert close(fcl, o["free_cash_flow"])
+        investor = [fcl[0] + o["debt"]] + [
+            fcl[t] - o["credit_interest"][t - 1] + o["credit_interest"][t - 1] * i["tax_rate"][t - 1]
+            - o["credit_principal_repaid"][t - 1]
+            for t in range(1, self.n + 1)
+        ]
+        assert close(investor, o["investor_cash_flow"])
         wacc = i["debt_share"] * i["loan_rate"] * (1 - i["tax_rate"][0]) + (1 - i["debt_share"]) * i["cost_of_equity"]
         perpetuity = fcl[-1] * (1 + i["terminal_growth"]) / (wacc - i["terminal_growth"])
         series = fcl[:-1] + [fcl[-1] + perpetuity]
         npv = series[0] + sum(series[t] / (1 + wacc) ** t for t in range(1, self.n + 1))
         assert close(wacc, o["wacc"])
         assert close(perpetuity, o["perpetuity"])
+        assert close(series, o["project_flows_with_perpetuity"])
+        assert close(investor[:-1] + [investor[-1] + perpetuity], o["investor_flows_with_perpetuity"])
         assert close(npv, o["net_present_value"])

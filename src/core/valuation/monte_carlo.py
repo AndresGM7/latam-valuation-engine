@@ -259,6 +259,8 @@ def _vectorized_irr(sequences: np.ndarray) -> tuple[np.ndarray, int, int, int]:
     single = changes == 1
     if single.any():
         rows = sequences[single]
+        # Scaling a row by its largest magnitude leaves its rate unchanged and avoids overflow.
+        rows = rows / np.max(np.abs(rows), axis=1, keepdims=True)
 
         def npv(rate: np.ndarray) -> np.ndarray:
             # Horner evaluation in x = 1 / (1 + rate).
@@ -279,9 +281,10 @@ def _vectorized_irr(sequences: np.ndarray) -> tuple[np.ndarray, int, int, int]:
         high = np.full(rows.shape[0], IRR_UPPER)
         f_low, f_high = npv(low), npv(high)
         # A value that is zero within rounding at a bound is a root at that bound.
-        at_low = np.abs(f_low) <= 1e-9 * size(low)
-        at_high = np.abs(f_high) <= 1e-9 * size(high)
-        bracketed = (np.sign(f_low) != np.sign(f_high)) & ~at_low & ~at_high
+        finite = np.isfinite(f_low) & np.isfinite(f_high)
+        at_low = finite & (np.abs(f_low) <= 1e-9 * size(low))
+        at_high = finite & (np.abs(f_high) <= 1e-9 * size(high))
+        bracketed = finite & (np.sign(f_low) != np.sign(f_high)) & ~at_low & ~at_high
         for _ in range(40):  # interval 10.99 / 2^40: about 1e-11
             mid = (low + high) / 2.0
             f_mid = npv(mid)

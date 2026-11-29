@@ -28,15 +28,18 @@ Two conventions are available:
 
 Valuation: a perpetuity is added to the last year and the series is discounted
 at  WACC = wd * kd * (1 - t) + we * ke. A perpetuity means the business
-continues, so the valuation series does not liquidate working capital: the
-last-year recovery is left out of the series and of the perpetuity base. (The
-`free_cash_flow` line itself keeps the recovery under `TEXTBOOK`: it describes
-a project that ends.)
+continues. Under `TEXTBOOK` the valuation series therefore replaces the
+last-year recovery of working capital with the funding that growth requires,
+`terminal growth x KTNO_n`, and the perpetuity is computed on that flow. (The
+`free_cash_flow` line itself keeps the recovery: it describes a project that
+ends.) Under `WORKBOOK_2016` the series is the workbook's, unchanged.
 
 Investor cash flow: project flow - interest - principal + tax saving from
-interest. Under `TEXTBOOK` the saving is the tax actually avoided (operating
-taxes minus the taxes of the statement, zero in a loss year). Under
-`WORKBOOK_2016` it is interest x tax rate, as in the workbook.
+interest. Under `TEXTBOOK` the saving is the tax actually avoided: operating
+taxes minus the taxes of the statement. It is zero when the operating profit
+is not positive, and smaller than interest x rate when interest exceeds the
+operating profit. Under `WORKBOOK_2016` it is interest x tax rate, as in the
+workbook.
 """
 
 from __future__ import annotations
@@ -228,10 +231,14 @@ def financial_plan(plan: PlanInputs, convention: CashFlowConvention = TEXTBOOK) 
     ]
 
     wacc = simple_wacc(plan.debt_share, plan.loan_rate, plan.tax_rate[0], plan.cost_of_equity)
-    # Going concern: undo the working-capital recovery of the last year (it is 0 under WORKBOOK_2016).
-    recovery = -cash_flow.working_capital_increment[-1]
-    last_project = fcl[-1] - recovery
-    last_investor = investor[-1] - recovery
+    if convention.recover_working_capital_at_end:
+        # Going concern: instead of recovering working capital, fund its growth for the next year.
+        going_concern_increment = plan.terminal_growth * wc.net_working_capital[-1]
+        adjustment = cash_flow.working_capital_increment[-1] - going_concern_increment
+    else:
+        adjustment = 0.0
+    last_project = fcl[-1] + adjustment
+    last_investor = investor[-1] + adjustment
     perpetuity = perpetuity_value(last_project, plan.terminal_growth, wacc)
     project_flows = [*fcl[:-1], last_project + perpetuity]
     investor_flows = [*investor[:-1], last_investor + perpetuity]

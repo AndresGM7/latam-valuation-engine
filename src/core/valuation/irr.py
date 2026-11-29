@@ -12,10 +12,12 @@ reports the status and lists them all, so the caller decides.
     status "none"      -> no admissible root (Excel shows #NUM! in this case)
     status "multiple"  -> more than one admissible root; `rate` is None
 
-Method: with x = 1 / (1 + r) the equation is a polynomial in x. Its real
-positive roots are found with `numpy.roots` (on flows scaled by their largest
-magnitude) and each is polished with a few Newton steps on the net present
-value.
+Method: two searches on flows scaled by their largest magnitude, merged. A
+scan of the net present value over the domain finds every sign change and
+refines it by bisection; it is robust whatever the size of the flows. With
+x = 1 / (1 + r) the equation is also a polynomial in x, and `numpy.roots`
+supplies its real positive roots, which adds the tangencies a scan cannot see.
+Each candidate is polished with a few Newton steps.
 
 Numerical resolution, stated because floating point cannot do better:
 - A candidate is a root when the net present value is zero within 1e-9 of the
@@ -72,6 +74,37 @@ def _polish(rate: float, cash_flows: Sequence[float]) -> float:
     return rate
 
 
+def _scan(flows: Sequence[float], lower: float, upper: float) -> list[float]:
+    """Rates where the net present value changes sign, found on a grid and refined by bisection.
+
+    The grid is uniform in log(1 + r), 4,001 points across the domain. It does
+    not depend on the conditioning of the polynomial, so it finds crossings that
+    an eigenvalue solver loses when coefficients span hundreds of orders of
+    magnitude. It cannot see a tangency; `numpy.roots` covers that case.
+    """
+    grid = np.expm1(np.linspace(np.log1p(lower), np.log1p(upper), 4001))
+    x = 1.0 / (1.0 + grid)
+    with np.errstate(over="ignore", invalid="ignore"):
+        values = np.zeros_like(grid)
+        for flow in reversed(flows):
+            values = values * x + flow
+    found = []
+    for i in np.where(np.sign(values[:-1]) * np.sign(values[1:]) < 0)[0]:
+        low, high = float(grid[i]), float(grid[i + 1])
+        f_low = net_present_value(low, flows)
+        for _ in range(200):
+            mid = (low + high) / 2.0
+            if mid in (low, high):
+                break
+            f_mid = net_present_value(mid, flows)
+            if (f_mid > 0) == (f_low > 0):
+                low, f_low = mid, f_mid
+            else:
+                high = mid
+        found.append((low + high) / 2.0)
+    return found
+
+
 def internal_rate_of_return(
     cash_flows: Sequence[float],
     *,
@@ -94,10 +127,15 @@ def internal_rate_of_return(
 
     # Polynomial in x = 1 / (1 + r): flow_0 + flow_1 x + ... + flow_n x^n, highest degree first.
     # Scaling by the largest magnitude does not move the roots and avoids overflow.
-    # After scaling, a flow below 1e-200 cannot move a root inside the domain
-    # (there x <= 1 / (1 + lower)); it is dropped so the solver stays finite.
+    # After scaling, a flow whose discounted term cannot reach 1e-250 anywhere in
+    # the domain (there x <= 1 / (1 + lower)) cannot move a root; it is dropped
+    # so the solver stays finite.
     largest = max(abs(f) for f in flows)
-    flows = [f / largest if abs(f / largest) >= 1e-200 else 0.0 for f in flows]
+    x_max = 1.0 / (1.0 + lower)
+    flows = [
+        f / largest if abs(f / largest) * max(1.0, x_max**t) >= 1e-250 else 0.0
+        for t, f in enumerate(flows)
+    ]
     if len(np.trim_zeros(np.array(flows))) < 2:
         return IRRResult(status="none", rate=None, roots=(), sign_changes=changes)
     coefficients = np.trim_zeros(np.array(flows[::-1]), trim="f")
@@ -106,17 +144,21 @@ def internal_rate_of_return(
     except np.linalg.LinAlgError as exc:
         raise ValueError("the cash flows span too many orders of magnitude to solve reliably") from exc
     margin = 1e-6
+    starts = [
+        1.0 / x.real - 1.0
+        for x in candidates
+        if abs(x.imag) <= 1e-7 * max(1.0, abs(x.real)) and x.real > 0
+    ]
     roots: list[float] = []
-    for x in candidates:
-        if abs(x.imag) > 1e-7 * max(1.0, abs(x.real)) or x.real <= 0:
-            continue
-        start = 1.0 / x.real - 1.0
+    for start in [*_scan(flows, lower, upper), *starts]:
         if not lower - margin <= start <= upper + margin:
             continue
         rate = float(_polish(max(start, lower), flows))
-        if abs(rate - lower) <= margin:
+        # A root that lands just outside the domain by rounding is moved onto the bound;
+        # it is kept only if the bound itself passes the residual test below.
+        if lower - margin <= rate < lower:
             rate = lower
-        if abs(rate - upper) <= margin:
+        elif upper < rate <= upper + margin:
             rate = upper
         if not lower <= rate <= upper:
             continue

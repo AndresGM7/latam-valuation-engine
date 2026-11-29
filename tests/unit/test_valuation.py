@@ -280,3 +280,11 @@ class TestReviewRegressions:
         )
         assert response.status_code == 422
         assert "finite" in response.json()["detail"]
+
+    def test_vectorised_solver_does_not_invent_a_rate_when_values_overflow(self):
+        """-1e308 then +1e308 has a rate of exactly 0%, not the lower bound."""
+        from src.core.valuation.monte_carlo import _vectorized_irr
+
+        rates, n_unique, n_none, n_several = _vectorized_irr(np.array([[-1e308, 1e308], [-100.0, 110.0]]))
+        np.testing.assert_allclose(rates, [0.0, 0.10], atol=1e-9)
+        assert (n_unique, n_none, n_several) == (2, 0, 0)

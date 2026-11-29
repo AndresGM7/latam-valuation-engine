@@ -143,7 +143,8 @@ loan table → income statement (PyG) → working capital (KTNO) → free cash f
 outlay, its interest enters the income statement, working capital follows
 turnover days, and the free cash flow is valued with a perpetuity on the last
 year. Because a perpetuity means the business continues, the valuation
-series does not liquidate working capital in the last year.
+series of the default convention does not liquidate working capital in the
+last year: it funds the working capital that terminal growth requires.
 
 **Golden test.** `tests/golden/workbook_run_483542c4.json` records one fixed
 run of the workbook (the values cached in the file whose SHA-256 starts with
