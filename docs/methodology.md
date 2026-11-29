@@ -83,12 +83,13 @@ There are two modes, in two functions, and they answer different questions:
 | Result | Project net present value | Enterprise value |
 | Terminal value | None | Gordon growth on the last simulated flow |
 | Initial investment | Subtracted | Ignored |
-| Internal rate of return | One per sample, over the whole sequence | Not computed |
+| Internal rate of return | Over the whole sequence, for samples with one sign change and a rate in the domain | Not computed |
 
 What varies in both: the base flows are scaled by a random revenue growth path
-and a random cost growth path. Nothing else varies. Cost growth reduces the
-flow through a fixed factor of 0.1 that has no source; it is a stated
-simplification.
+and a random cost growth path. Nothing else varies. Each flow is multiplied by
+`1 - 0.1 x cumulative cost growth`, whatever its sign: the factor lowers a
+positive flow and brings a negative one closer to zero. The 0.1 has no source;
+it is a stated simplification.
 
 Taxes and working-capital turnover have no effect in either mode, because
 neither has such an input: the flows passed in must already be free cash
@@ -141,7 +142,8 @@ loan table → income statement (PyG) → working capital (KTNO) → free cash f
 `financial_plan` runs it end to end. The loan finances a share of the year-0
 outlay, its interest enters the income statement, working capital follows
 turnover days, and the free cash flow is valued with a perpetuity on the last
-year.
+year. Because a perpetuity means the business continues, the valuation
+series does not liquidate working capital in the last year.
 
 **Golden test.** `tests/golden/workbook_run_483542c4.json` records one fixed
 run of the workbook (the values cached in the file whose SHA-256 starts with

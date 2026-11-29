@@ -11,6 +11,7 @@ The rate is the effective rate per period (annual in the workbook).
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 
@@ -33,7 +34,11 @@ def fixed_payment(principal: float, rate: float, periods: int) -> float:
         raise ValueError("rate must be greater than -100%")
     if rate == 0.0:
         return principal / periods
-    return principal * rate / (1.0 - (1.0 + rate) ** -periods)
+    # 1 - (1 + rate)^-periods, computed without cancellation for rates near zero.
+    denominator = -math.expm1(-periods * math.log1p(rate))
+    if denominator == 0.0:
+        return principal / periods
+    return principal * rate / denominator
 
 
 def amortization_schedule(principal: float, rate: float, periods: int) -> list[CreditRow]:

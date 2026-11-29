@@ -23,6 +23,7 @@ of the same figures.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -459,7 +460,6 @@ def case_output(case: Case, r: CaseResult) -> str:
     rows += [
         ("Equity value to shareholders", f"{cur} {money(r.equity_value_to_shareholders)} M"),
         ("**Value per share (model output)**", f"**{cur} {r.value_per_share:.{decimals}f}**"),
-        ("Market price per share on the price date (fact)", f"{cur} {r.price_per_share:.{decimals}f}"),
         ("Terminal value as a share of enterprise value", f"{r.terminal_value_share_of_ev:.1%}"),
     ]
     return "\n".join(["| Output | Value |", "|---|---:|", *[f"| {name} | {value} |" for name, value in rows]])
@@ -510,7 +510,19 @@ def case_sensitivity(case: Case, r: CaseResult) -> str:
     return "\n".join(lines)
 
 
+def _price_note(case: Case, r: CaseResult) -> str:
+    decimals = 3 if abs(r.value_per_share) < 10 else 2
+    return (
+        f"- For comparison, the market price per share on the price date was {case.currency} "
+        f"{r.price_per_share:.{decimals}f}. That is a fact from the table of facts, not an output of the model."
+    )
+
+
 def case_notes(case: Case, r: CaseResult) -> str:
+    return _case_notes(case, r) + "\n" + _price_note(case, r)
+
+
+def _case_notes(case: Case, r: CaseResult) -> str:
     cur = case.currency
     if case.case_id == "ecopetrol_fy2023":
         ratio = case.context["ordinary_shares_per_ads"].value
@@ -643,7 +655,7 @@ def figures() -> dict:
             "vpn_p50": round(mc.vpn_p50, 4),
             "vpn_p95": round(mc.vpn_p95, 4),
             "prob_vpn_positive": round(mc.prob_exito_vpn_positivo(), 4),
-            "tir_mean_over_unique_samples": mc.summary()["tir_proyecto"]["mean"],
+            "tir_mean_over_unique_samples": round(mc.summary()["tir_proyecto"]["mean"], 4),
             "share_without_unique_tir": round(mc.share_without_unique_tir, 4),
         },
         "cases": cases,
@@ -675,6 +687,11 @@ def render() -> dict[str, str]:
     rendered = {}
     for path, blocks in targets().items():
         text = (ROOT / path).read_text(encoding="utf-8")
+        present = set(re.findall(r"<!-- BEGIN GENERATED: ([^ ]+) -->", text))
+        if present != set(blocks):
+            raise SystemExit(
+                f"{path}: generated blocks in the file {sorted(present)} differ from the registered ones {sorted(blocks)}"
+            )
         for name, body in blocks.items():
             text = replace_block(text, name, body, path)
         rendered[path] = text

@@ -82,3 +82,88 @@ class TestInputValidation:
     def test_net_present_value_rejects_a_rate_of_minus_100_percent(self):
         with pytest.raises(ValueError, match="greater than -100%"):
             net_present_value(-1.0, [-100.0, 110.0])
+
+
+class TestRootsNearTheLowerBound:
+    def test_root_near_minus_98_percent_is_found(self):
+        """Near -100% the discounted terms are huge; the root must still be accepted.
+
+        This sequence has two admissible rates, about -98.56% and +86.82%. An
+        earlier residual threshold, absolute instead of relative to the size of
+        the terms, dropped the first one and reported the second as unique.
+        """
+        flows = [47.89, -48.86, -0.69, -71.66, -77.82, -95.46, 1.39]
+        result = internal_rate_of_return(flows)
+        assert result.status == "multiple"
+        assert result.roots == pytest.approx((-0.9856099728, 0.8682347181), abs=1e-8)
+
+
+class TestAgainstBruteForceScan:
+    def test_random_sequences_agree_with_a_sign_scan_of_the_net_present_value(self):
+        """150 random sequences: same number of roots and same values as a dense scan plus bisection."""
+        import numpy as np
+
+        rng = np.random.default_rng(123)
+        grid = np.concatenate([np.linspace(-0.99, 0.0, 20001), np.linspace(0.0, 10.0, 200001)[1:]])
+        x = 1.0 / (1.0 + grid)
+        for _ in range(150):
+            n = int(rng.integers(2, 8))
+            flows = [float(v) for v in np.round(rng.uniform(-100, 100, n), 2)]
+            values = np.zeros_like(grid)
+            for flow in flows[::-1]:
+                values = values * x + flow
+            expected = []
+            for i in np.where(np.sign(values[:-1]) * np.sign(values[1:]) < 0)[0]:
+                low, high = grid[i], grid[i + 1]
+                f_low = net_present_value(low, flows)
+                for _ in range(80):
+                    mid = (low + high) / 2
+                    f_mid = net_present_value(mid, flows)
+                    if np.sign(f_mid) == np.sign(f_low):
+                        low, f_low = mid, f_mid
+                    else:
+                        high = mid
+                expected.append((low + high) / 2)
+            result = internal_rate_of_return(flows)
+            assert len(result.roots) == len(expected), flows
+            assert list(result.roots) == pytest.approx(sorted(expected), abs=1e-6), flows
+
+
+class TestNumericalResolutionAndRobustness:
+    def test_value_within_rounding_of_zero_counts_as_a_root(self):
+        """Documented resolution: a value that comes within 1e-9 (relative) of zero is a root.
+
+        -1, 2 - 5e-15, -1 never reaches zero mathematically; in double precision it
+        cannot be told apart from the tangency -1, 2, -1.
+        """
+        result = internal_rate_of_return([-1.0, 2.0 - 5e-15, -1.0])
+        assert result.status == "unique"
+        assert result.rate == pytest.approx(0.0, abs=1e-6)
+
+    def test_rates_closer_than_the_tolerance_are_one_root(self):
+        """Documented resolution: 0% and 0.00005% are not told apart at the default tolerance."""
+        flows = [-1.0, 2.0000005, -1.0000005]
+        assert internal_rate_of_return(flows).status == "unique"
+        finer = internal_rate_of_return(flows, tolerance=1e-9)
+        assert finer.status == "multiple"
+        assert finer.roots == pytest.approx((0.0, 5e-7), abs=1e-9)
+
+    def test_root_far_below_the_domain_does_not_crash(self):
+        """-1 then 1e-300 four periods later: the only rate is far below -99%, so there is none."""
+        assert internal_rate_of_return([-1.0, 0.0, 0.0, 0.0, 1e-300]).status == "none"
+
+    def test_huge_magnitudes_are_scaled_before_solving(self):
+        result = internal_rate_of_return([-1e300, 1e300, 1e-10])
+        assert result.status == "unique"
+        assert result.rate == pytest.approx(0.0, abs=1e-9)
+
+    def test_root_exactly_at_the_lower_bound_is_admissible(self):
+        result = internal_rate_of_return([-100.0, 1.0])
+        assert result.status == "unique"
+        assert result.rate == pytest.approx(-0.99, abs=1e-12)
+
+    def test_scaling_the_flows_does_not_change_the_rate(self):
+        flows = [-300.0, 50.0, 70.0, 95.0, 120.0, 150.0]
+        base = internal_rate_of_return(flows).rate
+        assert internal_rate_of_return([f * 1e9 for f in flows]).rate == pytest.approx(base, abs=1e-12)
+        assert internal_rate_of_return([f * 1e-9 for f in flows]).rate == pytest.approx(base, abs=1e-12)

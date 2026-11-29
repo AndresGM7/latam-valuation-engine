@@ -26,8 +26,17 @@ Two conventions are available:
        cash flow then adds the interest tax shield again.
     3. The working capital recovery of the last year is multiplied by zero.
 
-Valuation, as in the workbook: a perpetuity on the last flow is added to the
-last year, and the series is discounted at  WACC = wd * kd * (1 - t) + we * ke.
+Valuation: a perpetuity is added to the last year and the series is discounted
+at  WACC = wd * kd * (1 - t) + we * ke. A perpetuity means the business
+continues, so the valuation series does not liquidate working capital: the
+last-year recovery is left out of the series and of the perpetuity base. (The
+`free_cash_flow` line itself keeps the recovery under `TEXTBOOK`: it describes
+a project that ends.)
+
+Investor cash flow: project flow - interest - principal + tax saving from
+interest. Under `TEXTBOOK` the saving is the tax actually avoided (operating
+taxes minus the taxes of the statement, zero in a loss year). Under
+`WORKBOOK_2016` it is interest x tax rate, as in the workbook.
 """
 
 from __future__ import annotations
@@ -209,15 +218,23 @@ def financial_plan(plan: PlanInputs, convention: CashFlowConvention = TEXTBOOK) 
     )
     fcl = cash_flow.free_cash_flow
 
+    if convention.taxes == "operating":
+        operating_taxes = cash_flow.taxes[1:]
+        tax_saving = [o - s for o, s in zip(operating_taxes, statement.taxes, strict=True)]
+    else:
+        tax_saving = [i * rate for i, rate in zip(interest, plan.tax_rate, strict=True)]
     investor = [fcl[0] + debt] + [
-        fcl[t] - interest[t - 1] + interest[t - 1] * plan.tax_rate[t - 1] - principal[t - 1]
-        for t in range(1, n + 1)
+        fcl[t] - interest[t - 1] + tax_saving[t - 1] - principal[t - 1] for t in range(1, n + 1)
     ]
 
     wacc = simple_wacc(plan.debt_share, plan.loan_rate, plan.tax_rate[0], plan.cost_of_equity)
-    perpetuity = perpetuity_value(fcl[-1], plan.terminal_growth, wacc)
-    project_flows = [*fcl[:-1], fcl[-1] + perpetuity]
-    investor_flows = [*investor[:-1], investor[-1] + perpetuity]
+    # Going concern: undo the working-capital recovery of the last year (it is 0 under WORKBOOK_2016).
+    recovery = -cash_flow.working_capital_increment[-1]
+    last_project = fcl[-1] - recovery
+    last_investor = investor[-1] - recovery
+    perpetuity = perpetuity_value(last_project, plan.terminal_growth, wacc)
+    project_flows = [*fcl[:-1], last_project + perpetuity]
+    investor_flows = [*investor[:-1], last_investor + perpetuity]
     return FinancialPlan(
         debt=debt,
         equity=equity,

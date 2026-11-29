@@ -35,7 +35,7 @@
     "vpn_p50": 103.3106,
     "vpn_p95": 160.4792,
     "prob_vpn_positive": 1.0,
-    "tir_mean_over_unique_samples": 0.22138920370333112,
+    "tir_mean_over_unique_samples": 0.2214,
     "share_without_unique_tir": 0.0
   },
   "cases": {

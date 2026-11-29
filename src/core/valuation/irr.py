@@ -13,9 +13,18 @@ reports the status and lists them all, so the caller decides.
     status "multiple"  -> more than one admissible root; `rate` is None
 
 Method: with x = 1 / (1 + r) the equation is a polynomial in x. Its real
-positive roots are found with `numpy.roots` and each is polished with a few
-Newton steps on the net present value. Two candidates closer than `tolerance`
-(1e-6 by default) are one root, so a tangency (a double root) counts once.
+positive roots are found with `numpy.roots` (on flows scaled by their largest
+magnitude) and each is polished with a few Newton steps on the net present
+value.
+
+Numerical resolution, stated because floating point cannot do better:
+- A candidate is a root when the net present value is zero within 1e-9 of the
+  sum of the absolute discounted terms at that rate. A sequence whose value
+  comes that close to zero without mathematically reaching it is therefore
+  reported as having a rate.
+- Two candidates closer than `tolerance` (1e-6 by default, one ten-thousandth
+  of a percentage point) are one root. A tangency (a double root) counts once,
+  and two distinct rates closer than that are not told apart.
 """
 
 from __future__ import annotations
@@ -84,16 +93,37 @@ def internal_rate_of_return(
         return IRRResult(status="none", rate=None, roots=(), sign_changes=0)
 
     # Polynomial in x = 1 / (1 + r): flow_0 + flow_1 x + ... + flow_n x^n, highest degree first.
+    # Scaling by the largest magnitude does not move the roots and avoids overflow.
+    # After scaling, a flow below 1e-200 cannot move a root inside the domain
+    # (there x <= 1 / (1 + lower)); it is dropped so the solver stays finite.
+    largest = max(abs(f) for f in flows)
+    flows = [f / largest if abs(f / largest) >= 1e-200 else 0.0 for f in flows]
+    if len(np.trim_zeros(np.array(flows))) < 2:
+        return IRRResult(status="none", rate=None, roots=(), sign_changes=changes)
     coefficients = np.trim_zeros(np.array(flows[::-1]), trim="f")
-    scale = float(np.max(np.abs(flows)))
+    try:
+        candidates = np.roots(coefficients)
+    except np.linalg.LinAlgError as exc:
+        raise ValueError("the cash flows span too many orders of magnitude to solve reliably") from exc
+    margin = 1e-6
     roots: list[float] = []
-    for x in np.roots(coefficients):
+    for x in candidates:
         if abs(x.imag) > 1e-7 * max(1.0, abs(x.real)) or x.real <= 0:
             continue
-        rate = float(_polish(1.0 / x.real - 1.0, flows))
+        start = 1.0 / x.real - 1.0
+        if not lower - margin <= start <= upper + margin:
+            continue
+        rate = float(_polish(max(start, lower), flows))
+        if abs(rate - lower) <= margin:
+            rate = lower
+        if abs(rate - upper) <= margin:
+            rate = upper
         if not lower <= rate <= upper:
             continue
-        if abs(net_present_value(rate, flows)) > 1e-7 * scale:
+        # The residual is judged against the size of the discounted terms at that rate:
+        # near -100% the terms are huge and an absolute threshold would reject true roots.
+        magnitude = sum(abs(flow) / (1.0 + rate) ** t for t, flow in enumerate(flows))
+        if abs(net_present_value(rate, flows)) > 1e-9 * magnitude:
             continue
         if all(abs(rate - known) > tolerance for known in roots):
             roots.append(rate)

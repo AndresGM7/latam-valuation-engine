@@ -223,9 +223,59 @@ class TestFinancialPlan:
         plan = financial_plan(self._plan())
         fcl = plan.cash_flow.free_cash_flow
         assert plan.project_flows_with_perpetuity[:-1] == pytest.approx(fcl[:-1])
-        assert plan.project_flows_with_perpetuity[-1] == pytest.approx(fcl[-1] + plan.perpetuity)
+        # the valuation series assumes continuity: the last-year working-capital recovery is undone
+        recovery = -plan.cash_flow.working_capital_increment[-1]
+        assert recovery == pytest.approx(10.0)
+        assert plan.project_flows_with_perpetuity[-1] == pytest.approx(fcl[-1] - recovery + plan.perpetuity)
 
     def test_default_convention_is_the_textbook_one(self):
         plan = self._plan()
         assert financial_plan(plan).cash_flow == financial_plan(plan, TEXTBOOK).cash_flow
         assert financial_plan(plan).cash_flow != financial_plan(plan, WORKBOOK_2016).cash_flow
+
+
+class TestReviewRegressions:
+    def test_payment_is_stable_for_rates_near_zero(self):
+        """At a rate of 1e-12 the payment is essentially principal / periods."""
+        assert fixed_payment(100.0, 1e-12, 12) == pytest.approx(100.0 / 12, rel=1e-9)
+        assert fixed_payment(100.0, 1e-16, 12) == pytest.approx(100.0 / 12, rel=1e-9)
+
+    def _zero_profit_plan(self, years: int) -> PlanInputs:
+        zeros = [0.0] * years
+        return PlanInputs(
+            revenue=[100.0] * years, variable_cost=[100.0] * years,
+            production_salaries=zeros, production_depreciation=zeros, admin_salaries=zeros,
+            admin_depreciation=zeros, other_admin_expenses=zeros, sales_salaries=zeros,
+            distribution_channels=zeros, communication_channels=zeros, sales_depreciation=zeros,
+            other_sales_expenses=zeros, tax_rate=[0.30] * years,
+            working_capital_policy=WorkingCapitalPolicy(0, 0.0, 36, 0, 0.0),
+            initial_capex=90.0, debt_share=1.0, loan_rate=0.10, cost_of_equity=0.20, terminal_growth=0.0,
+        )
+
+    def test_no_tax_saving_from_interest_in_a_loss_year(self):
+        """Zero operating profit: no tax is paid with or without debt, so interest saves no tax.
+
+        Outlay = capex 90 + inventory 10 = 100, all debt at 10% for one year:
+        the investor pays 10 of interest and 100 of principal and saves nothing.
+        """
+        plan = financial_plan(self._zero_profit_plan(1))
+        assert plan.debt == pytest.approx(100.0)
+        assert plan.statement.taxes == [0.0]
+        project_year_1 = plan.cash_flow.free_cash_flow[1]
+        assert plan.investor_cash_flow[1] == pytest.approx(project_year_1 - 10.0 - 100.0)
+
+    def test_workbook_convention_keeps_interest_times_rate(self):
+        plan = financial_plan(self._zero_profit_plan(1), WORKBOOK_2016)
+        project_year_1 = plan.cash_flow.free_cash_flow[1]
+        assert plan.investor_cash_flow[1] == pytest.approx(project_year_1 - 10.0 + 3.0 - 100.0)
+
+    def test_working_capital_recovery_is_not_capitalised_in_the_perpetuity(self):
+        """A business that earns nothing is worth nothing as a going concern.
+
+        The explicit flow line recovers the 10 of inventory in year 1 (a project
+        that ends); the valuation series, which assumes continuity, does not.
+        """
+        plan = financial_plan(self._zero_profit_plan(1))
+        assert plan.cash_flow.free_cash_flow == pytest.approx([-100.0, 10.0])
+        assert plan.perpetuity == pytest.approx(0.0)
+        assert plan.project_flows_with_perpetuity == pytest.approx([-100.0, 0.0])

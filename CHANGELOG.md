@@ -32,7 +32,9 @@ marked "in development"; both are left as they were.
   run the chain. A golden test compares the port with one fixed run of the
   workbook (`tests/golden/workbook_run_483542c4.json`: numbers, cell addresses
   and formulas only). Two conventions: `TEXTBOOK` (default) and
-  `WORKBOOK_2016`, which reproduces three departures of the workbook.
+  `WORKBOOK_2016`, which reproduces three departures of the workbook. Under
+  `TEXTBOOK` the investor flow adds only the tax actually saved by interest,
+  and the valuation series with perpetuity does not liquidate working capital.
 - `internal_rate_of_return`: solved over the complete sequence, with a stated
   domain; reports `unique`, `none` or `multiple` and never picks among several
   rates.

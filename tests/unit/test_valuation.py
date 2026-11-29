@@ -238,3 +238,45 @@ class TestEnterpriseValueMode:
         assert result.n_negative_terminal_value == 30
         assert result.summary()["mode"] == "enterprise_value_with_terminal_value"
 
+
+class TestReviewRegressions:
+    def test_enterprise_summary_has_no_nan_when_every_value_is_negative(self):
+        import json
+
+        flows = np.array([-1.0])
+        cfg = MonteCarloConfig(n_iterations=5, horizon_years=1, wacc_pct=10.0, seed=7, **DEGENERATE)
+        result = run_monte_carlo_enterprise_value(flows, cfg, terminal_growth_pct=2.0)
+        np.testing.assert_allclose(result.ev_samples, np.full(5, -1 / 1.1 - 1.02 / 0.08 / 1.1))
+        assert result.terminal_share_mean is None
+        json.dumps(result.summary(), allow_nan=False)
+
+    def test_terminal_growth_must_be_above_minus_100_percent(self):
+        cfg = MonteCarloConfig(n_iterations=5, wacc_pct=10.0, seed=7)
+        with pytest.raises(ValueError, match="greater than -100%"):
+            run_monte_carlo_enterprise_value(FLOWS, cfg, terminal_growth_pct=-100.0)
+
+    def test_rate_at_the_lower_bound_is_reported_by_the_vectorised_solver(self):
+        """-100 then +1 has a rate of exactly -99%, the lower bound of the domain."""
+        flows = np.array([1.0])
+        cfg = MonteCarloConfig(
+            n_iterations=4, horizon_years=1, wacc_pct=10.0, inversion_inicial=100.0, seed=7, **DEGENERATE
+        )
+        result = run_monte_carlo(flows, cfg)
+        np.testing.assert_allclose(result.tir_proy_samples, np.full(4, -0.99), atol=1e-12)
+        assert internal_rate_of_return([-100.0, 1.0]).rate == pytest.approx(-0.99)
+
+    def test_api_rejects_flows_whose_result_is_not_finite(self):
+        from fastapi.testclient import TestClient
+
+        from src.api.main import app
+
+        response = TestClient(app).post(
+            "/api/v1/valuation/dcf",
+            json={
+                "country": "CO", "flujos_base": [1e308] * 5, "inversion_inicial": 0, "n_iterations": 100,
+                "growth_revenue_pesimista": 0, "growth_revenue_probable": 0, "growth_revenue_optimista": 0,
+                "growth_costs_pesimista": 0, "growth_costs_probable": 0, "growth_costs_optimista": 0,
+            },
+        )
+        assert response.status_code == 422
+        assert "finite" in response.json()["detail"]

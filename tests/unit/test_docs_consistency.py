@@ -80,6 +80,26 @@ class TestGeneratedBlocks:
         assert generator.main(["--check"]) == 1
 
 
+class TestBlockInventory:
+    def test_a_block_the_generator_does_not_know_is_rejected(self, tmp_path, monkeypatch):
+        """A hand-made block with a stale figure must not survive the check unnoticed."""
+        generator = _generator()
+        fake_root = tmp_path / "repo"
+        for path in generator.render():
+            target = fake_root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text((ROOT / path).read_text(encoding="utf-8"), encoding="utf-8")
+        readme = fake_root / "README.md"
+        readme.write_text(
+            readme.read_text(encoding="utf-8")
+            + "\n<!-- BEGIN GENERATED: extra -->\nWACC 99%\n<!-- END GENERATED: extra -->\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(generator, "ROOT", fake_root)
+        with pytest.raises(SystemExit, match="differ from the registered ones"):
+            generator.render()
+
+
 class TestIndependentSpotChecks:
     """Recomputed here without the generator, so an error in the generator cannot certify itself."""
 
@@ -148,11 +168,15 @@ class TestCaseDocumentWording:
             assert "correctly conservative" not in text
             assert "tight match" not in text
 
-    def test_outputs_and_facts_are_labelled_as_such(self):
+    def test_output_table_holds_outputs_only(self):
+        """The market price is a fact: it is quoted in a note, never as a row of the output table."""
         for document in ("Ecopetrol_2024.md", "YPF_2024.md", "walmex_2024.md"):
             text = _read(f"docs/cases/{document}")
-            assert "Value per share (model output)" in text
-            assert "Market price per share on the price date (fact)" in text
+            begin, end = "<!-- BEGIN GENERATED: output -->", "<!-- END GENERATED: output -->"
+            table = text[text.index(begin):text.index(end)]
+            assert "Value per share (model output)" in table
+            assert "Market price" not in table and "(fact)" not in table
+            assert "not an output of the model" in text
 
 
 class TestRetiredStatements:

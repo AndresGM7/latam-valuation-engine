@@ -61,6 +61,13 @@ def dcf(req: DCFRequest) -> DCFResponse:
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
 
+    figures = (result.vpn_mean, result.vpn_std, result.vpn_p05, result.vpn_p50, result.vpn_p95)
+    if not all(np.isfinite(figures)):
+        raise HTTPException(
+            status_code=422,
+            detail="The cash flows are too large to simulate: the result is not a finite number.",
+        )
+
     return DCFResponse(
         country=req.country,
         flujos_base=req.flujos_base,

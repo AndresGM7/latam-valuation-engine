@@ -167,3 +167,94 @@ class TestTextbookConventionOnTheSameInputs:
     def test_working_capital_is_recovered_in_the_last_year(self):
         assert PLAN.cash_flow.working_capital_increment[-1] == 0.0
         assert close(self.TEXT.cash_flow.working_capital_increment[-1], OUTPUTS["working_capital_increments"][-1])
+
+
+class TestRecordIsInternallyConsistent:
+    """The recorded outputs follow from the recorded inputs through the quoted formulas.
+
+    Plain arithmetic written from the cell formulas, without using the port. It
+    is the check that was run before the record was accepted, kept here so the
+    record cannot be altered without a test failing.
+    """
+
+    n = 5
+
+    def test_formulas_quoted_are_the_ones_recomputed_here(self):
+        quoted = {name: item["formula"] for name, item in RECORD["outputs"].items()}
+        assert quoted["credit_payment"] == "=+PMT(C6,C5,-C4)"
+        assert quoted["receivables"] == "=+(D5*D14)/(360/D9)"
+        assert quoted["inventory"] == "=+D6/(360/D11)"
+        assert quoted["payables"] == "=+(D6*D15)/(360/D10)"
+        assert quoted["operating_profit"] == "=+C10-C12-C17"
+        assert quoted["fcl_working_capital_increment"] == "=+KTNO!H23*0"
+        assert quoted["wacc"] == "=+(K20*L20*(1-M20))+(K21*L21)"
+        assert quoted["perpetuity"] == "=+C21/(K17-C20)"
+        assert quoted["net_present_value"] == "=+NPV(K17,D38:H38)+C38"
+
+    def test_working_capital_sheet(self):
+        i = INPUTS
+        cxc = [i["revenue"][t] * i["receivable_share"] / (360 / i["receivable_days"]) for t in range(self.n)]
+        inv = [i["variable_cost"][t] / (360 / i["inventory_days"]) for t in range(self.n)]
+        cxp = [i["variable_cost"][t] * i["payable_share"] / (360 / i["payable_days"]) for t in range(self.n)]
+        ktno = [cxc[t] + inv[t] - cxp[t] for t in range(self.n)]
+        assert close(cxc, OUTPUTS["receivables"])
+        assert close(inv, OUTPUTS["inventory"])
+        assert close(cxp, OUTPUTS["payables"])
+        assert close(ktno, OUTPUTS["net_working_capital"])
+        increments = [ktno[0]] + [ktno[t] - ktno[t - 1] for t in range(1, self.n)] + [-ktno[-1]]
+        assert close(increments, OUTPUTS["working_capital_increments"])
+
+    def test_loan_sheet(self):
+        debt = INPUTS["debt_share"] * (INPUTS["initial_capex"] + OUTPUTS["working_capital_increments"][0])
+        rate = INPUTS["loan_rate"]
+        payment = debt * rate / (1 - (1 + rate) ** -self.n)
+        assert close(debt, OUTPUTS["credit_principal"])
+        assert close(payment, OUTPUTS["credit_payment"])
+        balance, interest = debt, []
+        for _ in range(self.n):
+            interest.append(balance * rate)
+            balance -= payment - interest[-1]
+        assert close(interest, OUTPUTS["credit_interest"])
+        assert close(balance, 0.0)
+
+    def test_income_statement_sheet(self):
+        i, o = INPUTS, OUTPUTS
+        for t in range(self.n):
+            gross = i["revenue"][t] - (
+                i["variable_cost"][t] + i["production_salaries"][t] + i["production_depreciation"][t]
+            )
+            admin = i["admin_salaries"][t] + i["admin_depreciation"][t] + i["other_admin_expenses"][t]
+            sales = (
+                i["sales_salaries"][t] + i["distribution_channels"][t] + i["communication_channels"][t]
+                + i["sales_depreciation"][t] + i["other_sales_expenses"][t]
+            )
+            operating = gross - admin - sales
+            before_tax = operating - o["credit_interest"][t]
+            taxes = 0.0 if before_tax <= 0 else before_tax * i["tax_rate"][t]
+            assert close(operating, o["operating_profit"][t])
+            assert close(before_tax, o["profit_before_tax"][t])
+            assert close(taxes, o["taxes"][t])
+            assert close(before_tax - taxes, o["net_income"][t])
+
+    def test_cash_flow_sheet_and_valuation(self):
+        i, o = INPUTS, OUTPUTS
+        depreciation = [
+            i["production_depreciation"][t] + i["admin_depreciation"][t] + i["sales_depreciation"][t]
+            for t in range(self.n)
+        ]
+        ebitda = [0.0] + [
+            o["operating_profit"][t] + depreciation[t] + o["credit_principal_repaid"][t] for t in range(self.n)
+        ]
+        increments = o["working_capital_increments"][: self.n] + [0.0]
+        taxes = [0.0] + o["taxes"]
+        fcl = [ebitda[t] - taxes[t] - increments[t] for t in range(self.n + 1)]
+        fcl[0] -= i["initial_capex"]
+        assert close(ebitda, o["ebitda"])
+        assert close(fcl, o["free_cash_flow"])
+        wacc = i["debt_share"] * i["loan_rate"] * (1 - i["tax_rate"][0]) + (1 - i["debt_share"]) * i["cost_of_equity"]
+        perpetuity = fcl[-1] * (1 + i["terminal_growth"]) / (wacc - i["terminal_growth"])
+        series = fcl[:-1] + [fcl[-1] + perpetuity]
+        npv = series[0] + sum(series[t] / (1 + wacc) ** t for t in range(1, self.n + 1))
+        assert close(wacc, o["wacc"])
+        assert close(perpetuity, o["perpetuity"])
+        assert close(npv, o["net_present_value"])

@@ -83,6 +83,7 @@ rate_MXN = (1 + rate_USD) x (1 + inflation_MXN) / (1 + inflation_USD) - 1
 
 - The terminal growth rate (3.5%) is below the peso equivalent of the risk-free rate (4.9%).
 - Net debt is lease liabilities less cash: MXN 34,585 M.
+- For comparison, the market price per share on the price date was MXN 71.39. That is a fact from the table of facts, not an output of the model.
 <!-- END GENERATED: notes -->
 
 ## Engine output
@@ -104,7 +105,6 @@ rate_MXN = (1 + rate_USD) x (1 + inflation_MXN) / (1 + inflation_USD) - 1
 | Net debt | MXN 34,585 M |
 | Equity value to shareholders | MXN 680,752 M |
 | **Value per share (model output)** | **MXN 39.02** |
-| Market price per share on the price date (fact) | MXN 71.39 |
 | Terminal value as a share of enterprise value | 70.8% |
 <!-- END GENERATED: output -->
 

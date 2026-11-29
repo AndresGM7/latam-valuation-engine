@@ -33,9 +33,11 @@ import numpy as np
 
 from ..distributions.triangular import triangular_sample
 
-# Share of cumulative cost growth that reduces the net flow. The original Python
-# port introduced this constant without a source; it is kept as an explicit,
-# documented simplification rather than a calibrated parameter.
+# Each flow is multiplied by  1 - COST_ELASTICITY * (cumulative cost growth).
+# The factor scales the flow whatever its sign: it lowers a positive flow and
+# brings a negative one closer to zero. The original Python port introduced this
+# constant without a source; it is kept as an explicit, documented
+# simplification rather than a calibrated parameter.
 COST_ELASTICITY = 0.1
 
 IRR_LOWER, IRR_UPPER = -0.99, 10.0
@@ -167,11 +169,14 @@ class EnterpriseValueResult:
         return float(np.percentile(self.ev_samples, q))
 
     @property
-    def terminal_share_mean(self) -> float:
-        """Mean share of the terminal value in enterprise value, over samples with positive value."""
+    def terminal_share_mean(self) -> float | None:
+        """Mean share of the terminal value in enterprise value, over samples with positive value.
+
+        None when no sample has a positive enterprise value.
+        """
         positive = self.ev_samples > 0
         if not positive.any():
-            return float("nan")
+            return None
         return float(np.mean(self.terminal_pv_samples[positive] / self.ev_samples[positive]))
 
     @property
@@ -263,10 +268,20 @@ def _vectorized_irr(sequences: np.ndarray) -> tuple[np.ndarray, int, int, int]:
                 total = total * x + rows[:, column]
             return total
 
+        def size(rate: np.ndarray) -> np.ndarray:
+            x = 1.0 / (1.0 + rate)
+            total = np.abs(rows[:, -1])
+            for column in range(rows.shape[1] - 2, -1, -1):
+                total = total * x + np.abs(rows[:, column])
+            return total
+
         low = np.full(rows.shape[0], IRR_LOWER)
         high = np.full(rows.shape[0], IRR_UPPER)
         f_low, f_high = npv(low), npv(high)
-        bracketed = np.sign(f_low) != np.sign(f_high)
+        # A value that is zero within rounding at a bound is a root at that bound.
+        at_low = np.abs(f_low) <= 1e-9 * size(low)
+        at_high = np.abs(f_high) <= 1e-9 * size(high)
+        bracketed = (np.sign(f_low) != np.sign(f_high)) & ~at_low & ~at_high
         for _ in range(40):  # interval 10.99 / 2^40: about 1e-11
             mid = (low + high) / 2.0
             f_mid = npv(mid)
@@ -275,6 +290,8 @@ def _vectorized_irr(sequences: np.ndarray) -> tuple[np.ndarray, int, int, int]:
             f_low = np.where(same, f_mid, f_low)
             high = np.where(same, high, mid)
         solved = np.where(bracketed, (low + high) / 2.0, np.nan)
+        solved = np.where(at_low, IRR_LOWER, solved)
+        solved = np.where(at_high & ~at_low, IRR_UPPER, solved)
         rates[single] = solved
 
     n_unique = int(np.sum(~np.isnan(rates)))
@@ -327,12 +344,14 @@ def run_monte_carlo_enterprise_value(
 
     Assumptions: the terminal value is a Gordon growth perpetuity on the LAST
     simulated flow, with no normalisation and no fade; `g` and the discount rate
-    are fixed across samples; `config.inversion_inicial` is ignored. A sample
-    whose last flow is negative has a negative terminal value; the result counts
-    those samples.
+    are fixed across samples; `config.inversion_inicial` is ignored. Growth
+    must be above -100%. A sample whose last flow is negative has a negative
+    terminal value; the result counts those samples.
     """
     wacc = config.wacc_pct / 100.0
     growth = terminal_growth_pct / 100.0
+    if growth <= -1.0:
+        raise ValueError("The terminal growth must be greater than -100%.")
     if wacc <= growth:
         raise ValueError(
             f"The discount rate ({config.wacc_pct}%) must exceed the terminal growth ({terminal_growth_pct}%)."

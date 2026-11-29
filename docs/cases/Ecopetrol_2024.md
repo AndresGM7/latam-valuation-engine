@@ -101,7 +101,6 @@ print(round(r.wacc.wacc_pct, 2), round(r.value_per_share, 3))"
 | Non-controlling interests (book value) | USD 6,422 M |
 | Equity value to shareholders | USD 28,686 M |
 | **Value per share (model output)** | **USD 0.698** |
-| Market price per share on the price date (fact) | USD 0.612 |
 | Terminal value as a share of enterprise value | 74.8% |
 <!-- END GENERATED: output -->
 
@@ -109,6 +108,7 @@ print(round(r.wacc.wacc_pct, 2), round(r.value_per_share, 3))"
 - At 20 ordinary shares per ADS the output is about USD 13.95 per ADS, against an ADS close of USD 11.92 on the price date. The ratio is marked as pending in the case file; the two prices and the exchange rate imply 19.5.
 - Minority interests are deducted at book value: USD 0.156 per share. Their fair value has not been estimated.
 - The terminal growth rate (2.5%) is below the risk-free rate (3.88%).
+- For comparison, the market price per share on the price date was USD 0.612. That is a fact from the table of facts, not an output of the model.
 <!-- END GENERATED: notes -->
 
 ## Sensitivity to the margin assumptions

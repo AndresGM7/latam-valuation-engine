@@ -52,7 +52,8 @@ company scenarios in `docs/cases/` are not validated against any analyst.
    currency conversion for the resulting rate.
 2. **Vectorized Monte Carlo in two separate modes** — `run_monte_carlo`
    gives a project net present value over the explicit horizon, without
-   terminal value, and an internal rate of return per sample;
+   terminal value, and an internal rate of return for the samples that
+   have exactly one;
    `run_monte_carlo_enterprise_value` adds a Gordon-growth terminal value.
    Neither has tax or working-capital inputs: the flows you pass must
    already be free cash flows. On an Apple M2 with Python 3.12.9 and
