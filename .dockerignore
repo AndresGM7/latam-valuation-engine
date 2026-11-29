@@ -1,6 +1,15 @@
-# User-supplied third-party data must never enter an image: no spreadsheet
-# under data/ is copied, whatever its name.
-data/**/*.xlsx
-data/**/*.xlsm
-data/**/*.xls
+# Only the data files the engine reads are copied into an image. Anything
+# else under data/ (for example a user-supplied EMBI workbook, in any format)
+# stays out. The last matching pattern wins.
+data/*
+!data/cases
+!data/sources
+!data/macro
+!data/index_composition.json
+data/cases/*
+!data/cases/*.yaml
+data/sources/*
+!data/sources/*.yaml
+data/macro/*
+!data/macro/*.yaml
 reports/reproduced_v0.2_report.pdf

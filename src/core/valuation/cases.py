@@ -313,10 +313,11 @@ def project_fcf(case: Case) -> dict[str, list[float]]:
 def evaluate_case(case: Case) -> CaseResult:
     """Run WACC, projection and DCF for a case.
 
-    The case is validated again first, so a copy mutated after loading cannot
-    carry an input that the rules would have rejected.
+    The case and its sources are validated again first, so a copy mutated after
+    loading cannot carry an input that the rules would have rejected.
     """
     case = Case.model_validate(case.model_dump())
+    check_sources(case)
     debt = case.value("total_debt")
     market_cap = case.value("shares_outstanding_m") * case.value("price_per_share")
     d_over_v_pct = debt / (debt + market_cap) * 100.0

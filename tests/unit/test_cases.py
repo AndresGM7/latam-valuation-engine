@@ -20,7 +20,8 @@ from src.core.valuation.cases import (
     project_fcf,
 )
 
-FACT = {"kind": "fact", "source": "s", "locator": "cell A1", "as_of": date(2023, 12, 31)}
+# Any registered source id works for the synthetic case; this one has no publication date.
+FACT = {"kind": "fact", "source": "us_treasury_par_yield_curve", "locator": "cell A1", "as_of": date(2023, 12, 31)}
 ASSUMPTION = {"kind": "assumption", "note": "test parameter"}
 
 
@@ -128,6 +129,19 @@ class TestCaseStructure:
         with pytest.raises(ValidationError, match="pending verification"):
             evaluate_case(case)
 
+    def test_source_swapped_after_loading_is_checked_again_on_evaluation(self):
+        """A 2026 source cannot enter a case whose information date is in 2024."""
+        case = Case(**_minimal_case())
+        case.inputs["cash"].source = "damodaran_ctryprem_jan2026"
+        with pytest.raises(ValueError, match="published after"):
+            evaluate_case(case)
+
+    def test_unregistered_source_is_rejected_on_evaluation(self):
+        case = Case(**_minimal_case())
+        case.inputs["cash"].source = "no_such_source"
+        with pytest.raises(ValueError, match="unknown sources"):
+            evaluate_case(case)
+
     def test_pending_input_needs_explicit_acceptance(self):
         raw = _minimal_case()
         raw["inputs"]["price_per_share"] = {
@@ -146,7 +160,7 @@ class TestCaseStructure:
     def test_figure_dated_after_the_information_date_is_rejected(self):
         raw = _minimal_case()
         raw["inputs"]["cash"] = {
-            "value": 100.0, "unit": "USD m", "kind": "fact", "source": "s", "locator": "cell",
+            "value": 100.0, "unit": "USD m", "kind": "fact", "source": "us_treasury_par_yield_curve", "locator": "cell",
             "as_of": date(2024, 6, 30),
         }
         with pytest.raises(ValidationError, match="dated after"):

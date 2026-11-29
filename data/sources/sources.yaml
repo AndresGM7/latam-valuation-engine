@@ -51,7 +51,7 @@ damodaran_ctryprem_jan2026:
   publisher: "Aswath Damodaran, NYU Stern"
   url: "https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx"
   identifier: "sheet 'ERPs by country'; SHA-256 b5200e8abcb09f55a4a56c9493657d7556af30ede0d10928c403e352627109c9"
-  published: "2026-01"
+  published: "2026-02-16"
   retrieved: 2026-11-29
   redistribution: "Author's statement: 'no strings attached' (datahistory.html). Values quoted with attribution; workbook not redistributed."
 
