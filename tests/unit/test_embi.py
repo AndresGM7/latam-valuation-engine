@@ -118,4 +118,6 @@ class TestEMBIDataset:
         finally:
             get_settings.cache_clear()
         assert response.status_code == 503
-        assert "EMBI_DATASET_PATH" in response.json()["detail"]
+        detail = response.json()["detail"]
+        assert "not configured" in detail
+        assert str(tmp_path) not in detail

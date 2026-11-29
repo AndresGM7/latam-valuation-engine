@@ -18,7 +18,7 @@ could be located; it does not mean the material is free to reuse.
 
 | Item | Owner | Licence / evidence | Where it appears |
 |------|-------|--------------------|------------------|
-| Country risk premiums and equity risk premiums (`ctryprem.xlsx`) | Aswath Damodaran, NYU Stern | No explicit licence statement was found on the data page (<https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datacurrent.html>). Individual values are quoted with attribution; the workbook is not redistributed. | `src/core/valuation/wacc.py`, `data/macro/*.yaml` |
+| Country risk premiums and equity risk premiums (`ctryprem.xlsx`) | Aswath Damodaran, NYU Stern | Informal permission, not a formal licence: "I hope you find this data useful and there are no strings attached." and "I want the data to be widely used" (<https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html>). Values are quoted with attribution and edition date; the workbook is not redistributed. | `src/core/valuation/wacc.py`, `data/macro/*.yaml` |
 | Industry betas (`betaGlobal.xls`) | Aswath Damodaran, NYU Stern | Same as above. | `src/core/valuation/industry_betas.py` |
 | Country population, GDP and macro indicators | World Bank Group | Creative Commons Attribution 4.0 (CC BY 4.0): "licenses datasets under the Creative Commons Attribution 4.0 International license" (<https://datacatalog.worldbank.org/public-licenses>). | `src/core/market/demographics.py`, `data/macro/*.yaml` |
 | City populations (World Urbanization Prospects) | United Nations, DESA, Population Division | Not verified. | `src/core/market/demographics.py` |

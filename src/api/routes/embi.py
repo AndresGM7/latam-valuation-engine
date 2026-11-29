@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import date, timedelta
 
 from fastapi import APIRouter, HTTPException, Path, Query
@@ -9,14 +10,22 @@ from fastapi import APIRouter, HTTPException, Path, Query
 from src.api.schemas import EMBIResponse
 from src.core.macro.embi import EMBIDataset, load_embi
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/api/v1/valuation", tags=["embi"])
+
+_DATASET_UNAVAILABLE = (
+    "EMBI dataset is not configured on this server. The data is not distributed "
+    "with the project; see data/macro/EMBI_LATAM_README.md."
+)
 
 
 def _dataset_or_503() -> EMBIDataset:
     try:
         return load_embi()
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        logger.warning("EMBI dataset unavailable: %s", exc)
+        raise HTTPException(status_code=503, detail=_DATASET_UNAVAILABLE) from exc
 
 
 @router.get("/embi/{country}", response_model=EMBIResponse)

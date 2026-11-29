@@ -23,6 +23,7 @@ redistribution permission is documented:
 | Index owner | J.P. Morgan |
 | Republisher | Banco Central de la República Dominicana (BCRD) |
 | Page | <https://www.bancentral.gov.do/a/d/2585-entorno-internacional> |
+| File (as of 2026-11-29) | <https://cdn.bancentral.gov.do/documents/entorno-internacional/documents/Serie_Historica_Spread_del_EMBI.xlsx> |
 | Expected file | Excel workbook with a sheet named `Serie Histórica`; the header is on the second row; one `Fecha` column and one column per country |
 | Unit | Percentage points (for example, `2.61` means 261 basis points) |
 | Frequency | Daily (business days) |
@@ -35,8 +36,9 @@ redistribution permission is documented:
    (that path is git-ignored).
 3. If you saved it elsewhere, set `EMBI_DATASET_PATH` to its location.
 
-Without the file, the EMBI endpoints answer `503` and `load_embi()` raises
-`FileNotFoundError` with these instructions.
+Without the file, `load_embi()` raises `FileNotFoundError` with these
+instructions and the EMBI endpoints answer `503` with a generic message (the
+server path is written to the log, not sent to the client).
 
 ## How the engine uses it
 
