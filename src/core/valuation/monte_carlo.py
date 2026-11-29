@@ -281,10 +281,11 @@ def _vectorized_irr(sequences: np.ndarray) -> tuple[np.ndarray, int, int, int]:
         high = np.full(rows.shape[0], IRR_UPPER)
         f_low, f_high = npv(low), npv(high)
         # A value that is zero within rounding at a bound is a root at that bound.
-        finite = np.isfinite(f_low) & np.isfinite(f_high)
-        at_low = finite & (np.abs(f_low) <= 1e-9 * size(low))
-        at_high = finite & (np.abs(f_high) <= 1e-9 * size(high))
-        bracketed = finite & (np.sign(f_low) != np.sign(f_high)) & ~at_low & ~at_high
+        # An overflowing value keeps its sign and can still bracket a root; it cannot be a root.
+        usable = ~np.isnan(f_low) & ~np.isnan(f_high)
+        at_low = np.isfinite(f_low) & (np.abs(f_low) <= 1e-9 * size(low))
+        at_high = np.isfinite(f_high) & (np.abs(f_high) <= 1e-9 * size(high))
+        bracketed = usable & (np.sign(f_low) != np.sign(f_high)) & ~at_low & ~at_high
         for _ in range(40):  # interval 10.99 / 2^40: about 1e-11
             mid = (low + high) / 2.0
             f_mid = npv(mid)

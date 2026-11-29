@@ -288,3 +288,13 @@ class TestReviewRegressions:
         rates, n_unique, n_none, n_several = _vectorized_irr(np.array([[-1e308, 1e308], [-100.0, 110.0]]))
         np.testing.assert_allclose(rates, [0.0, 0.10], atol=1e-9)
         assert (n_unique, n_none, n_several) == (2, 0, 0)
+
+    def test_vectorised_solver_brackets_a_root_even_when_one_end_overflows(self):
+        """-1 today and +1 after 155 periods has a rate of 0%; the value at -99% overflows."""
+        from src.core.valuation.monte_carlo import _vectorized_irr
+
+        row = np.array([[-1.0] + [0.0] * 154 + [1.0]])
+        with np.errstate(over="ignore", invalid="ignore"):
+            rates, n_unique, n_none, n_several = _vectorized_irr(row)
+        np.testing.assert_allclose(rates, [0.0], atol=1e-9)
+        assert (n_unique, n_none, n_several) == (1, 0, 0)

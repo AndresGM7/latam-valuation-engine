@@ -181,3 +181,17 @@ class TestNumericalResolutionAndRobustness:
         assert result.status == "unique"
         assert result.rate == pytest.approx(-0.9897694027, abs=1e-9)
         assert net_present_value(result.rate, flows) == pytest.approx(0.0, abs=1e-9)
+
+    def test_tiny_flow_in_a_long_sequence_does_not_overflow_the_cutoff(self):
+        """A flow of 1e-250 in period 155: the cutoff is evaluated in logarithms."""
+        flows = [-1.0] + [0.0] * 154 + [1e-250]
+        result = internal_rate_of_return(flows)
+        assert result.status == "unique"
+        assert result.rate == pytest.approx(-0.975616459, abs=1e-8)
+
+    def test_two_rates_a_tenth_of_a_point_apart_are_both_found(self):
+        """Roots at 10.06% and 10.16% were inside one cell of a coarser scan."""
+        a, b = 1 / 1.1006, 1 / 1.1016
+        result = internal_rate_of_return([a * b, -(a + b), 1.0])
+        assert result.status == "multiple"
+        assert result.roots == pytest.approx((0.1006, 0.1016), abs=1e-9)

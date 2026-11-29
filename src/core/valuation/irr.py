@@ -13,11 +13,16 @@ reports the status and lists them all, so the caller decides.
     status "multiple"  -> more than one admissible root; `rate` is None
 
 Method: two searches on flows scaled by their largest magnitude, merged. A
-scan of the net present value over the domain finds every sign change and
-refines it by bisection; it is robust whatever the size of the flows. With
-x = 1 / (1 + r) the equation is also a polynomial in x, and `numpy.roots`
-supplies its real positive roots, which adds the tangencies a scan cannot see.
-Each candidate is polished with a few Newton steps.
+scan evaluates the net present value on 40,001 points across the domain and
+refines by bisection every change of sign between neighbouring points; it does
+not depend on the size of the flows. With x = 1 / (1 + r) the equation is also
+a polynomial in x, and `numpy.roots` supplies its real positive roots, which
+adds what the scan cannot see: tangencies, and pairs of roots closer than one
+grid cell (about 0.02% of 1 + r). Each candidate is polished with a few Newton
+steps.
+
+Limit: two rates inside one grid cell are found only if `numpy.roots` resolves
+them, which can fail when the flows span hundreds of orders of magnitude.
 
 Numerical resolution, stated because floating point cannot do better:
 - A candidate is a root when the net present value is zero within 1e-9 of the
@@ -31,6 +36,7 @@ Numerical resolution, stated because floating point cannot do better:
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
@@ -77,12 +83,13 @@ def _polish(rate: float, cash_flows: Sequence[float]) -> float:
 def _scan(flows: Sequence[float], lower: float, upper: float) -> list[float]:
     """Rates where the net present value changes sign, found on a grid and refined by bisection.
 
-    The grid is uniform in log(1 + r), 4,001 points across the domain. It does
+    The grid is uniform in log(1 + r), 40,001 points across the domain. It does
     not depend on the conditioning of the polynomial, so it finds crossings that
     an eigenvalue solver loses when coefficients span hundreds of orders of
-    magnitude. It cannot see a tangency; `numpy.roots` covers that case.
+    magnitude. It cannot see a tangency or two crossings inside one cell;
+    `numpy.roots` covers those cases when it can resolve them.
     """
-    grid = np.expm1(np.linspace(np.log1p(lower), np.log1p(upper), 4001))
+    grid = np.expm1(np.linspace(np.log1p(lower), np.log1p(upper), 40001))
     x = 1.0 / (1.0 + grid)
     with np.errstate(over="ignore", invalid="ignore"):
         values = np.zeros_like(grid)
@@ -131,9 +138,9 @@ def internal_rate_of_return(
     # the domain (there x <= 1 / (1 + lower)) cannot move a root; it is dropped
     # so the solver stays finite.
     largest = max(abs(f) for f in flows)
-    x_max = 1.0 / (1.0 + lower)
+    log_x_max = max(0.0, -math.log10(1.0 + lower))
     flows = [
-        f / largest if abs(f / largest) * max(1.0, x_max**t) >= 1e-250 else 0.0
+        f / largest if f != 0 and math.log10(abs(f / largest)) + t * log_x_max >= -250.0 else 0.0
         for t, f in enumerate(flows)
     ]
     if len(np.trim_zeros(np.array(flows))) < 2:
