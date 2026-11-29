@@ -1,6 +1,6 @@
 """Extract key financial data from WALMEX 2023 annual report PDF."""
+
 import pdfplumber
-import sys
 
 PDF = "D:/Temp/walmex_2023.pdf"
 with pdfplumber.open(PDF) as pdf:

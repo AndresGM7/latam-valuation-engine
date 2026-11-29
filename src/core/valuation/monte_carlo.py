@@ -22,8 +22,7 @@ function reports mean, std, percentiles, and probability of success
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Callable
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -100,7 +99,6 @@ class MonteCarloResult:
 
     def summary(self, wacc_pct: float | None = None) -> dict:
         """Return a JSON-serializable summary suitable for API responses."""
-        wacc = (wacc_pct if wacc_pct is not None else 0.0) / 100.0
         return {
             "n_iterations": self.n_iterations,
             "vpn": {

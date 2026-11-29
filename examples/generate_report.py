@@ -19,8 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.core.reports.pdf_generator import generate_valuation_report
-
+from src.core.reports.pdf_generator import generate_valuation_report  # noqa: E402
 
 ECOPETROL = {
     "name": "Ecopetrol S.A.",

@@ -8,11 +8,12 @@ from fastapi import APIRouter, HTTPException, Path
 from src.api.schemas import (
     DCFRequest,
     DCFResponse,
+    MacroResponse,
     WACCRequest,
     WACCResponse,
-    MacroResponse,
 )
-from src.core.macro.data import Country as MacroCountry, load_macro
+from src.core.macro.data import Country as MacroCountry
+from src.core.macro.data import load_macro
 from src.core.valuation.monte_carlo import MonteCarloConfig, run_monte_carlo
 from src.core.valuation.wacc import wacc_from_defaults
 
@@ -54,7 +55,7 @@ def dcf(req: DCFRequest) -> DCFResponse:
     try:
         result = run_monte_carlo(flujos, cfg)
     except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
+        raise HTTPException(status_code=422, detail=str(e)) from e
 
     return DCFResponse(
         country=req.country,
@@ -102,11 +103,11 @@ def macro(country: str = Path(..., pattern="^(CO|AR)$")) -> MacroResponse:
     try:
         macro_country = MacroCountry(country)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
     try:
         snap = load_macro(macro_country)
     except FileNotFoundError as e:
-        raise HTTPException(status_code=503, detail=str(e))
+        raise HTTPException(status_code=503, detail="Macro snapshot is not available on this server.") from e
 
     return MacroResponse(**snap.model_dump())

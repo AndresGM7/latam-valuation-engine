@@ -18,11 +18,9 @@ Why we bundle UN city data instead of fetching live:
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from datetime import date
 from enum import Enum
-from typing import Optional
 
 
 class CountryCode(str, Enum):
@@ -68,7 +66,7 @@ class CityDemographics:
     population: int  # metropolitan area
     population_density_per_km2: float
     median_age: float  # years
-    gdp_per_capita_usd: Optional[float] = None
+    gdp_per_capita_usd: float | None = None
     as_of: date = date(2024, 1, 1)
 
 
@@ -219,7 +217,7 @@ CITIES_2024 = {
 def compute_market_size(
     *,
     country: CountryCode,
-    city: Optional[str] = None,
+    city: str | None = None,
     target_segment: str = "urban_adults",
     arpu_usd_per_year: float = 100.0,
     urban_pct: float = 100.0,
@@ -315,7 +313,7 @@ def get_city(city: str, country: CountryCode) -> CityDemographics:
     return CITIES_2024[key]
 
 
-def list_cities(country: Optional[CountryCode] = None) -> list[CityDemographics]:
+def list_cities(country: CountryCode | None = None) -> list[CityDemographics]:
     """List all available cities, optionally filtered by country."""
     cities = list(CITIES_2024.values())
     if country is not None:

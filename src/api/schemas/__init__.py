@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -136,8 +135,8 @@ class EMBIResponse(BaseModel):
     as_of: date
     latest_spread_pct: float
     window_days: int
-    moving_average_spread_pct: Optional[float]
-    std_window_pct: Optional[float]
+    moving_average_spread_pct: float | None
+    std_window_pct: float | None
     dataset_latest_date: date
     source: str
 

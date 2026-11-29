@@ -14,10 +14,9 @@ Sources we support:
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Optional
 
 
 @dataclass(frozen=True)
@@ -33,8 +32,8 @@ class BigFourValuation:
     country: str  # ISO
     as_of: date
     source_firm: str  # "McKinsey", "PwC", "Goldman Sachs", etc.
-    document_url: Optional[str] = None
-    document_path: Optional[Path] = None
+    document_url: str | None = None
+    document_path: Path | None = None
 
     # Core valuation numbers (in USD millions unless noted)
     enterprise_value_usd_m: float = 0.0

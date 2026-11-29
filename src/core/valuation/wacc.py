@@ -85,7 +85,7 @@ class WACCInputs(BaseModel):
     size_premium_pct: float = Field(0.0, ge=0, le=10, description="Size premium for small caps (Duff & Phelps)")
 
     @model_validator(mode="after")
-    def _validate_erp_path(self) -> "WACCInputs":
+    def _validate_erp_path(self) -> WACCInputs:
         """Either equity_risk_premium_pct OR mature_erp_pct must be set, not both."""
         if self.equity_risk_premium_pct is None and self.mature_erp_pct is None:
             raise ValueError(

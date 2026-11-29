@@ -89,7 +89,8 @@ extend-exclude = [".venv", "build", "dist"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N"]
-ignore = ["E501", "B008"]
+# UP042: switching `(str, Enum)` to `StrEnum` changes `str(member)`, which the API serialises.
+ignore = ["E501", "B008", "UP042"]
 
 [tool.mypy]
 python_version = "3.11"

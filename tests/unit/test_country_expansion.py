@@ -1,7 +1,7 @@
 
 """Test that all Latam countries produce monotonically reasonable WACC rankings."""
 
-from src.core.valuation import wacc_from_defaults, Country
+from src.core.valuation import Country, wacc_from_defaults
 
 
 def test_all_latam_countries_have_defaults():

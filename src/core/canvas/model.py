@@ -26,8 +26,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 from enum import Enum
-from typing import Optional
-
 
 # ------------------------------------------------------------
 # ENUMS & CANONICAL VOCABULARY
@@ -281,7 +279,7 @@ class BusinessModel:
     # Identity
     business_name: str
     country: str = "CO"  # country code
-    industry: Optional[str] = None  # Damodaran industry for beta lookup
+    industry: str | None = None  # Damodaran industry for beta lookup
     as_of: date = field(default_factory=date.today)
     version: str = "1.0"
 
@@ -345,7 +343,7 @@ class BusinessModel:
             y_partners = sum(p.estimated_cost_usd_per_year for p in self.key_partners)
             costs.append(y_var + y_fix + y_opex + y_partners)
 
-        free_cash_flow = [r - c for r, c in zip(revenues, costs)]
+        free_cash_flow = [r - c for r, c in zip(revenues, costs, strict=True)]
 
         return {
             "revenues": revenues,

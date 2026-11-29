@@ -5,7 +5,6 @@ from __future__ import annotations
 import pytest
 
 from src.core.valuation.dcf_extensions import (
-    DCFResult,
     dcf_valuation,
     discount_cash_flows,
     gordon_growth_terminal_value,

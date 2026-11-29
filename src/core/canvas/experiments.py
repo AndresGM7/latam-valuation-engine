@@ -283,7 +283,6 @@ def recommend_experiments(business_model, max_n: int = 5) -> list[Experiment]:
 
     Heuristic: focus on the FIT TYPE with the lowest current score.
     """
-    from .model import FitType
 
     fits = {f.fit_type: f.score for f in business_model.fit_scores}
     if not fits:

@@ -13,7 +13,6 @@ Tests cover:
 """
 from __future__ import annotations
 
-import os
 import re
 from pathlib import Path
 from typing import Any
@@ -36,15 +35,14 @@ pytestmark = pytest.mark.skipif(
 # Imports under test
 # ---------------------------------------------------------------------------
 
-from src.core.reports.pdf_generator import (
+from src.core.reports.pdf_generator import (  # noqa: E402
     _compute_one,
-    _fmt_money,
-    _fmt_pct,
     _fmt_delta_pct,
+    _fmt_money,
     _fmt_money_signed,
+    _fmt_pct,
     generate_valuation_report,
 )
-
 
 # ---------------------------------------------------------------------------
 # Company fixtures: historical v0.2 inputs (superseded, see docs/ERRATA.md)
@@ -283,7 +281,7 @@ class TestDeterminism:
         assert len(ra.pages) == len(rb.pages)
 
         # Same extracted text (page by page)
-        for pa, pb in zip(ra.pages, rb.pages):
+        for pa, pb in zip(ra.pages, rb.pages, strict=True):
             ta = pa.extract_text() or ""
             tb = pb.extract_text() or ""
             assert ta == tb

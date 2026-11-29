@@ -184,7 +184,7 @@ def normalize_manual_input() -> None:
     # }
     out = {"_meta": {"description": "Auto-generated from manual input", "last_manual_review": "unknown"}}
     for code, fname in [("CO", "colcap.json"), ("AR", "merval.json")]:
-        with open(RAW_DIR / fname, "r", encoding="utf-8") as f:
+        with open(RAW_DIR / fname, encoding="utf-8") as f:
             raw = json.load(f)
 
         sector_weights: dict[str, float] = {}
@@ -234,7 +234,7 @@ def main() -> None:
     elif args.datasource == "manual":
         if args.open:
             open_browser_urls()
-            print(f"\nNext steps:")
+            print("\nNext steps:")
             print(f"1. Copy the COLCAP components into {RAW_DIR / 'colcap.json'}")
             print(f"2. Copy the Merval components into {RAW_DIR / 'merval.json'}")
             print(f"3. Re-run: python {Path(__file__).name} --datasource manual --normalize")

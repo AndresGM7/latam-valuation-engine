@@ -58,7 +58,7 @@ from datetime import date
 from typing import Any
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
@@ -73,7 +73,6 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
-
 
 # --------------------------------------------------------------------
 # Palette + styles
@@ -211,7 +210,6 @@ def _fmt_delta_pct(x: float) -> str:
 def _fmt_money_signed(x: float) -> str:
     if x is None or (isinstance(x, float) and math.isnan(x)):
         return "—"
-    sign = "+" if x >= 0 else "−" if x < 0 else ""
     # Use real minus sign
     if x < 0:
         return f"-{_fmt_money(-x)}"
@@ -530,7 +528,7 @@ def _build_company_deep_dive(styles: dict, comp: dict, company_input: dict) -> l
         wacc_rows.append(["E / (D + E)", _fmt_pct(100 - comp["d_over_v_pct"]),
                           ""])
         wacc_rows.append(["WACC (our DCF)", _fmt_pct(comp["wacc_our_pct"]),
-                          f"Ke·E/V + Kd_at·D/V — Path A"])
+                          "Ke·E/V + Kd_at·D/V — Path A"])
         wacc_rows.append(["WACC (sell-side)", _fmt_pct(comp["sellside_wacc_pct"]),
                           f"{comp['sellside_broker']} reference"])
         wacc_rows.append(["Δ WACC vs sell-side", _fmt_delta_pct(comp["wacc_delta_pp"]) + " pp",
@@ -545,7 +543,7 @@ def _build_company_deep_dive(styles: dict, comp: dict, company_input: dict) -> l
         wacc_rows.append(["Mature-market ERP", _fmt_pct(comp["mature_erp_pct"]),
                           "Damodaran (US)"])
         wacc_rows.append(["Country risk premium (CRP)", _fmt_pct(comp["country_risk_premium_pct"]),
-                          f"EMBI / BCRD sovereign spread"])
+                          "EMBI / BCRD sovereign spread"])
         wacc_rows.append(["FX risk premium", _fmt_pct(comp["fx_risk_premium_pct"]),
                           "Expected depreciation vs inflation"])
         wacc_rows.append(["Size premium", _fmt_pct(0.0),
@@ -647,7 +645,7 @@ def _build_company_deep_dive(styles: dict, comp: dict, company_input: dict) -> l
         ["Enterprise value", _fmt_money(comp["enterprise_value"]),
          "Explicit PV + TV PV"],
         ["(−) Net debt", "(" + _fmt_money(comp["net_debt"]) + ")",
-         f"Total debt − cash"],
+         "Total debt − cash"],
         ["Equity value", _fmt_money(comp["equity_value"]),
          "EV − net debt"],
         ["÷ Shares outstanding (m)", _fmt_money(comp["shares_outstanding_m"]),
@@ -893,6 +891,7 @@ def _compute_one(company: dict) -> dict:
     Imports are local so this module can be imported even when the project
     package has not been installed in development mode.
     """
+    from src.core.valuation.dcf_extensions import dcf_valuation
     from src.core.valuation.wacc import (
         Country,
         WACCInputs,
@@ -900,7 +899,6 @@ def _compute_one(company: dict) -> dict:
         relever_beta,
         wacc_decomposable,
     )
-    from src.core.valuation.dcf_extensions import dcf_valuation
 
     # Determine country enum from the human-readable name
     country_map = {
@@ -977,9 +975,9 @@ def _compute_one(company: dict) -> dict:
     wc_pct = float(company["wc_change_pct"])
     ebitda_5y = [r * ebitda_margin / 100 for r in rev]
     da_5y = [r * da_pct / 100 for r in rev]
-    ebit_5y = [e - d for e, d in zip(ebitda_5y, da_5y)]
+    ebit_5y = [e - d for e, d in zip(ebitda_5y, da_5y, strict=True)]
     taxes_5y = [e * tax / 100 for e in ebit_5y]
-    nopat_5y = [e - t for e, t in zip(ebit_5y, taxes_5y)]
+    nopat_5y = [e - t for e, t in zip(ebit_5y, taxes_5y, strict=True)]
 
     # WC change: anchor on prior-year revenue (use first year - prior year delta)
     # We pick a consistent anchor: assume prior-year revenue = rev[0] - growth
@@ -1003,7 +1001,7 @@ def _compute_one(company: dict) -> dict:
     for i in range(1, len(rev)):
         wc_5y.append((rev[i] - rev[i - 1]) * wc_pct / 100)
 
-    fcf_5y = [n + d - capex - w for n, d, w in zip(nopat_5y, da_5y, wc_5y)]
+    fcf_5y = [n + d - capex - w for n, d, w in zip(nopat_5y, da_5y, wc_5y, strict=True)]
 
     # DCF
     tg = float(company["terminal_growth_pct"])
@@ -1134,7 +1132,7 @@ def generate_valuation_report(
     story.extend(_build_executive_summary(styles, computed))
 
     # Per-company deep dives
-    for company_input, comp in zip(companies_data, computed):
+    for company_input, comp in zip(companies_data, computed, strict=True):
         story.extend(_build_company_deep_dive(styles, comp, company_input))
 
     # Methodology

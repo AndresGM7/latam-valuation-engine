@@ -2,12 +2,12 @@
 
 from .triangular import (
     TriangularParams,
-    triangular_sample,
-    triangular_mean,
-    triangular_variance,
     triangular_cdf,
+    triangular_mean,
     triangular_ppf,
+    triangular_sample,
     triangular_summary,
+    triangular_variance,
 )
 
 __all__ = [

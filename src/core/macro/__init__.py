@@ -1,6 +1,6 @@
 """Macroeconomic data package."""
 
-from .data import Country, MacroSnapshot, MacroLoader, load_macro
+from .data import Country, MacroLoader, MacroSnapshot, load_macro
 from .embi import EMBIDataset, EMBIReading, embi_for_country, load_embi
 
 __all__ = [

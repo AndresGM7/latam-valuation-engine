@@ -17,11 +17,9 @@ or point the `EMBI_DATASET_PATH` setting at it. See
 
 from __future__ import annotations
 
-import io
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
-from typing import Optional
 
 import pandas as pd
 
@@ -47,7 +45,7 @@ class EMBIReading:
     spread_pct: float  # percent points (e.g. 2.61 = 261 bps)
     is_30d_avg: bool = False
     is_90d_avg: bool = False
-    std_30d_pct: Optional[float] = None  # volatility in last 30 days
+    std_30d_pct: float | None = None  # volatility in last 30 days
 
 
 class EMBIDataset:
@@ -85,7 +83,7 @@ class EMBIDataset:
     def latest_date(self) -> date:
         return self.df.index[-1].date()
 
-    def latest(self, country: str) -> Optional[EMBIReading]:
+    def latest(self, country: str) -> EMBIReading | None:
         """Most recent non-null reading for `country`."""
         if country not in self.df.columns:
             return None
@@ -94,7 +92,7 @@ class EMBIDataset:
             return None
         return EMBIReading(country=country, as_of=s.index[-1].date(), spread_pct=float(s.iloc[-1]))
 
-    def moving_average(self, country: str, window_days: int = 30) -> Optional[EMBIReading]:
+    def moving_average(self, country: str, window_days: int = 30) -> EMBIReading | None:
         """Last-N-business-days moving average and std."""
         if country not in self.df.columns:
             return None
@@ -114,7 +112,7 @@ class EMBIDataset:
             std_30d_pct=std,
         )
 
-    def historical(self, country: str, start: Optional[date] = None, end: Optional[date] = None) -> pd.Series:
+    def historical(self, country: str, start: date | None = None, end: date | None = None) -> pd.Series:
         """Return the historical series for a country between dates (inclusive)."""
         if country not in self.df.columns:
             raise ValueError(f"Unknown country: {country}")
@@ -127,7 +125,7 @@ class EMBIDataset:
 
 
 # Module-level singleton (lazy)
-_singleton: Optional[EMBIDataset] = None
+_singleton: EMBIDataset | None = None
 
 
 def load_embi() -> EMBIDataset:
@@ -138,7 +136,7 @@ def load_embi() -> EMBIDataset:
     return _singleton
 
 
-def embi_for_country(country_code: str, window_days: int = 30) -> Optional[EMBIReading]:
+def embi_for_country(country_code: str, window_days: int = 30) -> EMBIReading | None:
     """Convenience: get the latest N-day moving average for a country.
 
     Args:

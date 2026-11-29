@@ -16,8 +16,8 @@ milliseconds, not seconds.
 from __future__ import annotations
 
 import numpy as np
-from scipy import stats as scipy_stats
 from pydantic import BaseModel, Field, field_validator, model_validator
+from scipy import stats as scipy_stats
 
 
 class TriangularParams(BaseModel):
@@ -38,7 +38,7 @@ class TriangularParams(BaseModel):
         return float(v)
 
     @model_validator(mode="after")
-    def _order(self) -> "TriangularParams":
+    def _order(self) -> TriangularParams:
         if not (self.pessimistic <= self.probable <= self.optimistic):
             raise ValueError(
                 f"order violated: pessimistic({self.pessimistic}) <= "

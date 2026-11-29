@@ -7,6 +7,17 @@ This is the user-facing wizard backend.
 - derivations.py: derive financial inputs from a filled BusinessModel
 """
 
+from .experiments import (
+    EXPERIMENTS,
+    CostLevel,
+    DurationDays,
+    Experiment,
+    ExperimentStage,
+    experiments_for_fit,
+    experiments_for_stage,
+    get_experiment,
+    recommend_experiments,
+)
 from .model import (
     BusinessModel,
     Channel,
@@ -33,17 +44,6 @@ from .model import (
     compute_business_model_fit,
     compute_problem_solution_fit,
     smallest_viable_audience,
-)
-from .experiments import (
-    Experiment,
-    ExperimentStage,
-    CostLevel,
-    DurationDays,
-    EXPERIMENTS,
-    experiments_for_stage,
-    experiments_for_fit,
-    get_experiment,
-    recommend_experiments,
 )
 
 __all__ = [
