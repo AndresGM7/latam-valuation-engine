@@ -1,0 +1,49 @@
+# Third-party material and data
+
+The code in this repository is MIT-licensed (see `LICENSE`). The MIT licence
+covers the code only. This file lists every piece of third-party material or
+data the project uses or used, who owns it, what evidence of permission was
+found, and whether it is redistributed here.
+
+Evidence was collected on 2026-11-29. "Not verified" means no licence text
+could be located; it does not mean the material is free to reuse.
+
+## Redistributed in this repository
+
+| Item | Owner | Licence / evidence | Notes |
+|------|-------|--------------------|-------|
+| `docs/source/29703_1_Lienzo_del_modelo_de_negocio.pdf` (Business Model Canvas, Spanish edition) | Business Model Foundry AG (Strategyzer) | Creative Commons Attribution-ShareAlike 3.0 Unported. The notice is printed on the file itself: "Esta obra está sujeta a la licencia Reconocimiento-CompartirIgual 3.0 Unported de Creative Commons" (<https://creativecommons.org/licenses/by-sa/3.0/>). | Redistributed unmodified under CC BY-SA 3.0, **not** under MIT. |
+
+## Used as cited facts (values reproduced with attribution, files not redistributed)
+
+| Item | Owner | Licence / evidence | Where it appears |
+|------|-------|--------------------|------------------|
+| Country risk premiums and equity risk premiums (`ctryprem.xlsx`) | Aswath Damodaran, NYU Stern | No explicit licence statement was found on the data page (<https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datacurrent.html>). Individual values are quoted with attribution; the workbook is not redistributed. | `src/core/valuation/wacc.py`, `data/macro/*.yaml` |
+| Industry betas (`betaGlobal.xls`) | Aswath Damodaran, NYU Stern | Same as above. | `src/core/valuation/industry_betas.py` |
+| Country population, GDP and macro indicators | World Bank Group | Creative Commons Attribution 4.0 (CC BY 4.0): "licenses datasets under the Creative Commons Attribution 4.0 International license" (<https://datacatalog.worldbank.org/public-licenses>). | `src/core/market/demographics.py`, `data/macro/*.yaml` |
+| City populations (World Urbanization Prospects) | United Nations, DESA, Population Division | Not verified. | `src/core/market/demographics.py` |
+| Company financial figures (Ecopetrol, YPF, Walmart de México) | The issuers; filed with the U.S. SEC (Form 20-F) and the Bolsa Mexicana de Valores | Public regulatory filings. Individual figures are quoted with a citation; the filings are not redistributed. | `tests/integration/`, `docs/cases/` |
+| Sell-side figures (price targets, discount rates) | The respective brokers | The underlying reports have not been located. The figures are attributed, unverified data and are not used as evidence of accuracy. | `tests/integration/`, `examples/generate_report.py` |
+
+## Concepts credited (no text or artwork reproduced)
+
+The canvas modules in `src/core/canvas/` implement ideas described in
+*Business Model Generation* (Osterwalder & Pigneur, 2010), *Value Proposition
+Design* (Osterwalder et al., 2014) and *Testing Business Ideas* (Bland &
+Osterwalder, 2019). The descriptions in the code are the project's own
+wording. This project is not affiliated with or endorsed by Strategyzer AG or
+John Wiley & Sons.
+
+## Removed from the repository tree
+
+These files were published up to release `v0.2.0` (commit `651289e`) and were
+removed afterwards because no redistribution permission is documented. They
+remain reachable in the git history until that history is rewritten, which is
+tracked as a separate decision.
+
+| Item | Owner | Why it was removed | How to obtain |
+|------|-------|--------------------|---------------|
+| Seven Strategyzer worksheets and slide sets (`docs/source/29701`, `29702`, `29704`, `29705`, `29708`, `29719`, `29720`) | Strategyzer AG / Business Model Foundry AG | Each file carries "Copyright Strategyzer A.G." or "Copyright Business Model Foundry AG" and no open licence. One of them states: "Las diapositivas y las imágenes son propiedad de Strategyzer A.G. y no pueden ser utilizadas en otros productos o software." | From the publisher: <https://www.strategyzer.com/library> |
+| `docs/source/Guía Usuario.pdf` ("Planeación Financiera bajo CANVAS") | Andrés Felipe Giraldo M. and Harold Mauricio Ramos P. | Co-authored work; the co-author's written permission to redistribute is not on file. | From the authors. |
+| `docs/assets/PlaneacionFra_CANVAS_original.xlsm`, `docs/assets/Workshop_Original_README.md`, `docs/vba_original/` (13 VBA modules) | Workshop companion workbook and its macros | Workshop material tied to the co-authored guide; redistribution permission is not on file. | From the authors. |
+| `data/macro/EMBI_Latam_BCRD.xlsx` (EMBI spreads, daily series) | J.P. Morgan (index owner); republished by Banco Central de la República Dominicana | J.P. Morgan index material states: "This Material or any portion hereof may not be reprinted, sold or redistributed without the written consent of J.P. Morgan." (<https://www.jpmorgan.com/markets/index-research/composition-docs>). The central bank's site is marked "Todos los derechos reservados". | See `data/macro/EMBI_LATAM_README.md`. |

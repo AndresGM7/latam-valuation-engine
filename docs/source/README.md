@@ -1,48 +1,29 @@
-# Source Material (extracted from user's USB: `E:\valuationapp\Trascender 2023`)
+# Source material
 
-These files are the **methodological foundation** of the latam-valuation-engine CANVAS module.
+This folder holds the one piece of reference material that can be
+redistributed. The full inventory, with owners and licence evidence, is in
+[`THIRD_PARTY.md`](../../THIRD_PARTY.md).
 
-They are stored here for **provenance and credit**, not as canonical sources. The methodology
-they describe (Osterwalder, Bland, Giraldo+Ramos) is implemented in
-`src/core/canvas/model.py`, `src/core/canvas/experiments.py`, and `src/core/comparables/bigfour.py`.
+| File | Owner | Licence |
+|------|-------|---------|
+| `29703_1_Lienzo_del_modelo_de_negocio.pdf` | Business Model Foundry AG (Strategyzer) | Creative Commons Attribution-ShareAlike 3.0 Unported, as printed on the file. It is redistributed unmodified under that licence, not under MIT. |
 
-## Business Model Canvas (Osterwalder & Pigneur)
+## What is no longer here
 
-| File | What it gives us |
-|------|-------------------|
-| `29703_1_Lienzo_del_modelo_de_negocio.pdf` | The 9-block BMC: Segmentos, Propuesta de Valor, Canales, Relaciones, Ingresos, Recursos, Actividades, Aliados, Costos |
-| `29708_1_El_lienzo_de_la_propuesta_de_valor.pdf` | The Value Proposition Design canvas: Trabajos / Frustraciones / Alegrías + Productos, Aliviadores, Creadores |
+Releases up to `v0.2.0` also shipped seven Strategyzer worksheets and slide
+sets and the user guide "Planeación Financiera bajo CANVAS". They were removed
+because:
 
-## 3 Types of Fit (Osterwalder et al.)
+- The seven Strategyzer files carry a copyright notice and no open licence.
+  An earlier version of this README stated that all Osterwalder/Strategyzer
+  material was CC BY-SA 3.0; that was true only for the Business Model Canvas.
+- The user guide is co-authored (Andrés Felipe Giraldo M. and Harold Mauricio
+  Ramos P.) and the co-author's permission to redistribute is not on file.
 
-| File | What it gives us |
-|------|-------------------|
-| `29705_1_3_tipos_de_encaje.pdf` | Encaje problema-solución → producto-mercado → modelo de negocio. Implemented as `FitScore` in `core/canvas/model.py` |
+## Methodological lineage
 
-## Value Proposition Design (worksheets)
-
-| File | What it gives us |
-|------|-------------------|
-| `29720_1_Identifica_trabajos_de_gran_valor.pdf` | 5-dimension job scoring (importance, satisfaction, frequency, etc.) → opportunity_score |
-| `29719_1_Hoja_de_trabajo_Un_dia_en_la_vida.pdf` | Ethnographic template — observing customer in their world |
-
-## Strategic context
-
-| File | What it gives us |
-|------|-------------------|
-| `29701_1_Del_fracaso_al_exito.pdf` | Common failure modes when scaling ideas |
-| `29702_1_Innovar_en_empresas_establecidas.pdf` | Corporate innovation patterns |
-| `29704_1_Vendeles_a_tus_colegas_el_diseno_de_la_propuesta_de_valor.pdf` | How to pitch PV design internally |
-
-## Your own material
-
-| File | What it gives us |
-|------|-------------------|
-| `Guía Usuario.pdf` | "Planeación Financiera bajo CANVAS" — the methodology that ties CANVAS blocks to PyG and DCF. Authored by Andrés Felipe Giraldo M. & Harold Mauricio Ramos P. The PyG/CANVAS mapping in `core/canvas/model.py::BusinessModel.to_financial_inputs()` is derived from this guide. |
-
-## Licensing
-
-All Osterwalder/Strategyzer material is Creative Commons BY-SA 3.0 (Business Model Foundry AG).
-"Guía Usuario" is your own work — used with permission as the methodological anchor.
-"Testing Business Ideas" (Bland & Osterwalder) full book not stored here due to size (61 MB);
-only chapter excerpts in `D:/Temp/` were extracted for methodology review.
+The canvas modules implement concepts from *Business Model Generation*
+(Osterwalder & Pigneur, 2010), *Value Proposition Design* (Osterwalder et al.,
+2014), *Testing Business Ideas* (Bland & Osterwalder, 2019) and the guide
+"Planeación Financiera bajo CANVAS". The code uses its own wording and
+reproduces no text or artwork from those works.

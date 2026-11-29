@@ -104,9 +104,10 @@ Interactive docs at `http://localhost:8000/docs`.
 
 This engine ports and extends the DCF + Monte Carlo model from the
 **"Trascender — Emprendimiento y Finanzas"** workshop and its companion
-Excel workbook (`PlaneaciónFra CANVAS.xlsm`). The original VBA macros —
-`Module1.TRIANGULAR()`, `Module2.SIMULACION()` — are preserved in
-`docs/vba_original/` for reference.
+Excel workbook (`PlaneaciónFra CANVAS.xlsm`), whose macros
+`Module1.TRIANGULAR()` and `Module2.SIMULACION()` were the starting point.
+The workbook and its macros are not distributed here: see
+[`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 The Python port is **10,000× faster** than the VBA loop (NumPy
 vectorization), **auditable** (every constant is a named parameter,
@@ -136,7 +137,6 @@ tests/
 └── integration/          # End-to-end API + DB
 landing/                  # Static HTML for valuationapp.co
 docs/
-├── vba_original/         # Source VBA modules from the original XLSM
 └── methodology.md        # How the DCF is built, line by line
 ```
 

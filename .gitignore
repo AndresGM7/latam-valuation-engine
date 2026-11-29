@@ -74,3 +74,6 @@ out/
 
 # Local user notes
 .hermes/
+
+# User-supplied EMBI workbook (third-party data, not redistributable)
+data/macro/EMBI_Latam_BCRD.xlsx

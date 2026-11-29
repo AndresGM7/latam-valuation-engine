@@ -86,5 +86,5 @@ firms for any Latam valuation engagement.
 | Excel cell ranges | Pydantic models |
 | Hardcoded macros | CLI / API |
 
-The original VBA modules are preserved in `docs/vba_original/` for
-auditability and to give credit where due.
+The original workbook and its VBA modules are not distributed with this
+repository; see [`THIRD_PARTY.md`](../THIRD_PARTY.md).

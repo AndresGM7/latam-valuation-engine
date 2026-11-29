@@ -7,9 +7,16 @@ from datetime import date, timedelta
 from fastapi import APIRouter, HTTPException, Path, Query
 
 from src.api.schemas import EMBIResponse
-from src.core.macro.embi import load_embi
+from src.core.macro.embi import EMBIDataset, load_embi
 
 router = APIRouter(prefix="/api/v1/valuation", tags=["embi"])
+
+
+def _dataset_or_503() -> EMBIDataset:
+    try:
+        return load_embi()
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @router.get("/embi/{country}", response_model=EMBIResponse)
@@ -19,10 +26,12 @@ def get_embi(
 ):
     """Return the latest EMBI reading + N-day moving average for a Latam country.
 
-    Data source: BCRD (Banco Central de la República Dominicana), updated daily.
-    See: https://www.bancentral.gov.do/a/d/2585-entorno-internacional
+    Data source: a user-supplied copy of the J.P. Morgan EMBI spreads republished by
+    BCRD (Banco Central de la República Dominicana). The file is not distributed with
+    this repository; without it this endpoint answers 503.
+    See: data/macro/EMBI_LATAM_README.md
     """
-    ds = load_embi()
+    ds = _dataset_or_503()
     latest = ds.latest(country)
     if latest is None:
         raise HTTPException(
@@ -45,7 +54,7 @@ def get_embi(
 @router.get("/embi")
 def list_countries():
     """List all available Latam countries in the EMBI dataset."""
-    ds = load_embi()
+    ds = _dataset_or_503()
     return {
         "countries": ds.countries,
         "dataset_latest_date": ds.latest_date,

@@ -1,69 +1,121 @@
-"""Tests for the EMBI Latam historical dataset loader."""
+"""Tests for the EMBI dataset loader.
+
+The real EMBI workbook is third-party data and is not distributed with the
+repository. These tests exercise the loader against a SYNTHETIC workbook built
+in a temporary directory. Its numbers are made up and say nothing about any
+country's actual spread.
+"""
 
 from __future__ import annotations
 
 from datetime import date, timedelta
 
+import numpy as np
+import pandas as pd
 import pytest
+from openpyxl import Workbook
 
-from src.core.macro.embi import EMBIDataset, load_embi
+from src.core.macro import embi as embi_module
+from src.core.macro.embi import EMBIDataset, embi_for_country, load_embi
+from src.core.settings import get_settings
+
+N_DAYS = 45
+FIRST_DAY = date(2024, 1, 1)
+SYNTHETIC_COLUMNS = ["Global", "LATINO", "REP DOM", "Argentina", "Colombia", "Brasil"]
+
+
+def _synthetic_value(column_index: int, day_index: int) -> float:
+    return round(1.0 + column_index + 0.01 * day_index, 4)
+
+
+@pytest.fixture
+def synthetic_embi_path(tmp_path):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Serie Histórica"
+    ws.append(["SYNTHETIC TEST FIXTURE - not real EMBI data"])
+    ws.append(["Fecha", *SYNTHETIC_COLUMNS])
+    for d in range(N_DAYS):
+        ws.append(
+            [FIRST_DAY + timedelta(days=d)]
+            + [_synthetic_value(c, d) for c in range(len(SYNTHETIC_COLUMNS))]
+        )
+    path = tmp_path / "embi_synthetic.xlsx"
+    wb.save(path)
+    return path
+
+
+@pytest.fixture
+def configured_dataset(synthetic_embi_path, monkeypatch):
+    """Point the EMBI_DATASET_PATH setting at the synthetic workbook."""
+    monkeypatch.setenv("EMBI_DATASET_PATH", str(synthetic_embi_path))
+    get_settings.cache_clear()
+    monkeypatch.setattr(embi_module, "_singleton", None)
+    yield synthetic_embi_path
+    get_settings.cache_clear()
 
 
 class TestEMBIDataset:
-    def test_load_singleton(self):
+    def test_load_singleton(self, configured_dataset):
         ds = load_embi()
         assert isinstance(ds, EMBIDataset)
+        assert load_embi() is ds
 
-    def test_countries_listed(self):
-        ds = load_embi()
-        countries = ds.countries
-        # Spot-check critical Latam markets
-        for c in ["Argentina", "Colombia", "Brasil", "México", "Chile", "Perú"]:
-            assert c in countries, f"Missing country: {c}"
+    def test_countries_listed(self, synthetic_embi_path):
+        ds = EMBIDataset(synthetic_embi_path)
+        assert ds.countries == ["REP_DOM", "Argentina", "Colombia", "Brasil"]
 
-    def test_latest_date_is_recent(self):
-        ds = load_embi()
-        today = date.today()
-        delta = (today - ds.latest_date).days
-        # Dataset is updated weekly-ish; within 14 days is fine
-        assert delta <= 14, f"Dataset is stale: {delta} days old"
+    def test_latest_returns_last_row_of_the_series(self, synthetic_embi_path):
+        ds = EMBIDataset(synthetic_embi_path)
+        reading = ds.latest("Argentina")
+        assert reading is not None
+        assert reading.as_of == FIRST_DAY + timedelta(days=N_DAYS - 1)
+        assert reading.spread_pct == pytest.approx(_synthetic_value(3, N_DAYS - 1))
+        assert ds.latest_date == FIRST_DAY + timedelta(days=N_DAYS - 1)
 
-    def test_argentina_latest_in_extreme_range(self):
-        ds = load_embi()
-        r = ds.latest("Argentina")
-        assert r is not None
-        # Argentina EMBI is structurally > 5% even in good times
-        assert 5.0 < r.spread_pct < 25.0, f"AR EMBI out of expected range: {r.spread_pct}"
-
-    def test_chile_latest_in_low_range(self):
-        ds = load_embi()
-        r = ds.latest("Chile")
-        assert r is not None
-        # Chile is investment grade, EMBI < 3% expected
-        assert r.spread_pct < 3.0, f"CL EMBI unexpectedly high: {r.spread_pct}"
-
-    def test_30d_moving_average(self):
-        ds = load_embi()
+    def test_30d_moving_average(self, synthetic_embi_path):
+        ds = EMBIDataset(synthetic_embi_path)
         r = ds.moving_average("Colombia", window_days=30)
         assert r is not None
         assert r.is_30d_avg
-        assert r.std_30d_pct >= 0
+        expected = np.array([_synthetic_value(4, d) for d in range(N_DAYS - 30, N_DAYS)])
+        assert r.spread_pct == pytest.approx(expected.mean())
+        assert r.std_30d_pct == pytest.approx(expected.std(ddof=1))
 
-    def test_historical_returns_pandas_series(self):
-        ds = load_embi()
-        end = date.today()
-        start = end - timedelta(days=90)
+    def test_historical_returns_pandas_series(self, synthetic_embi_path):
+        ds = EMBIDataset(synthetic_embi_path)
+        start = FIRST_DAY + timedelta(days=10)
+        end = FIRST_DAY + timedelta(days=19)
         s = ds.historical("Brasil", start=start, end=end)
-        assert len(s) > 0
+        assert isinstance(s, pd.Series)
+        assert len(s) == 10
         assert s.name == "Brasil"
 
-    def test_unknown_country_returns_none(self):
-        ds = load_embi()
+    def test_unknown_country_returns_none(self, synthetic_embi_path):
+        ds = EMBIDataset(synthetic_embi_path)
         assert ds.latest("Atlantis") is None
         assert ds.moving_average("Atlantis") is None
 
-    def test_embi_for_country_convenience(self):
-        from src.core.macro.embi import embi_for_country
+    def test_embi_for_country_convenience(self, configured_dataset):
         r = embi_for_country("Argentina", window_days=30)
         assert r is not None
         assert r.is_30d_avg
+
+    def test_missing_dataset_raises_with_instructions(self, tmp_path):
+        with pytest.raises(FileNotFoundError, match="not distributed with this repository"):
+            EMBIDataset(tmp_path / "absent.xlsx")
+
+    def test_api_answers_503_when_dataset_is_absent(self, tmp_path, monkeypatch):
+        from fastapi.testclient import TestClient
+
+        from src.api.main import app
+
+        monkeypatch.setenv("EMBI_DATASET_PATH", str(tmp_path / "absent.xlsx"))
+        get_settings.cache_clear()
+        monkeypatch.setattr(embi_module, "_singleton", None)
+        try:
+            response = TestClient(app).get("/api/v1/valuation/embi")
+        finally:
+            get_settings.cache_clear()
+        assert response.status_code == 503
+        assert "EMBI_DATASET_PATH" in response.json()["detail"]

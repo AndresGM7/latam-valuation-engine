@@ -1,17 +1,18 @@
 """EMBI Global Diversified historical series loader for Latam countries.
 
-Source of truth:
-    Banco Central de la República Dominicana (BCRD)
+Source:
+    J.P. Morgan EMBI spreads as republished by Banco Central de la
+    República Dominicana (BCRD)
     https://www.bancentral.gov.do/a/d/2585-entorno-internacional
 
-The file `data/macro/EMBI_Latam_BCRD.xlsx` contains daily EMBI spreads
-(percent points, e.g. 2.61 = 261 bps) for 18 Latam countries plus
-Global and LATINO aggregates, from 2007-10-29 to present.
+The workbook holds daily EMBI spreads (percent points, e.g. 2.61 = 261 bps)
+per country, plus Global and LATINO aggregates.
 
-Why we ship our own copy:
-- The BCRD public URL has occasionally changed paths over the years.
-- Having a local copy makes the engine fully reproducible offline.
-- The data is public domain (BCRD publishes as public good).
+The data file is NOT distributed with this repository: J.P. Morgan index
+material may not be redistributed without written consent. Obtain your own
+copy and either save it at `data/macro/EMBI_Latam_BCRD.xlsx` (git-ignored)
+or point the `EMBI_DATASET_PATH` setting at it. See
+`data/macro/EMBI_LATAM_README.md`.
 """
 
 from __future__ import annotations
@@ -24,9 +25,17 @@ from typing import Optional
 
 import pandas as pd
 
-# Data directory bundled with the package
+from ..settings import get_settings
+
+# Default location of a user-supplied copy (git-ignored, never committed)
 _DATA_DIR = Path(__file__).resolve().parents[3] / "data" / "macro"
 _DATASET_FILE = _DATA_DIR / "EMBI_Latam_BCRD.xlsx"
+
+
+def default_dataset_path() -> Path:
+    """Path of the EMBI workbook: the `EMBI_DATASET_PATH` setting, else the default location."""
+    configured = get_settings().embi_dataset_path
+    return Path(configured) if configured else _DATASET_FILE
 
 
 @dataclass(frozen=True)
@@ -44,12 +53,15 @@ class EMBIReading:
 class EMBIDataset:
     """In-memory EMBI historical series with lookup helpers."""
 
-    def __init__(self, xlsx_path: Path = _DATASET_FILE) -> None:
+    def __init__(self, xlsx_path: Path | None = None) -> None:
+        if xlsx_path is None:
+            xlsx_path = default_dataset_path()
         if not xlsx_path.exists():
             raise FileNotFoundError(
-                f"EMBI dataset not found at {xlsx_path}. "
-                f"Download from https://www.bancentral.gov.do/a/d/2585-entorno-internacional "
-                f"and save as {xlsx_path}"
+                f"EMBI dataset not found at {xlsx_path}. The file is not distributed with "
+                f"this repository. Download your own copy from "
+                f"https://www.bancentral.gov.do/a/d/2585-entorno-internacional and save it "
+                f"there, or set EMBI_DATASET_PATH. See data/macro/EMBI_LATAM_README.md."
             )
         # Header is on row 2 (row 1 has a title only)
         self.df = pd.read_excel(xlsx_path, sheet_name="Serie Histórica", header=1)

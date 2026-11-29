@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+- Third-party material without documented redistribution permission was removed
+  from the repository tree: seven Strategyzer worksheets and slide sets, the
+  co-authored user guide, the workshop workbook and its 13 VBA modules, and the
+  EMBI workbook (`data/macro/EMBI_Latam_BCRD.xlsx`). See `THIRD_PARTY.md` for
+  owners, licence evidence and how to obtain each item. The files remain in the
+  git history of releases up to `v0.2.0`.
+
+### Changed
+- The EMBI loader reads a user-supplied workbook (default path or the
+  `EMBI_DATASET_PATH` setting). Without it, `load_embi()` raises
+  `FileNotFoundError` and the EMBI endpoints answer `503`.
+- `tests/unit/test_embi.py` runs against a synthetic workbook built at test
+  time. Three tests that asserted on the bundled real data (staleness within 14
+  days, Argentina and Chile ranges) were dropped with the data file.
+
+### Fixed
+- `docs/source/README.md` no longer states that all Strategyzer material is
+  CC BY-SA 3.0 (only the Business Model Canvas is), and
+  `data/macro/EMBI_LATAM_README.md` no longer describes the EMBI data as public
+  domain or as the default source of the country risk premium.
+
 ## [0.2.0] - 2026-11-26 (in development)
 
 ### Added

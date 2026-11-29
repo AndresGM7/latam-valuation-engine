@@ -32,6 +32,8 @@ class Settings(BaseSettings):
 
     redis_url: str = "redis://localhost:6479/0"
 
+    embi_dataset_path: str = ""
+
 
     stripe_secret_key: str = ""
     ko_fi_handle: str = ""
