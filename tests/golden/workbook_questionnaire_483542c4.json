@@ -1,0 +1,573 @@
+{
+  "workbook": {
+    "sha256": "483542c4d5ec41094050ee69ef106c03c7ba153a64316e5bb2e60b68291a6332",
+    "run": "values cached at the last recalculation saved in the file",
+    "note": "Questionnaire layer: Panel answers, lookup tables and the random draws cached in this run."
+  },
+  "answers": {
+    "supplier_relation": {
+      "cell": "Panel!C13",
+      "value": "Personal y dedicada"
+    },
+    "customer_relation": {
+      "cell": "Panel!S12",
+      "value": "Por comunidades"
+    },
+    "inventory_rotation": {
+      "cell": "Panel!H16",
+      "value": "Más o menos Frecuente"
+    },
+    "communication": {
+      "cell": "Panel!S9",
+      "value": "Comunicación Masiva"
+    },
+    "distribution": {
+      "cell": "Panel!S18",
+      "value": "Distribución Directa"
+    },
+    "asset_shares": {
+      "cells": "Panel!I10:I12",
+      "value": [
+        0.2,
+        0.2,
+        0.6
+      ],
+      "order": [
+        "production",
+        "admin",
+        "sales"
+      ]
+    },
+    "assets": {
+      "cells": "Panel!C23:E27",
+      "value": [
+        {
+          "asset_class": "Edificios",
+          "count": 0,
+          "cost": 10000000
+        },
+        {
+          "asset_class": "Maquinaria y euipos de Operación",
+          "count": 10,
+          "cost": 2000000
+        },
+        {
+          "asset_class": "Bienes inmuebles",
+          "count": 5,
+          "cost": 1000000
+        },
+        {
+          "asset_class": "Vehiculos",
+          "count": 3,
+          "cost": 1500000
+        },
+        {
+          "asset_class": "Computadores",
+          "count": 5,
+          "cost": 1200000
+        }
+      ]
+    },
+    "staff": {
+      "cells": "Panel!H23:I28, H30:I35, H37:I42",
+      "value": {
+        "production": [
+          {
+            "profile": "Operario",
+            "headcount": 5
+          },
+          {
+            "profile": "Técnico sin experiencia",
+            "headcount": 1
+          },
+          {
+            "profile": "Tecnólogo sin experiencia",
+            "headcount": 0
+          },
+          {
+            "profile": "Profesional con experiencia>2",
+            "headcount": 0
+          },
+          {
+            "profile": "Especialista sin experiencia",
+            "headcount": 0
+          },
+          {
+            "profile": "Magister con experiencia<2",
+            "headcount": 0
+          }
+        ],
+        "admin": [
+          {
+            "profile": "Operario",
+            "headcount": 0
+          },
+          {
+            "profile": "Técnico sin experiencia",
+            "headcount": 0
+          },
+          {
+            "profile": "Tecnólogo sin experiencia",
+            "headcount": 1
+          },
+          {
+            "profile": "Profesional con experiencia>2",
+            "headcount": 2
+          },
+          {
+            "profile": "Especialista sin experiencia",
+            "headcount": 0
+          },
+          {
+            "profile": "Magister con experiencia<2",
+            "headcount": 0
+          }
+        ],
+        "sales": [
+          {
+            "profile": "Operario",
+            "headcount": 0
+          },
+          {
+            "profile": "Técnico con experiencia>2",
+            "headcount": 5
+          },
+          {
+            "profile": "Tecnólogo sin experiencia",
+            "headcount": 0
+          },
+          {
+            "profile": "Profesional con experiencia>2",
+            "headcount": 1
+          },
+          {
+            "profile": "Especialista sin experiencia",
+            "headcount": 0
+          },
+          {
+            "profile": "Magister con experiencia<2",
+            "headcount": 0
+          }
+        ]
+      }
+    },
+    "price": {
+      "cell": "Panel!O23",
+      "value": 40000
+    },
+    "variable_cost_share": {
+      "cell": "Panel!O24",
+      "value": 0.39999999999999997
+    },
+    "minimum_wage": {
+      "cell": "Panel!D32",
+      "value": 689454
+    },
+    "tax_rate": {
+      "cell": "Panel!D33",
+      "value": 0.3
+    },
+    "debt_share": {
+      "cell": "Panel!D36",
+      "value": 0.8
+    },
+    "loan_rate": {
+      "cell": "Panel!D41",
+      "value": 0.1915
+    },
+    "cost_of_equity": {
+      "cell": "Panel!D44",
+      "value": 0.3
+    },
+    "target_market": {
+      "cell": "Panel!Z19",
+      "value": 32683
+    },
+    "penetration_min": {
+      "cell": "Patrones-CANVAS!D62",
+      "value": 0.03
+    },
+    "penetration_max": {
+      "cell": "Patrones-CANVAS!E62",
+      "value": 0.07
+    }
+  },
+  "tables": {
+    "salary_multiples": {
+      "cells": "Patrones-CANVAS!B10:E25",
+      "value": {
+        "Operario": 1,
+        "Técnico sin experiencia": 1.153086355289838,
+        "Técnico con experiencia<2": 1.1849956632349656,
+        "Técnico con experiencia>2": 1.4649273192990395,
+        "Tecnólogo sin experiencia": 1.4214146266465928,
+        "Tecnólogo con experiencia<2": 1.9290627075918045,
+        "Tecnólogo con experiencia>2": 2.435260365448601,
+        "Profesional sin experiencia": 2.45556628868641,
+        "Profesional con experiencia<2": 3.022681716256632,
+        "Profesional con experiencia>2": 3.940799531223258,
+        "Especialista sin experiencia": 3.58254502838478,
+        "Especialista con experiencia<2": 4.478906497025182,
+        "Especialista con experiencia>2": 5.015563039738692,
+        "Magister sin experiencia": 4.657308536900214,
+        "Magister con experiencia<2": 5.375267965665585,
+        "Magister con experiencia>2": 6.270179011217572
+      }
+    },
+    "salary_burden_divisor": {
+      "cells": "Patrones-CANVAS!D10 (formula =+C10/0.7)",
+      "value": 0.7,
+      "formula": "=+C10/0.7"
+    },
+    "depreciation_years": {
+      "cells": "Patrones-CANVAS!B45:E49",
+      "value": {
+        "Edificios": 20,
+        "Maquinaria Y Equipos de operación": 10,
+        "Bienes inmuebles": 10,
+        "Vehiculos": 5,
+        "Computadores": 3
+      }
+    },
+    "customer_relations": {
+      "cells": "KTNO!K9:O13",
+      "value": {
+        "Personal": {
+          "min_days": 20,
+          "max_days": 30,
+          "share": 0.6
+        },
+        "Personal y dedicada": {
+          "min_days": 15,
+          "max_days": 60,
+          "share": 0.5
+        },
+        "Autoservicio": {
+          "min_days": 1,
+          "max_days": 5,
+          "share": 0.3
+        },
+        "Automatizada": {
+          "min_days": 1,
+          "max_days": 4,
+          "share": 0.15
+        },
+        "Por comunidades": {
+          "min_days": 1,
+          "max_days": 10,
+          "share": 0.15
+        }
+      }
+    },
+    "supplier_relations": {
+      "cells": "KTNO!K18:O22",
+      "value": {
+        "Personal": {
+          "min_days": 20,
+          "max_days": 30,
+          "share": 0.6
+        },
+        "Personal y dedicada": {
+          "min_days": 15,
+          "max_days": 60,
+          "share": 0.5
+        },
+        "Autoservicio": {
+          "min_days": 1,
+          "max_days": 5,
+          "share": 0.3
+        },
+        "Automatizada": {
+          "min_days": 1,
+          "max_days": 4,
+          "share": 0.15
+        },
+        "Por comunidades": {
+          "min_days": 1,
+          "max_days": 10,
+          "share": 0.15
+        }
+      }
+    },
+    "inventory_rotation": {
+      "cells": "KTNO!K27:M29",
+      "value": {
+        "Muy Frecuente": {
+          "min_days": 1,
+          "max_days": 10
+        },
+        "Más o menos Frecuente": {
+          "min_days": 10,
+          "max_days": 20
+        },
+        "Poco Frecuente": {
+          "min_days": 10,
+          "max_days": 30
+        }
+      }
+    },
+    "consumer_inflation_series": {
+      "cells": "Canales!C8:C22",
+      "value": [
+        0.0382,
+        0.0436,
+        0.0456,
+        0.0464,
+        0.0441,
+        0.0442,
+        0.0446,
+        0.0474,
+        0.0535,
+        0.0589,
+        0.0639,
+        0.0677,
+        0.0745,
+        0.0759,
+        0.0798
+      ]
+    },
+    "consumer_inflation_step": {
+      "cells": "Canales!R10 (formula)",
+      "value": 0.005,
+      "formula": "=+$P$7+0.5%"
+    },
+    "producer_inflation_series": {
+      "cells": "Canales!C26:C40",
+      "value": [
+        -0.012800000000000011,
+        -0.01975283630470019,
+        0.03792497674899248,
+        -0.013540422142572674,
+        -0.0003027856277755464,
+        0.020393740535083252,
+        0.012466607301870042,
+        0.020130948890843374,
+        -9.579461634261056e-05,
+        -0.009676183176853717,
+        0.005030473057947142,
+        0.015304649148137487,
+        -0.001516875237011858,
+        0.003987846562856074,
+        0.004255721581237023
+      ]
+    },
+    "producer_inflation_step": {
+      "cells": "Canales!Q28 (formula)",
+      "value": 0.001,
+      "formula": "=+$P$25+0.001"
+    },
+    "price_band": {
+      "cells": "Patrones-CANVAS!D65:E65",
+      "value": [
+        0.15,
+        0.15
+      ]
+    },
+    "other_expense_band": {
+      "cells": "Patrones-CANVAS!I94:J94 (formulas)",
+      "value": [
+        0.01,
+        0.05
+      ],
+      "formulas": [
+        "=+H94*1%",
+        "=+H94*5%"
+      ]
+    },
+    "tax_rate_jitter": {
+      "cell": "Patrones-CANVAS!C7",
+      "value": 0.05
+    },
+    "communication_shares": {
+      "cells": "Patrones-CANVAS!I88:I89",
+      "value": [
+        0.1,
+        0.1
+      ],
+      "order": [
+        "personal: share of year-1 working capital",
+        "mass: share of the year-0 outlay"
+      ]
+    }
+  },
+  "draws": {
+    "demand": {
+      "cells": "Patrones-CANVAS!C67:G67",
+      "value": [
+        1019,
+        2173,
+        1147,
+        2172,
+        1032
+      ]
+    },
+    "price": {
+      "cells": "Patrones-CANVAS!C68:G68",
+      "value": [
+        40274,
+        42881,
+        45367,
+        40330,
+        39759
+      ]
+    },
+    "tax_rate": {
+      "cells": "Patrones-CANVAS!C6:G6",
+      "value": [
+        0.3,
+        0.3476730645491409,
+        0.3138812886181904,
+        0.3009481953949708,
+        0.31007523747114446
+      ]
+    },
+    "receivable_days": {
+      "cell": "KTNO!D9",
+      "value": 6
+    },
+    "payable_days": {
+      "cell": "KTNO!D10",
+      "value": 32
+    },
+    "inventory_days": {
+      "cell": "KTNO!D11",
+      "value": 13
+    },
+    "other_admin_expenses": {
+      "cells": "Patrones-CANVAS!C94:G94",
+      "value": [
+        405146,
+        471926,
+        316321,
+        160112,
+        123352
+      ]
+    },
+    "other_sales_expenses": {
+      "cells": "Patrones-CANVAS!C95:G95",
+      "value": [
+        237048,
+        267212,
+        335557,
+        346282,
+        331691
+      ]
+    }
+  },
+  "intermediate": {
+    "demand_bounds": {
+      "cells": "Patrones-CANVAS!D61:E61",
+      "value": [
+        980,
+        2287
+      ]
+    },
+    "price_bounds": {
+      "cells": "Patrones-CANVAS!D64:E64",
+      "value": [
+        34000,
+        46000
+      ]
+    },
+    "salaries_by_area": {
+      "cells": "Patrones-CANVAS!L35:N35",
+      "value": [
+        6060385.714285715,
+        9162857.142857144,
+        11095714.285714287
+      ],
+      "order": [
+        "production",
+        "admin",
+        "sales"
+      ]
+    },
+    "salary_index": {
+      "cells": "Canales!Q11:U11",
+      "value": [
+        1,
+        1.06022,
+        1.1293675484,
+        1.208671737648648,
+        1.2995880257545793
+      ]
+    },
+    "direct_margin": {
+      "cells": "Canales!Q52:U52",
+      "value": [
+        0.0051206711147806835,
+        0.0061206711147806835,
+        0.0071206711147806835,
+        0.008120671114780684,
+        0.009120671114780685
+      ]
+    },
+    "indirect_margin": {
+      "cells": "Canales!Q46:U46",
+      "value": [
+        0.06034067111478068,
+        0.06634067111478067,
+        0.07234067111478068,
+        0.07834067111478069,
+        0.08434067111478069
+      ]
+    },
+    "other_expense_bounds": {
+      "cells": "Patrones-CANVAS!I94:J94",
+      "value": [
+        94628.57142857143,
+        473142.8571428572
+      ]
+    },
+    "other_sales_bounds_unused": {
+      "cells": "Patrones-CANVAS!I95:J95",
+      "value": [
+        137724.43138118688,
+        688622.1569059344
+      ]
+    }
+  },
+  "formulas": {
+    "Patrones-CANVAS!C67": "=+RANDBETWEEN($D$61,$E$61)",
+    "Patrones-CANVAS!C68": "=+TRUNC(TRIANGULAR(RAND(),$D$64,$C$64,$E$64),0)",
+    "Patrones-CANVAS!D6": "=+RAND()*$C$7+$C$6",
+    "Patrones-CANVAS!D61": "=+TRUNC($C$61*D62,0)",
+    "Patrones-CANVAS!D64": "=+TRUNC($C$64*(1-D65),0)",
+    "Patrones-CANVAS!E64": "=+TRUNC($C$64*(1+E65),0)",
+    "Patrones-CANVAS!C75": "=+TRUNC(C68*$C$73,0)",
+    "Patrones-CANVAS!C76": "=+C75*C67",
+    "Patrones-CANVAS!E29": "=+VLOOKUP(C29,$B$10:$D$25,3,0)*D29",
+    "Patrones-CANVAS!F45": "=+D45/E45",
+    "Patrones-CANVAS!J49": 0,
+    "Patrones-CANVAS!G52": "=+G50*$C$41",
+    "Patrones-CANVAS!C81": "=+C68*Canales!Q52*C67",
+    "Patrones-CANVAS!C82": "=+C68*Canales!Q46*C67",
+    "Patrones-CANVAS!C88": "=+FCL!C9*I88",
+    "Patrones-CANVAS!C89": "=-FCL!C14*I89",
+    "Patrones-CANVAS!D89": "=+C89*(1+D87)",
+    "Patrones-CANVAS!H94": "=+SUM(PyG!C13:C14)",
+    "Patrones-CANVAS!C94": "=+RANDBETWEEN($I$94,$J$94)",
+    "Patrones-CANVAS!C95": "=+RANDBETWEEN($I$94,$J$94)",
+    "PyG!C8": "=+'Patrones-CANVAS'!L35",
+    "PyG!D8": "=+$C$8*Canales!R11",
+    "FCL!C12": "=-SUM('Patrones-CANVAS'!$D$45:$D$49)",
+    "Canales!P7": "=+AVERAGE(C8:C22)",
+    "Canales!R11": "=+(Q11)*(1+R10)",
+    "Canales!Q46": "=+Q10+Q28",
+    "Canales!Q52": "=+Q28",
+    "KTNO!D9": "=+VLOOKUP($I$9,Tab_CxC,4,0)",
+    "KTNO!N13": "=+RANDBETWEEN(L13,M13)"
+  },
+  "simulation": {
+    "cells": "Simulacion!B4:B503 (net present value of each stored iteration)",
+    "iterations": 500,
+    "mean": 24837766.711540002,
+    "population_std": 30266454.53522353,
+    "share_positive": 0.764,
+    "panel_cells": {
+      "Panel!W30": 24837766.711540006,
+      "Panel!X30": 30266454.53522354,
+      "Panel!Z30": 0.764
+    }
+  }
+}
