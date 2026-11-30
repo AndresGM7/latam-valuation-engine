@@ -1,0 +1,483 @@
+"""What a questionnaire says once the numbers are run.
+
+`evaluate` returns, for one questionnaire:
+
+- the central case (the plan with every uncertain quantity in the middle);
+- a simulation of the uncertain quantities, as a range and a share of
+  negative outcomes;
+- a sensitivity table: how far the net present value moves when one driver
+  goes from its low to its high value and the rest stay in the middle;
+- checks against references outside the plan (minimum wage, a market-based
+  required return, published lending rates, survival of new firms, sales of
+  comparable businesses). A check states a comparison and its source; it does
+  not pass or fail the plan;
+- a ledger of every country parameter used, with its source or the note that
+  justifies it.
+
+The result is an estimate built on the user's assumptions. It is not an
+appraisal and the output says so (`DISCLAIMER`).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import asdict, dataclass, replace
+
+from ..financiero import FinancialPlan, PlanInputs, financial_plan
+from ..valuation.cases import Datum, load_sources
+from ..valuation.industry_betas import INDUSTRY_BETAS
+from ..valuation.irr import net_present_value
+from ..valuation.wacc import (
+    DEFAULTS_2026,
+    Country,
+    convert_rate_between_currencies,
+    wacc_from_defaults,
+)
+from .country import CountryPack, load_country_pack
+from .questionnaire import (
+    Assumptions,
+    Draws,
+    Questionnaire,
+    central_draws,
+    plan_inputs,
+    resolve_assumptions,
+    sample_draws,
+    units_sold,
+)
+from .simulation import simulate
+
+DISCLAIMER = (
+    "Indicative estimate built on the assumptions stated by the user. It is not an appraisal or a "
+    "valuation opinion and it is not valid for judicial, tax, accounting or collateral purposes."
+)
+# Restating a US dollar rate in another currency needs the expected US inflation. The Federal
+# Reserve's longer-run goal is used; it is an assumption of this module, not a forecast.
+USD_EXPECTED_INFLATION = 0.02
+TERMINAL_SHARE_NOTICE = 0.75
+DAYS_IN_YEAR = 360
+
+
+@dataclass(frozen=True)
+class Check:
+    """A comparison with something outside the plan.
+
+    `level` is 'notice' (the plan departs from the reference in the direction
+    that flatters it) or 'context' (a figure to read the plan against).
+    """
+
+    code: str
+    level: str
+    message: str
+    reference: str | None = None
+
+
+@dataclass(frozen=True)
+class Sensitivity:
+    driver: str
+    low: str
+    high: str
+    npv_low: float
+    npv_high: float
+
+    @property
+    def swing(self) -> float:
+        return abs(self.npv_high - self.npv_low)
+
+
+@dataclass(frozen=True)
+class LedgerEntry:
+    name: str
+    value: float
+    unit: str
+    kind: str
+    source: str | None
+    as_of: str | None
+    note: str | None
+
+
+@dataclass(frozen=True)
+class Evaluation:
+    business_name: str
+    country: str
+    currency: str
+    assumptions: Assumptions
+    units: list[float]
+    inputs: PlanInputs
+    plan: FinancialPlan
+    metrics: dict[str, float | int | str | None]
+    simulation: dict | None
+    sensitivity: list[Sensitivity]
+    checks: list[Check]
+    ledger: list[LedgerEntry]
+    disclaimer: str = DISCLAIMER
+
+    def to_dict(self) -> dict:
+        statement, flow = self.plan.statement, self.plan.cash_flow
+        return {
+            "business_name": self.business_name,
+            "country": self.country,
+            "currency": self.currency,
+            "disclaimer": self.disclaimer,
+            "assumptions": asdict(self.assumptions),
+            "yearly": {
+                "units": self.units,
+                "revenue": list(self.inputs.revenue),
+                "operating_profit": statement.operating_profit,
+                "net_income": statement.net_income,
+                "capital_expenditure": flow.capital_expenditure,
+                "free_cash_flow": flow.free_cash_flow,
+                "investor_cash_flow": self.plan.investor_cash_flow,
+            },
+            "metrics": self.metrics,
+            "simulation": self.simulation,
+            "sensitivity": [{**asdict(s), "swing": s.swing} for s in self.sensitivity],
+            "checks": [asdict(c) for c in self.checks],
+            "ledger": [asdict(e) for e in self.ledger],
+        }
+
+
+def survival_weighted_npv(plan: FinancialPlan, survival: list[float]) -> float:
+    """Net present value when the flows of year t are received only if the firm is still alive.
+
+    `survival[t - 1]` is the share of new firms alive at the end of year t. The
+    year-0 outlay is certain; a firm that closed pays and receives nothing more
+    (no liquidation proceeds). Do not combine this with a required return that
+    already carries the risk of failure: that would count the risk twice.
+    """
+    flows = plan.project_flows_with_perpetuity
+    if len(survival) != len(flows) - 1:
+        raise ValueError("survival needs one share per projected year")
+    weighted = [flows[0]] + [s * f for s, f in zip(survival, flows[1:], strict=True)]
+    return net_present_value(plan.wacc, weighted)
+
+
+def market_required_return(q: Questionnaire, a: Assumptions) -> tuple[float, str] | None:
+    """Cost of equity of a diversified investor, in local currency, for this industry and leverage.
+
+    Risk-free rate plus the relevered industry beta times the country's total
+    equity risk premium (Damodaran), in US dollars, restated in local currency
+    with the inflation differential. An owner with most of their wealth in one
+    business usually requires more. None when the country has no premium on file.
+    """
+    try:
+        country = Country(q.country.upper())
+    except ValueError:
+        return None
+    if country not in DEFAULTS_2026:
+        return None
+    known = q.industry in INDUSTRY_BETAS
+    beta = INDUSTRY_BETAS[q.industry].unlevered_beta if known else 1.0
+    usd = wacc_from_defaults(country, beta_unlevered=beta, debt_to_total_capital_pct=q.financing.debt_share * 100.0)
+    local = convert_rate_between_currencies(usd.cost_of_equity_pct, USD_EXPECTED_INFLATION * 100.0, a.inflation * 100.0)
+    basis = f"unlevered beta {beta:.2f} of '{q.industry}'" if known else "an unlevered beta of 1.00 (no industry given)"
+    return local / 100.0, basis
+
+
+def _fixed_costs_year1(q: Questionnaire, inputs: PlanInputs, plan: FinancialPlan) -> float:
+    """Year-1 costs that do not vary with the units sold, depreciation included."""
+    contribution = inputs.revenue[0] - inputs.variable_cost[0] - inputs.distribution_channels[0]
+    return contribution - plan.statement.operating_profit[0]
+
+
+def _metrics(q: Questionnaire, pack: CountryPack, units: list[float], inputs: PlanInputs, plan: FinancialPlan) -> dict:
+    flows = plan.cash_flow.free_cash_flow
+    n = q.horizon_years
+    running, lowest, payback = 0.0, 0.0, None
+    for year, flow in enumerate(flows):
+        running += flow
+        lowest = min(lowest, running)
+        if payback is None and year > 0 and running >= 0:
+            payback = year
+    present_inflows = plan.net_present_value - flows[0]
+    terminal_share = None
+    if present_inflows > 0 and plan.perpetuity > 0:
+        terminal_share = plan.perpetuity / (1.0 + plan.wacc) ** n / present_inflows
+    unit_margin = q.offer.price * (1.0 - q.offer.variable_cost_share - q.overheads.distribution_cost_share)
+    break_even = _fixed_costs_year1(q, inputs, plan) / unit_margin if unit_margin > 0 else None
+    survival = pack.survival_curve(n)
+    return {
+        "net_present_value": plan.net_present_value,
+        "equity_net_present_value": net_present_value(inputs.cost_of_equity, plan.investor_flows_with_perpetuity),
+        "wacc": plan.wacc,
+        "project_irr": plan.project_irr.rate if plan.project_irr.status == "unique" else None,
+        "project_irr_status": plan.project_irr.status,
+        "investor_irr": plan.investor_irr.rate if plan.investor_irr.status == "unique" else None,
+        "investor_irr_status": plan.investor_irr.status,
+        "initial_outlay": -flows[0],
+        "debt": plan.debt,
+        "equity": plan.equity,
+        "peak_funding_need": -lowest,
+        "payback_year": payback,
+        "units_year1": units[0],
+        "units_per_day_year1": units[0] / DAYS_IN_YEAR,
+        "unit_margin_year1": unit_margin,
+        "break_even_units_year1": break_even,
+        "operating_margin_last_year": (
+            plan.statement.operating_profit[-1] / inputs.revenue[-1] if inputs.revenue[-1] > 0 else None
+        ),
+        "terminal_value_share": terminal_share,
+        "survival_weighted_npv": survival_weighted_npv(plan, survival) if survival else None,
+    }
+
+
+def _sensitivity(q: Questionnaire, pack: CountryPack) -> list[Sensitivity]:
+    base = central_draws(q)
+    n = q.horizon_years
+    m, band = q.market, q.offer.price_uncertainty
+
+    def npv(
+        questionnaire: Questionnaire = q,
+        draws: Draws = base,
+        transform: Callable[[PlanInputs], PlanInputs] | None = None,
+    ) -> float:
+        inputs = plan_inputs(questionnaire, pack, draws)
+        return financial_plan(transform(inputs) if transform else inputs).net_present_value
+
+    def with_offer(**changes: float) -> Questionnaire:
+        return q.model_copy(update={"offer": q.offer.model_copy(update=changes)})
+
+    def with_financing(**changes: float) -> Questionnaire:
+        return q.model_copy(update={"financing": q.financing.model_copy(update=changes)})
+
+    def payroll(factor: float) -> Callable[[PlanInputs], PlanInputs]:
+        def scale(inputs: PlanInputs) -> PlanInputs:
+            return replace(
+                inputs,
+                production_salaries=[x * factor for x in inputs.production_salaries],
+                admin_salaries=[x * factor for x in inputs.admin_salaries],
+                sales_salaries=[x * factor for x in inputs.sales_salaries],
+            )
+
+        return scale
+
+    share = q.offer.variable_cost_share
+    required = q.financing.required_return
+    cases: list[tuple[str, str, str, Callable[[], float], Callable[[], float]]] = [
+        (
+            "first-year penetration",
+            f"{m.penetration_year1_min:.2%}", f"{m.penetration_year1_max:.2%}",
+            lambda: npv(draws=replace(base, penetration_year1=m.penetration_year1_min)),
+            lambda: npv(draws=replace(base, penetration_year1=m.penetration_year1_max)),
+        ),
+        (
+            "yearly growth of customers",
+            f"{m.yearly_growth_min:.1%}", f"{m.yearly_growth_max:.1%}",
+            lambda: npv(draws=replace(base, growth=[m.yearly_growth_min] * (n - 1))),
+            lambda: npv(draws=replace(base, growth=[m.yearly_growth_max] * (n - 1))),
+        ),
+        (
+            "price",
+            f"-{band:.0%}", f"+{band:.0%}",
+            lambda: npv(draws=replace(base, price_factor=[1.0 - band] * n)),
+            lambda: npv(draws=replace(base, price_factor=[1.0 + band] * n)),
+        ),
+        (
+            "variable cost share",
+            f"{share * 0.9:.1%}", f"{min(share * 1.1, 1.0):.1%}",
+            lambda: npv(with_offer(variable_cost_share=share * 0.9)),
+            lambda: npv(with_offer(variable_cost_share=min(share * 1.1, 1.0))),
+        ),
+        (
+            "payroll",
+            "-10%", "+10%",
+            lambda: npv(transform=payroll(0.9)),
+            lambda: npv(transform=payroll(1.1)),
+        ),
+        (
+            "required return of the owners",
+            f"{required - 0.02:.1%}", f"{required + 0.02:.1%}",
+            lambda: npv(with_financing(required_return=required - 0.02)),
+            lambda: npv(with_financing(required_return=required + 0.02)),
+        ),
+    ]
+    rows = []
+    for driver, low, high, at_low, at_high in cases:
+        try:
+            row = Sensitivity(driver, low, high, at_low(), at_high())
+        except ValueError:
+            # The low or the high value leaves the plan without a finite value (rate not above growth).
+            continue
+        if row.swing > 0:
+            rows.append(row)
+    return sorted(rows, key=lambda r: r.swing, reverse=True)
+
+
+def _reference(datum: Datum) -> str | None:
+    if datum.source is None:
+        return datum.note
+    source = load_sources()[datum.source]
+    return f"{source.title}, {source.publisher}, {datum.locator} (as of {datum.as_of}). {source.url}"
+
+
+def _checks(
+    q: Questionnaire, pack: CountryPack, a: Assumptions, units: list[float], inputs: PlanInputs, metrics: dict
+) -> list[Check]:
+    checks: list[Check] = []
+    money = pack.currency
+    m = q.market
+
+    minimum = pack.minimum_wage_monthly
+    below = [r for r in q.staff if r.headcount > 0 and r.monthly_salary < minimum.value]
+    if below:
+        names = ", ".join(sorted(r.title for r in below))
+        checks.append(Check(
+            "salary_below_minimum_wage", "notice",
+            f"These roles are paid less than the monthly minimum wage of {minimum.value:,.0f} {money}: {names}. "
+            "Unless they are part-time, payroll is understated.",
+            _reference(minimum),
+        ))
+
+    market = market_required_return(q, a)
+    if market is not None:
+        rate, basis = market
+        level = "notice" if q.financing.required_return < rate else "context"
+        verb = "below" if level == "notice" else "at or above"
+        checks.append(Check(
+            "required_return_vs_market", level,
+            f"The owners' required return ({q.financing.required_return:.1%}) is {verb} the cost of equity of a "
+            f"diversified investor in {pack.name} ({rate:.1%} in {money}, from {basis} and {a.inflation:.1%} "
+            "expected inflation). An owner whose wealth is concentrated in the business usually requires more.",
+            "Damodaran country risk premiums and industry betas, January 2026 edition (see THIRD_PARTY.md).",
+        ))
+
+    lending = pack.small_business_lending_rate
+    if lending is not None and q.financing.debt_share > 0:
+        level = "notice" if q.financing.loan_rate < lending.value else "context"
+        verb = "below" if level == "notice" else "at or above"
+        checks.append(Check(
+            "loan_rate_vs_published_rate", level,
+            f"The loan rate ({q.financing.loan_rate:.1%}) is {verb} the published reference for small-business "
+            f"credit ({lending.value:.1%}).",
+            _reference(lending),
+        ))
+
+    share = metrics["terminal_value_share"]
+    if share is not None and share > TERMINAL_SHARE_NOTICE:
+        checks.append(Check(
+            "value_mostly_after_the_horizon", "notice",
+            f"{share:.0%} of the present value of the inflows comes from the years after year {q.horizon_years}. "
+            "The result depends mostly on the business still running, and growing with prices, after the plan ends.",
+        ))
+
+    break_even = metrics["break_even_units_year1"]
+    ceiling_units = m.segment_size * m.penetration_ceiling * m.purchases_per_customer_per_year
+    if m.capacity_units_per_year is not None:
+        ceiling_units = min(ceiling_units, m.capacity_units_per_year)
+    if break_even is None:
+        checks.append(Check(
+            "no_margin_per_unit", "notice",
+            "Variable cost plus distribution cost take the whole price: each unit sold loses money.",
+        ))
+    elif break_even > ceiling_units:
+        checks.append(Check(
+            "break_even_above_ceiling", "notice",
+            f"Covering the first-year fixed costs takes {break_even:,.0f} units, more than the {ceiling_units:,.0f} "
+            "the business can sell at its penetration ceiling and capacity.",
+        ))
+    else:
+        checks.append(Check(
+            "break_even", "context",
+            f"Covering the first-year fixed costs takes {break_even:,.0f} units; the central case sells "
+            f"{units[0]:,.0f} in year 1 ({metrics['units_per_day_year1']:,.1f} per day over {DAYS_IN_YEAR} days).",
+        ))
+
+    if m.capacity_units_per_year is None:
+        checks.append(Check(
+            "capacity_not_stated", "context",
+            "No capacity was stated, so the plan assumes the staff and assets listed can deliver every unit demanded.",
+        ))
+    elif any(u >= m.capacity_units_per_year for u in units):
+        checks.append(Check(
+            "capacity_binds", "context",
+            f"In the central case demand reaches the stated capacity of {m.capacity_units_per_year:,.0f} units a year.",
+        ))
+
+    survival = pack.survival_curve(q.horizon_years)
+    if survival:
+        last_age = max(pack.survival)
+        checks.append(Check(
+            "survival_of_new_firms", "context",
+            f"In {pack.name}, {pack.survival[last_age].value:.0%} of new firms are still operating after {last_age} "
+            f"years. Weighting every year's flow by the share of firms still alive gives a net present value of "
+            f"{metrics['survival_weighted_npv']:,.0f} {money}, against {metrics['net_present_value']:,.0f} if the "
+            "plan holds.",
+            _reference(pack.survival[last_age]),
+        ))
+
+    if q.reference_sector is not None:
+        reference = pack.sales_per_business[q.reference_sector]
+        ratio = inputs.revenue[0] / reference.value
+        checks.append(Check(
+            "first_year_sales_vs_comparable_businesses", "context",
+            f"First-year revenue in the central case is {ratio:,.1f} times the reference for "
+            f"'{q.reference_sector}' ({reference.value:,.0f} {reference.unit}).",
+            _reference(reference),
+        ))
+    return checks
+
+
+def _ledger(q: Questionnaire, pack: CountryPack, a: Assumptions) -> list[LedgerEntry]:
+    def entry(name: str, datum: Datum, used: float, overridden: bool) -> LedgerEntry:
+        if overridden:
+            return LedgerEntry(
+                name, used, datum.unit, "override", None, None,
+                f"Set in the questionnaire; the country default is {datum.value:g}.",
+            )
+        source = load_sources()[datum.source] if datum.source else None
+        return LedgerEntry(
+            name, used, datum.unit, datum.kind,
+            f"{source.title}, {datum.locator}. {source.url}" if source else None,
+            str(datum.as_of) if datum.as_of else None,
+            datum.note,
+        )
+
+    rows = [
+        entry("expected_inflation", pack.expected_inflation, a.inflation, q.inflation is not None),
+        entry("corporate_tax_rate", pack.corporate_tax_rate, a.tax_rate, q.tax_rate is not None),
+        entry("employer_cost_factor", pack.employer_cost_factor, a.employer_cost_factor, q.employer_cost_factor is not None),
+        entry("minimum_wage_monthly", pack.minimum_wage_monthly, pack.minimum_wage_monthly.value, False),
+    ]
+    for asset_class in sorted({asset.asset_class for asset in q.assets if asset.useful_life_years is None}):
+        datum = pack.depreciation_years[asset_class]
+        rows.append(entry(f"depreciation_years.{asset_class}", datum, datum.value, False))
+    rows.append(LedgerEntry(
+        "terminal_growth", a.terminal_growth, "ratio", "override" if q.terminal_growth is not None else "assumption",
+        None, None,
+        "Set in the questionnaire." if q.terminal_growth is not None
+        else "Equal to expected inflation: after the horizon the business grows with prices and not in volume.",
+    ))
+    return rows
+
+
+def evaluate(
+    q: Questionnaire, pack: CountryPack | None = None, *, iterations: int = 2000, seed: int | None = 0
+) -> Evaluation:
+    """Run the central case, the simulation, the sensitivity table and the checks of one questionnaire."""
+    pack = pack or load_country_pack(q.country)
+    if q.reference_sector is not None and q.reference_sector not in pack.sales_per_business:
+        raise ValueError(
+            f"no sales reference {q.reference_sector!r} for {pack.country}; available: {sorted(pack.sales_per_business)}"
+        )
+    a = resolve_assumptions(q, pack)
+    draws = central_draws(q)
+    inputs = plan_inputs(q, pack, draws)
+    plan = financial_plan(inputs)
+    units = units_sold(q, draws)
+    metrics = _metrics(q, pack, units, inputs, plan)
+    simulation = None
+    if iterations > 0:
+        simulation = simulate(lambda rng: plan_inputs(q, pack, sample_draws(q, rng)), iterations, seed).summary()
+    return Evaluation(
+        business_name=q.business_name,
+        country=pack.country,
+        currency=pack.currency,
+        assumptions=a,
+        units=units,
+        inputs=inputs,
+        plan=plan,
+        metrics=metrics,
+        simulation=simulation,
+        sensitivity=_sensitivity(q, pack),
+        checks=_checks(q, pack, a, units, inputs, metrics),
+        ledger=_ledger(q, pack, a),
+    )

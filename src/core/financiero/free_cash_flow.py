@@ -6,7 +6,11 @@ Port of the workbook sheet `FCL`. Years run from 0 (the investment) to n.
     gross cash flow_t     = EBITDA_t - taxes_t
     operating cash flow_t = gross cash flow_t - working capital increment_t
     FCL_0                 = operating cash flow_0 - initial capital expenditure
-    FCL_t                 = operating cash flow_t                      (t >= 1)
+    FCL_t                 = operating cash flow_t - capital expenditure_t   (t >= 1)
+
+The workbook invests once, in year 0. `PlanInputs.capex` adds the capital
+expenditure of later years (replacing assets whose life ends inside the
+horizon); it defaults to none, which is the workbook's case.
 
 Two conventions are available:
 
@@ -33,6 +37,14 @@ last-year recovery of working capital with the funding that growth requires,
 `terminal growth x KTNO_n`, and the perpetuity is computed on that flow. (The
 `free_cash_flow` line itself keeps the recovery: it describes a project that
 ends.) Under `WORKBOOK_2016` the series is the workbook's, unchanged.
+
+A perpetuity also needs the assets to be kept up. With no capital expenditure
+after year 0 the terminal flow keeps the depreciation tax saving of assets that
+are never replaced, and the value is overstated. `PlanInputs.terminal_capex`
+states the yearly reinvestment assumed from year n + 1 on, in year-n money. The
+perpetuity then grows from the flow of year n with that reinvestment in place
+of what year n actually spends, which can be lumpy; year n itself keeps what it
+spends.
 
 Investor cash flow: project flow - interest - principal + tax saving from
 interest. Under `TEXTBOOK` the saving is the tax actually avoided: operating
@@ -88,8 +100,11 @@ def free_cash_flow(
     *,
     convention: CashFlowConvention = TEXTBOOK,
     loan_principal: Sequence[float] | None = None,
+    later_capex: Sequence[float] | None = None,
 ) -> FreeCashFlow:
     n = inputs.years
+    if later_capex is not None and len(later_capex) != n:
+        raise ValueError("capital expenditure after year 0 must have one value per projected year")
     if len(wc.increments) != n + 1:
         raise ValueError("working capital must cover the same years as the statement")
     if convention.loan_principal_in_ebitda and (loan_principal is None or len(loan_principal) != n):
@@ -113,7 +128,7 @@ def free_cash_flow(
 
     gross = [e - x for e, x in zip(ebitda, taxes, strict=True)]
     operating = [g - i for g, i in zip(gross, increments, strict=True)]
-    capex = [initial_capex] + [0.0] * n
+    capex = [initial_capex] + ([0.0] * n if later_capex is None else [float(x) for x in later_capex])
     fcf = [o - c for o, c in zip(operating, capex, strict=True)]
     return FreeCashFlow(
         ebitda=ebitda,
@@ -163,6 +178,8 @@ class PlanInputs:
     loan_rate: float
     cost_of_equity: float
     terminal_growth: float
+    capex: Sequence[float] | None = None
+    terminal_capex: float | None = None
 
 
 @dataclass(frozen=True)
@@ -189,11 +206,13 @@ def financial_plan(plan: PlanInputs, convention: CashFlowConvention = TEXTBOOK) 
     The loan finances `debt_share` of the year-0 outlay (capital expenditure plus
     the working capital funded up front), repaid over the projected years. The
     year-0 outlay does not depend on the loan, so there is no circularity.
+    Capital expenditure of later years is paid out of the cash flow, not borrowed.
     """
     n = len(plan.revenue)
     wc = working_capital(plan.revenue, plan.variable_cost, plan.working_capital_policy)
     outlay = plan.initial_capex + wc.increments[0]
-    debt = plan.debt_share * outlay
+    # With nothing to buy and suppliers financing the first year, the outlay is not positive: no loan.
+    debt = plan.debt_share * max(outlay, 0.0)
     equity = outlay - debt
     schedule = amortization_schedule(debt, plan.loan_rate, n)
     interest = [row.interest for row in schedule[1:]]
@@ -217,7 +236,8 @@ def financial_plan(plan: PlanInputs, convention: CashFlowConvention = TEXTBOOK) 
     )
     statement = income_statement(inputs)
     cash_flow = free_cash_flow(
-        inputs, statement, wc, plan.initial_capex, convention=convention, loan_principal=principal
+        inputs, statement, wc, plan.initial_capex, convention=convention, loan_principal=principal,
+        later_capex=plan.capex,
     )
     fcl = cash_flow.free_cash_flow
 
@@ -239,7 +259,11 @@ def financial_plan(plan: PlanInputs, convention: CashFlowConvention = TEXTBOOK) 
         adjustment = 0.0
     last_project = fcl[-1] + adjustment
     last_investor = investor[-1] + adjustment
-    perpetuity = perpetuity_value(last_project, plan.terminal_growth, wacc)
+    terminal_base = last_project
+    if plan.terminal_capex is not None:
+        # Steady state: later years reinvest `terminal_capex`, whatever year n happened to spend.
+        terminal_base += cash_flow.capital_expenditure[-1] - plan.terminal_capex
+    perpetuity = perpetuity_value(terminal_base, plan.terminal_growth, wacc)
     project_flows = [*fcl[:-1], last_project + perpetuity]
     investor_flows = [*investor[:-1], last_investor + perpetuity]
     return FinancialPlan(

@@ -318,3 +318,67 @@ class TestReviewRegressions:
         project = result.cash_flow.free_cash_flow[1]
         assert project == pytest.approx(5.0 - 1.5)
         assert result.investor_cash_flow[1] == pytest.approx(project - 10.0 + 1.5 - 100.0)
+
+
+class TestCapitalExpenditureAfterYearZero:
+    """Replacing assets inside the horizon, and the reinvestment a perpetuity needs."""
+
+    def _plan(self, **changes) -> PlanInputs:
+        from dataclasses import replace
+
+        return replace(TestFinancialPlan()._plan(), **changes)
+
+    def test_later_capex_reduces_the_flow_of_its_own_year_only(self):
+        base = financial_plan(self._plan())
+        n = len(base.cash_flow.free_cash_flow) - 1
+        later = [0.0] * n
+        later[1] = 40.0
+        plan = financial_plan(self._plan(capex=later))
+        difference = [b - a for a, b in zip(plan.cash_flow.free_cash_flow, base.cash_flow.free_cash_flow, strict=True)]
+        assert difference == pytest.approx([0.0, 0.0, 40.0] + [0.0] * (n - 2))
+        assert plan.cash_flow.capital_expenditure == pytest.approx([200.0, 0.0, 40.0] + [0.0] * (n - 2))
+
+    def test_later_capex_is_not_borrowed(self):
+        n = len(TestFinancialPlan()._plan().revenue)
+        assert financial_plan(self._plan(capex=[25.0] * n)).debt == financial_plan(self._plan()).debt
+
+    def test_capex_with_the_wrong_number_of_years_is_rejected(self):
+        with pytest.raises(ValueError, match="one value per projected year"):
+            financial_plan(self._plan(capex=[1.0]))
+
+    def test_terminal_capex_lowers_the_perpetuity_by_its_capitalised_amount(self):
+        base = financial_plan(self._plan())
+        plan = financial_plan(self._plan(terminal_capex=12.0))
+        growth, wacc = 0.02, base.wacc
+        assert plan.wacc == wacc
+        capitalised = 12.0 * (1 + growth) / (wacc - growth)
+        assert base.perpetuity - plan.perpetuity == pytest.approx(capitalised)
+        # year n itself spends nothing here, so only the perpetuity changes
+        assert base.project_flows_with_perpetuity[-1] - plan.project_flows_with_perpetuity[-1] == pytest.approx(capitalised)
+        assert plan.cash_flow.free_cash_flow == base.cash_flow.free_cash_flow
+
+    def test_a_lumpy_last_year_is_paid_once_and_does_not_enter_the_perpetuity(self):
+        n = len(TestFinancialPlan()._plan().revenue)
+        lumpy = [0.0] * (n - 1) + [90.0]
+        smooth = financial_plan(self._plan(terminal_capex=12.0))
+        plan = financial_plan(self._plan(capex=lumpy, terminal_capex=12.0))
+        assert plan.perpetuity == pytest.approx(smooth.perpetuity)
+        assert plan.project_flows_with_perpetuity[-1] == pytest.approx(smooth.project_flows_with_perpetuity[-1] - 90.0)
+
+    def test_without_terminal_capex_the_perpetuity_grows_from_the_flow_of_year_n_as_spent(self):
+        n = len(TestFinancialPlan()._plan().revenue)
+        base = financial_plan(self._plan())
+        plan = financial_plan(self._plan(capex=[0.0] * (n - 1) + [90.0]))
+        growth, wacc = 0.02, base.wacc
+        assert base.perpetuity - plan.perpetuity == pytest.approx(90.0 * (1 + growth) / (wacc - growth))
+
+    def test_no_loan_when_the_year_zero_outlay_is_not_positive(self):
+        """No assets and suppliers financing more than customers owe: there is nothing to borrow for."""
+        policy = WorkingCapitalPolicy(
+            receivable_days=0, receivable_share=0.0, inventory_days=0, payable_days=60, payable_share=1.0
+        )
+        plan = financial_plan(self._plan(initial_capex=0.0, working_capital_policy=policy))
+        assert plan.working_capital.increments[0] < 0
+        assert plan.debt == 0.0
+        assert all(row.interest == 0.0 for row in plan.schedule)
+

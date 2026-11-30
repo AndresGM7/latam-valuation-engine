@@ -1,0 +1,375 @@
+"""From answers about a business model to the inputs of a financial plan.
+
+The questionnaire asks what an entrepreneur can answer (who buys, how many
+could buy, what it sells for, whom it needs to hire, what it has to own, how it
+gets paid) and turns that into the yearly lines of the financial chain in
+`src/core/financiero/`. It descends from the 2016 workshop workbook
+(`workshop_2016.py` is the faithful port); this is the model the project
+recommends, and it differs from the workbook where the workbook is not
+defensible. The differences are listed in `docs/methodology.md`.
+
+Everything is nominal and in the local currency. Years t = 1..n:
+
+    index_t      = (1 + inflation)^(t - 1)                    year 1 is in the prices stated
+    customers_1  = segment x penetration_1
+    customers_t  = min(customers_(t-1) x (1 + growth_t), segment x ceiling)
+    units_t      = min(customers_t x purchases per customer, capacity)
+    price_t      = price x index_t x price factor_t
+    revenue_t    = units_t x price_t
+    variable_t   = revenue_t x variable cost share
+    payroll_t    = sum of headcount x monthly salary x 12 x employer cost factor, x index_t
+    overheads_t  = monthly amounts x 12 x index_t
+    distribution = revenue_t x distribution cost share
+
+Assets are bought in year 0 at quantity x unit cost, depreciated on a straight
+line over their life and replaced, at a cost indexed to inflation, in the year
+their life ends. The perpetuity assumes a yearly reinvestment equal to the
+replacement cost of all assets spread over their lives.
+
+What is uncertain is drawn at random in a simulation (`Draws`): the first-year
+penetration (uniform between the stated bounds, once per iteration), the yearly
+growth of customers and the yearly price factor (triangular), and the days of
+receivables, payables and inventory (integers between the stated bounds, once
+per iteration). `central_draws` gives the single case in the middle.
+
+Penetration, its ceiling and growth are the user's assumptions. No default is
+offered for them: the share of a market that a new business wins is not a
+quantity anyone publishes.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Literal
+
+import numpy as np
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from ..financiero import PlanInputs, WorkingCapitalPolicy
+from .country import ASSET_CLASSES, CountryPack
+from .workshop_2016 import WORKSHOP_2016_TABLES
+
+Area = Literal["production", "admin", "sales"]
+AssetClass = Literal["buildings", "machinery", "furniture", "vehicles", "computers"]
+AREAS: tuple[Area, ...] = ("production", "admin", "sales")
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Market(_Model):
+    """Customer segment and how much of it the business expects to win."""
+
+    segment_size: int = Field(..., gt=0, description="People, households or businesses in the target segment")
+    segment_source: str = Field(..., min_length=3, description="Where the segment size comes from")
+    penetration_year1_min: float = Field(..., ge=0, le=1, description="Lowest share of the segment buying in year 1")
+    penetration_year1_max: float = Field(..., ge=0, le=1, description="Highest share of the segment buying in year 1")
+    penetration_ceiling: float = Field(..., gt=0, le=1, description="Share of the segment never exceeded in the horizon")
+    yearly_growth_min: float = Field(..., gt=-1, description="Lowest yearly growth of customers after year 1")
+    yearly_growth_mode: float = Field(..., gt=-1, description="Most likely yearly growth of customers after year 1")
+    yearly_growth_max: float = Field(..., gt=-1, description="Highest yearly growth of customers after year 1")
+    purchases_per_customer_per_year: float = Field(1.0, gt=0, description="Units bought by one customer in a year")
+    capacity_units_per_year: float | None = Field(None, gt=0, description="Most units the business can deliver in a year")
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Market:
+        if self.penetration_year1_min > self.penetration_year1_max:
+            raise ValueError("penetration_year1_min must not exceed penetration_year1_max")
+        if self.penetration_year1_max > self.penetration_ceiling:
+            raise ValueError("penetration_year1_max must not exceed penetration_ceiling")
+        if not self.yearly_growth_min <= self.yearly_growth_mode <= self.yearly_growth_max:
+            raise ValueError("yearly growth must satisfy min <= mode <= max")
+        return self
+
+
+class Offer(_Model):
+    """Value proposition in numbers: what one unit sells for and what it costs to deliver."""
+
+    price: float = Field(..., gt=0, description="Price of one unit in year 1, net of sales taxes")
+    price_uncertainty: float = Field(0.15, ge=0, lt=1, description="Half-width of the yearly price band (0.15 = +/-15%)")
+    variable_cost_share: float = Field(..., ge=0, le=1, description="Variable cost of one unit as a share of its price")
+
+
+class Asset(_Model):
+    """A key resource the business has to own."""
+
+    name: str = Field(..., min_length=1)
+    asset_class: AssetClass
+    area: Area = "production"
+    quantity: int = Field(..., ge=0)
+    unit_cost: float = Field(..., ge=0, description="Cost of one unit today")
+    useful_life_years: int | None = Field(None, gt=0, description="Overrides the country default for the class")
+
+    @property
+    def cost(self) -> float:
+        return self.quantity * self.unit_cost
+
+
+class Role(_Model):
+    """People the business has to pay. The salary is the gross monthly salary agreed with the employee."""
+
+    title: str = Field(..., min_length=1)
+    area: Area
+    headcount: int = Field(..., ge=0)
+    monthly_salary: float = Field(..., gt=0)
+
+
+class Overheads(_Model):
+    """Recurring costs that do not depend on what is sold, and the cost of the channels."""
+
+    admin_monthly: float = Field(0.0, ge=0, description="Rent, utilities, accounting, software and similar, per month")
+    sales_monthly: float = Field(0.0, ge=0, description="Other selling costs per month")
+    marketing_monthly: float = Field(0.0, ge=0, description="Advertising and communication per month")
+    distribution_cost_share: float = Field(
+        0.0, ge=0, lt=1, description="Commissions, delivery and payment fees as a share of revenue"
+    )
+
+
+class WorkingCapitalTerms(_Model):
+    """How the business gets paid, pays and stocks. Day ranges are (lowest, highest)."""
+
+    credit_sales_share: float = Field(..., ge=0, le=1, description="Share of revenue sold on credit")
+    receivable_days: tuple[int, int]
+    credit_purchases_share: float = Field(..., ge=0, le=1, description="Share of variable cost bought on credit")
+    payable_days: tuple[int, int]
+    inventory_days: tuple[int, int]
+
+    @model_validator(mode="after")
+    def _ranges(self) -> WorkingCapitalTerms:
+        for name in ("receivable_days", "payable_days", "inventory_days"):
+            low, high = getattr(self, name)
+            if not 0 <= low <= high <= 360:
+                raise ValueError(f"{name} must satisfy 0 <= lowest <= highest <= 360")
+        return self
+
+    @classmethod
+    def from_workshop_presets(
+        cls, customer_relation: str, supplier_relation: str, inventory_rotation: str
+    ) -> WorkingCapitalTerms:
+        """Terms the 2016 workshop attached to each kind of customer and supplier relationship.
+
+        They are the workshop author's presets, not measurements. Use them as a
+        starting point when the entrepreneur cannot yet state days.
+        """
+        t = WORKSHOP_2016_TABLES
+        customer, supplier = t.customer_relations[customer_relation], t.supplier_relations[supplier_relation]
+        return cls(
+            credit_sales_share=customer.share,
+            receivable_days=(customer.min_days, customer.max_days),
+            credit_purchases_share=supplier.share,
+            payable_days=(supplier.min_days, supplier.max_days),
+            inventory_days=t.inventory_days[inventory_rotation],
+        )
+
+
+class Financing(_Model):
+    debt_share: float = Field(..., ge=0, lt=1, description="Share of the initial outlay financed with a loan")
+    loan_rate: float = Field(..., ge=0, lt=5, description="Effective annual rate of the loan, nominal, local currency")
+    required_return: float = Field(
+        ..., gt=0, lt=5, description="Yearly return the owners require, nominal, local currency"
+    )
+
+
+class Questionnaire(_Model):
+    """Answers of one business. Money is in the currency of `country`, in today's prices."""
+
+    business_name: str = Field(..., min_length=1)
+    country: str = Field(..., min_length=2, max_length=2, description="ISO 3166-1 alpha-2 code with a country pack")
+    horizon_years: int = Field(5, ge=3, le=10)
+    market: Market
+    offer: Offer
+    assets: list[Asset] = []
+    staff: list[Role] = []
+    overheads: Overheads = Overheads()
+    working_capital: WorkingCapitalTerms
+    financing: Financing
+    industry: str | None = Field(None, description="Damodaran industry name, used only for reference checks")
+    reference_sector: str | None = Field(
+        None, description="Key of the country's sales-per-business reference to compare first-year revenue with"
+    )
+    inflation: float | None = Field(None, gt=-0.5, lt=5, description="Overrides the country's expected inflation")
+    tax_rate: float | None = Field(None, ge=0, lt=1, description="Overrides the country's corporate tax rate")
+    employer_cost_factor: float | None = Field(None, ge=1, lt=3, description="Overrides the country's factor")
+    terminal_growth: float | None = Field(
+        None, gt=-0.5, lt=5, description="Growth after the horizon; default: inflation (no real growth)"
+    )
+
+
+@dataclass(frozen=True)
+class Assumptions:
+    """The country parameters actually used, after the questionnaire's overrides."""
+
+    inflation: float
+    tax_rate: float
+    employer_cost_factor: float
+    terminal_growth: float
+    useful_life: dict[str, int]
+
+
+def resolve_assumptions(q: Questionnaire, pack: CountryPack) -> Assumptions:
+    inflation = pack.expected_inflation.value if q.inflation is None else q.inflation
+    return Assumptions(
+        inflation=inflation,
+        tax_rate=pack.corporate_tax_rate.value if q.tax_rate is None else q.tax_rate,
+        employer_cost_factor=(
+            pack.employer_cost_factor.value if q.employer_cost_factor is None else q.employer_cost_factor
+        ),
+        terminal_growth=inflation if q.terminal_growth is None else q.terminal_growth,
+        useful_life={c: int(round(pack.depreciation_years[c].value)) for c in ASSET_CLASSES},
+    )
+
+
+@dataclass(frozen=True)
+class Draws:
+    """One realisation of what the questionnaire leaves uncertain."""
+
+    penetration_year1: float
+    growth: Sequence[float]
+    price_factor: Sequence[float]
+    receivable_days: int
+    payable_days: int
+    inventory_days: int
+
+
+def central_draws(q: Questionnaire) -> Draws:
+    """The case in the middle: midpoint penetration and days, most likely growth, stated price."""
+    m, w, n = q.market, q.working_capital, q.horizon_years
+
+    def middle(bounds: tuple[int, int]) -> int:
+        return int(round((bounds[0] + bounds[1]) / 2))
+
+    return Draws(
+        penetration_year1=(m.penetration_year1_min + m.penetration_year1_max) / 2,
+        growth=[m.yearly_growth_mode] * (n - 1),
+        price_factor=[1.0] * n,
+        receivable_days=middle(w.receivable_days),
+        payable_days=middle(w.payable_days),
+        inventory_days=middle(w.inventory_days),
+    )
+
+
+def sample_draws(q: Questionnaire, rng: np.random.Generator) -> Draws:
+    m, w, n = q.market, q.working_capital, q.horizon_years
+    band = q.offer.price_uncertainty
+
+    def triangular(low: float, mode: float, high: float, size: int) -> list[float]:
+        if low == high:
+            return [mode] * size
+        return [float(x) for x in rng.triangular(low, mode, high, size=size)]
+
+    def days(bounds: tuple[int, int]) -> int:
+        return int(rng.integers(bounds[0], bounds[1], endpoint=True))
+
+    return Draws(
+        penetration_year1=float(rng.uniform(m.penetration_year1_min, m.penetration_year1_max)),
+        growth=triangular(m.yearly_growth_min, m.yearly_growth_mode, m.yearly_growth_max, n - 1),
+        price_factor=triangular(1.0 - band, 1.0, 1.0 + band, n),
+        receivable_days=days(w.receivable_days),
+        payable_days=days(w.payable_days),
+        inventory_days=days(w.inventory_days),
+    )
+
+
+def units_sold(q: Questionnaire, draws: Draws) -> list[float]:
+    """Units per year: customers grow from the first-year penetration up to the ceiling; capacity caps units."""
+    m = q.market
+    ceiling = m.segment_size * m.penetration_ceiling
+    customers = [min(m.segment_size * draws.penetration_year1, ceiling)]
+    for growth in draws.growth:
+        customers.append(min(customers[-1] * (1.0 + growth), ceiling))
+    units = [c * m.purchases_per_customer_per_year for c in customers]
+    if m.capacity_units_per_year is not None:
+        units = [min(u, m.capacity_units_per_year) for u in units]
+    return units
+
+
+@dataclass(frozen=True)
+class AssetSchedule:
+    """Depreciation by area and year, replacements by year, and the reinvestment a perpetuity needs."""
+
+    initial_capex: float
+    depreciation: dict[str, list[float]]
+    replacements: list[float]
+    terminal_capex: float
+
+
+def asset_schedule(q: Questionnaire, a: Assumptions) -> AssetSchedule:
+    n = q.horizon_years
+    depreciation = {area: [0.0] * n for area in AREAS}
+    replacements = [0.0] * n
+    terminal = 0.0
+    for asset in q.assets:
+        life = asset.useful_life_years or a.useful_life[asset.asset_class]
+        basis = asset.cost
+        for year in range(1, n + 1):
+            depreciation[asset.area][year - 1] += basis / life
+            if year % life == 0:
+                # The life ends this year: buy the replacement at today's cost indexed `year` years.
+                basis = asset.cost * (1.0 + a.inflation) ** year
+                replacements[year - 1] += basis
+        terminal += asset.cost * (1.0 + a.inflation) ** n / life
+    return AssetSchedule(
+        initial_capex=float(sum(asset.cost for asset in q.assets)),
+        depreciation=depreciation,
+        replacements=replacements,
+        terminal_capex=terminal,
+    )
+
+
+def annual_payroll(q: Questionnaire, a: Assumptions) -> dict[str, float]:
+    """First-year cost of the staff of each area, employer charges included."""
+    return {
+        area: sum(r.headcount * r.monthly_salary for r in q.staff if r.area == area) * 12.0 * a.employer_cost_factor
+        for area in AREAS
+    }
+
+
+def plan_inputs(q: Questionnaire, pack: CountryPack, draws: Draws) -> PlanInputs:
+    """Turn the answers and one realisation of the uncertain quantities into the inputs of the chain."""
+    n = q.horizon_years
+    if len(draws.growth) != n - 1 or len(draws.price_factor) != n:
+        raise ValueError(f"draws need {n - 1} growth rates and {n} price factors")
+    a = resolve_assumptions(q, pack)
+    index = [(1.0 + a.inflation) ** t for t in range(n)]
+
+    units = units_sold(q, draws)
+    price = [q.offer.price * i * f for i, f in zip(index, draws.price_factor, strict=True)]
+    revenue = [u * p for u, p in zip(units, price, strict=True)]
+    payroll = annual_payroll(q, a)
+    assets = asset_schedule(q, a)
+    o, w = q.overheads, q.working_capital
+
+    def indexed(amount: float) -> list[float]:
+        return [amount * i for i in index]
+
+    return PlanInputs(
+        revenue=revenue,
+        variable_cost=[r * q.offer.variable_cost_share for r in revenue],
+        production_salaries=indexed(payroll["production"]),
+        production_depreciation=assets.depreciation["production"],
+        admin_salaries=indexed(payroll["admin"]),
+        admin_depreciation=assets.depreciation["admin"],
+        other_admin_expenses=indexed(o.admin_monthly * 12.0),
+        sales_salaries=indexed(payroll["sales"]),
+        distribution_channels=[r * o.distribution_cost_share for r in revenue],
+        communication_channels=indexed(o.marketing_monthly * 12.0),
+        sales_depreciation=assets.depreciation["sales"],
+        other_sales_expenses=indexed(o.sales_monthly * 12.0),
+        tax_rate=[a.tax_rate] * n,
+        working_capital_policy=WorkingCapitalPolicy(
+            receivable_days=draws.receivable_days,
+            receivable_share=w.credit_sales_share,
+            inventory_days=draws.inventory_days,
+            payable_days=draws.payable_days,
+            payable_share=w.credit_purchases_share,
+        ),
+        initial_capex=assets.initial_capex,
+        debt_share=q.financing.debt_share,
+        loan_rate=q.financing.loan_rate,
+        cost_of_equity=q.financing.required_return,
+        terminal_growth=a.terminal_growth,
+        capex=assets.replacements,
+        terminal_capex=assets.terminal_capex,
+    )
