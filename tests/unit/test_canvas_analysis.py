@@ -165,6 +165,34 @@ class TestChecks:
         assert rate == pytest.approx(expected, rel=1e-9)
         assert "1.00" in basis
 
+    def test_market_required_return_without_a_loan_uses_the_unlevered_beta(self):
+        defaults = DEFAULTS_2026[Country.COLOMBIA]
+        expected = (1 + (defaults.risk_free_rate_pct + defaults.equity_risk_premium_pct) / 100) * 1.10 / 1.02 - 1
+        rate, _ = market_required_return(Q, resolve_assumptions(Q, PACK), debt_share=0.0)
+        assert rate == pytest.approx(expected, rel=1e-9)
+        levered, _ = market_required_return(Q, resolve_assumptions(Q, PACK))
+        assert levered > rate
+
+    def test_the_market_check_of_a_plan_that_takes_no_loan_does_not_lever_the_beta(self):
+        terms = WorkingCapitalTerms(
+            credit_sales_share=0.0, receivable_days=(0, 0), credit_purchases_share=1.0,
+            payable_days=(60, 60), inventory_days=(0, 0),
+        )
+        q = make_questionnaire(assets=[], working_capital=terms)
+        e = evaluate(q, PACK, iterations=0)
+        unlevered, _ = market_required_return(q, resolve_assumptions(q, PACK), debt_share=0.0)
+        check = next(c for c in e.checks if c.code == "required_return_vs_market")
+        assert e.metrics["debt"] == 0.0 and f"{unlevered:.1%}" in check.message
+
+    def test_a_published_tax_schedule_that_is_not_applied_is_reported(self):
+        pack = make_pack(corporate_tax_schedule={2027: assumed(0.25, "ratio")})
+        check = next(c for c in evaluate(Q, pack, iterations=0).checks if c.code == "tax_schedule_not_applied")
+        assert check.level == "context" and "25.0% from 2027" in check.message and "`first_year`" in check.message
+        applied = evaluate(make_questionnaire(first_year=2026), pack, iterations=0)
+        assert "tax_schedule_not_applied" not in codes(applied)
+        assert "corporate_tax_schedule.2027" in {entry.name for entry in applied.ledger}
+        assert "tax_schedule_not_applied" not in codes(BASE)
+
     def test_required_return_below_the_market_reference_is_noticed(self):
         low = make_questionnaire(financing=Q.financing.model_copy(update={"required_return": 0.20}))
         assert codes(evaluate(low, PACK, iterations=0))["required_return_vs_market"] == "notice"

@@ -39,6 +39,7 @@ quantity anyone publishes.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
@@ -192,6 +193,9 @@ class Questionnaire(_Model):
     business_name: str = Field(..., min_length=1)
     country: str = Field(..., min_length=2, max_length=2, description="ISO 3166-1 alpha-2 code with a country pack")
     horizon_years: int = Field(5, ge=3, le=10)
+    first_year: int | None = Field(
+        None, ge=2000, le=2100, description="Calendar year of year 1; applies a country's published tax schedule"
+    )
     market: Market
     offer: Offer
     assets: list[Asset] = []
@@ -216,22 +220,30 @@ class Assumptions:
     """The country parameters actually used, after the questionnaire's overrides."""
 
     inflation: float
-    tax_rate: float
+    tax_rates: list[float]
     employer_cost_factor: float
     terminal_growth: float
     useful_life: dict[str, int]
+
+    @property
+    def tax_rate(self) -> float:
+        """Rate of year 1, the one the cost of capital uses."""
+        return self.tax_rates[0]
 
 
 def resolve_assumptions(q: Questionnaire, pack: CountryPack) -> Assumptions:
     inflation = pack.expected_inflation.value if q.inflation is None else q.inflation
     return Assumptions(
         inflation=inflation,
-        tax_rate=pack.corporate_tax_rate.value if q.tax_rate is None else q.tax_rate,
+        tax_rates=(
+            pack.tax_rates(q.first_year, q.horizon_years) if q.tax_rate is None else [q.tax_rate] * q.horizon_years
+        ),
         employer_cost_factor=(
             pack.employer_cost_factor.value if q.employer_cost_factor is None else q.employer_cost_factor
         ),
         terminal_growth=inflation if q.terminal_growth is None else q.terminal_growth,
-        useful_life={c: int(round(pack.depreciation_years[c].value)) for c in ASSET_CLASSES},
+        # Whole years, rounded up: a life from a tax ceiling must not deduct more than the ceiling allows.
+        useful_life={c: math.ceil(pack.depreciation_years[c].value - 1e-9) for c in ASSET_CLASSES},
     )
 
 
@@ -371,7 +383,7 @@ def plan_inputs(q: Questionnaire, pack: CountryPack, draws: Draws) -> PlanInputs
         communication_channels=indexed(o.marketing_monthly * 12.0),
         sales_depreciation=assets.depreciation["sales"],
         other_sales_expenses=indexed(o.sales_monthly * 12.0),
-        tax_rate=[a.tax_rate] * n,
+        tax_rate=list(a.tax_rates),
         working_capital_policy=WorkingCapitalPolicy(
             receivable_days=draws.receivable_days,
             receivable_share=w.credit_sales_share,

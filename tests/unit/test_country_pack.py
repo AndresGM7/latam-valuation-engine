@@ -88,3 +88,42 @@ class TestShippedPacks:
 
 def test_six_latin_american_packs_are_shipped():
     assert SHIPPED == ["AR", "BR", "CL", "CO", "MX", "PE"]
+
+
+class TestTaxSchedule:
+    PACK = make_pack(corporate_tax_schedule={2027: assumed(0.25, "ratio"), 2029: assumed(0.20, "ratio")})
+
+    def test_without_a_first_year_the_general_rate_applies_to_every_year(self):
+        assert self.PACK.tax_rates(None, 3) == [0.30, 0.30, 0.30]
+
+    def test_without_a_schedule_the_general_rate_applies_whatever_the_first_year(self):
+        assert make_pack().tax_rates(2027, 2) == [0.30, 0.30]
+
+    def test_each_year_takes_the_latest_scheduled_rate_not_after_it(self):
+        # 2026 is before the schedule: general rate; 2027 and 2028: 25%; 2029 onwards: 20%
+        assert self.PACK.tax_rates(2026, 5) == [0.30, 0.25, 0.25, 0.20, 0.20]
+
+    def test_a_scheduled_rate_outside_zero_to_one_is_rejected(self):
+        with pytest.raises(ValidationError, match="corporate_tax_schedule"):
+            make_pack(corporate_tax_schedule={2027: assumed(25.0, "ratio")})
+
+
+class TestShippedSpecifics:
+    def test_chile_applies_the_legislated_schedule_when_the_first_year_is_known(self):
+        chile = load_country_pack("CL")
+        assert chile.tax_rates(2026, 5) == [0.27, 0.255, 0.24, 0.23, 0.23]
+        assert chile.tax_rates(2030, 3) == [0.23, 0.23, 0.23]
+        assert chile.tax_rates(None, 3) == [0.27, 0.27, 0.27]
+
+    def test_a_loan_rate_reference_exists_only_where_the_source_states_an_effective_annual_rate(self):
+        offered = {code for code in SHIPPED if load_country_pack(code).small_business_lending_rate is not None}
+        assert offered == {"CO", "PE"}
+        for code in offered:
+            assert "effective" in load_country_pack(code).small_business_lending_rate.unit
+        for code in set(SHIPPED) - offered:
+            assert any("No loan-rate reference" in note for note in load_country_pack(code).notes), code
+
+    def test_colombia_uses_the_lowest_certified_line(self):
+        colombia = load_country_pack("CO").small_business_lending_rate
+        assert colombia.value == 0.2258
+        assert all(text in colombia.note for text in ("28.23%", "39.91%", "58.96%"))

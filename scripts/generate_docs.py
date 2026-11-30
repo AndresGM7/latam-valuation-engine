@@ -704,7 +704,7 @@ def questionnaire_example_uncertainty() -> str:
         f"| Share of cases with a positive value | {percent(s['share_npv_positive'])} "
         f"(95% interval {percent(s['share_npv_positive_interval'][0])} to "
         f"{percent(s['share_npv_positive_interval'][1])}) |",
-        f"| Share of cases in which the owners earn their required return | {percent(s['share_owners_npv_positive'])} |",
+        f"| Share of cases in which the owners earn more than their required return | {percent(s['share_owners_npv_positive'])} |",
         "",
         "| Driver, one at a time | Low | High | Net present value at low | at high |",
         "|---|---:|---:|---:|---:|",

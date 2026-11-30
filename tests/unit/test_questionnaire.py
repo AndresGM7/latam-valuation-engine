@@ -162,6 +162,28 @@ class TestOverrides:
         assert a.useful_life == {"buildings": 20, "machinery": 10, "furniture": 10, "vehicles": 5, "computers": 2}
 
 
+class TestTaxScheduleAndLives:
+    SCHEDULED = make_pack(corporate_tax_schedule={2027: assumed(0.25, "ratio"), 2029: assumed(0.20, "ratio")})
+
+    def test_first_year_applies_the_schedule_year_by_year(self):
+        q = make_questionnaire(first_year=2026)
+        assert plan_inputs(q, self.SCHEDULED, CENTRAL).tax_rate == [0.30, 0.25, 0.25, 0.20]
+        assert resolve_assumptions(q, self.SCHEDULED).tax_rate == 0.30
+
+    def test_without_a_first_year_the_schedule_is_not_applied(self):
+        assert plan_inputs(Q, self.SCHEDULED, CENTRAL).tax_rate == [0.30] * 4
+
+    def test_a_tax_rate_set_in_the_questionnaire_wins_over_the_schedule(self):
+        q = make_questionnaire(first_year=2026, tax_rate=0.10)
+        assert plan_inputs(q, self.SCHEDULED, CENTRAL).tax_rate == [0.10] * 4
+
+    def test_a_life_from_a_tax_ceiling_is_rounded_up_to_whole_years(self):
+        """30% a year is 3.33 years: three years would deduct more than the ceiling allows."""
+        lives = {**PACK.depreciation_years, "computers": assumed(3.33, "years"), "vehicles": assumed(4.0, "years")}
+        a = resolve_assumptions(Q, make_pack(depreciation_years=lives))
+        assert a.useful_life["computers"] == 4 and a.useful_life["vehicles"] == 4
+
+
 class TestSampling:
     def test_every_draw_lies_inside_the_stated_bounds(self):
         rng = np.random.default_rng(7)

@@ -94,18 +94,7 @@ depreciation_years:
     source: mx_lisr_dof_2013
     locator: 'Article 34, section VII: 30% for personal computers'
     as_of: 2013-12-11
-    note: "Maximum yearly tax rate of 30%; the model rounds the life to 3 years."
-
-small_business_lending_rate:
-  value: 0.153
-  unit: ratio per year
-  kind: fact
-  source: mx_banxico_informe_pymes_2025
-  locator: 'Balance-weighted average interest rate of loans to small and medium firms'
-  as_of: 2025-12-31
-  note: >-
-    Balance-weighted average of loans to small and medium firms granted in 2025 by banks and regulated
-    lenders. The source does not say whether the rate is effective; no 2026 figure was found.
+    note: "Maximum yearly tax rate of 30%; the model rounds the life up to 4 years so as not to deduct more than the ceiling."
 
 survival:
   1:
@@ -158,5 +147,9 @@ sales_per_business:
       number, all sectors, 2023 pesos. Preliminary census results.
 
 notes:
+  - >-
+    No loan-rate reference is included. The central bank reports a balance-weighted average rate of 15.3% for
+    loans to small and medium firms granted in 2025, but does not say that it is effective annual, which is
+    what the questionnaire asks for.
   - "Tax depreciation rates are ceilings for the tax deduction; they are used here as default useful lives."
   - "The census tables of income by sector and size could not be read automatically, so only the all-sector reference is included."

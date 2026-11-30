@@ -9,7 +9,8 @@ negative.
 Two questions are answered with a present value, which always exists, rather
 than with a rate of return, which may not: "is the project worth more than it
 costs at the cost of capital" (net present value of the project flows) and "do
-the owners earn their required return" (`owners_net_present_value`). A rate of
+the owners earn more than the return they require" (`owners_net_present_value`
+above zero). A rate of
 return of the project is kept only when the plan has exactly one between -99%
 and 1,000% (see `src/core/valuation/irr.py`); the summary says in what share of
 the iterations that happened.

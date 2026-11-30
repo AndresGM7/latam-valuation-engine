@@ -662,13 +662,6 @@
           "source": "br_ibge_ipca",
           "as_of": "2026-10-31"
         },
-        "small_business_lending_rate": {
-          "value": 0.1899,
-          "unit": "ratio per year",
-          "kind": "fact",
-          "source": "br_bcb_sgs_29975",
-          "as_of": "2026-10-01"
-        },
         "survival.1": {
           "value": 0.762,
           "unit": "share",
@@ -741,6 +734,34 @@
           "source": "cl_labour_charges",
           "as_of": null
         },
+        "corporate_tax_schedule.2026": {
+          "value": 0.27,
+          "unit": "ratio",
+          "kind": "fact",
+          "source": "cl_ley_21850",
+          "as_of": "2026-10-17"
+        },
+        "corporate_tax_schedule.2027": {
+          "value": 0.255,
+          "unit": "ratio",
+          "kind": "fact",
+          "source": "cl_ley_21850",
+          "as_of": "2026-10-17"
+        },
+        "corporate_tax_schedule.2028": {
+          "value": 0.24,
+          "unit": "ratio",
+          "kind": "fact",
+          "source": "cl_ley_21850",
+          "as_of": "2026-10-17"
+        },
+        "corporate_tax_schedule.2029": {
+          "value": 0.23,
+          "unit": "ratio",
+          "kind": "fact",
+          "source": "cl_ley_21850",
+          "as_of": "2026-10-17"
+        },
         "depreciation_years.buildings": {
           "value": 50.0,
           "unit": "years",
@@ -782,13 +803,6 @@
           "kind": "fact",
           "source": "cl_ine_ipc_oct2026",
           "as_of": "2026-10-31"
-        },
-        "small_business_lending_rate": {
-          "value": 0.2012,
-          "unit": "ratio per year",
-          "kind": "fact",
-          "source": "cl_cmf_interes_corriente_nov2026",
-          "as_of": "2026-11-14"
         },
         "survival.1": {
           "value": 0.852,
@@ -1010,13 +1024,6 @@
           "kind": "fact",
           "source": "mx_banxico_cp151",
           "as_of": "2026-10-31"
-        },
-        "small_business_lending_rate": {
-          "value": 0.153,
-          "unit": "ratio per year",
-          "kind": "fact",
-          "source": "mx_banxico_informe_pymes_2025",
-          "as_of": "2025-12-31"
         },
         "survival.1": {
           "value": 0.6908,

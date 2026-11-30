@@ -34,6 +34,7 @@ class CountryPack(BaseModel):
     reviewed: date
     minimum_wage_monthly: Datum
     corporate_tax_rate: Datum
+    corporate_tax_schedule: dict[int, Datum] = {}
     expected_inflation: Datum
     latest_inflation: Datum | None = None
     employer_cost_factor: Datum
@@ -50,6 +51,8 @@ class CountryPack(BaseModel):
             raise ValueError(f"depreciation_years lacks {sorted(missing)}")
         if not 0 <= self.corporate_tax_rate.value < 1:
             raise ValueError("corporate_tax_rate must be a ratio between 0 and 1")
+        if any(not 0 <= d.value < 1 for d in self.corporate_tax_schedule.values()):
+            raise ValueError("corporate_tax_schedule must hold ratios between 0 and 1")
         if not -0.5 < self.expected_inflation.value < 5:
             raise ValueError("expected_inflation must be a ratio (0.03 = 3%)")
         if self.employer_cost_factor.value < 1:
@@ -74,6 +77,7 @@ class CountryPack(BaseModel):
             "expected_inflation": self.expected_inflation,
             "employer_cost_factor": self.employer_cost_factor,
         }
+        flat.update({f"corporate_tax_schedule.{k}": v for k, v in self.corporate_tax_schedule.items()})
         flat.update({f"depreciation_years.{k}": v for k, v in self.depreciation_years.items()})
         if self.latest_inflation is not None:
             flat["latest_inflation"] = self.latest_inflation
@@ -85,6 +89,22 @@ class CountryPack(BaseModel):
 
     def source_ids(self) -> set[str]:
         return {d.source for d in self.data().values() if d.source}
+
+    def tax_rates(self, first_year: int | None, years: int) -> list[float]:
+        """Corporate tax rate of each projected year.
+
+        Without a calendar year for year 1, or without a published schedule, the
+        general rate applies to every year. With both, each year takes the rate
+        the schedule sets for it: the latest entry not after that year, and the
+        general rate for years before the first entry.
+        """
+        if first_year is None or not self.corporate_tax_schedule:
+            return [self.corporate_tax_rate.value] * years
+        rates = []
+        for year in range(first_year, first_year + years):
+            known = [y for y in self.corporate_tax_schedule if y <= year]
+            rates.append(self.corporate_tax_schedule[max(known)].value if known else self.corporate_tax_rate.value)
+        return rates
 
     def survival_curve(self, years: int) -> list[float] | None:
         """Share of new firms alive at the end of years 1..`years`, or None when the pack has no data.

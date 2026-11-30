@@ -57,7 +57,7 @@ ceiling. Units are customers times purchases per customer, capped by capacity.
   the last projected year.
 - **Range.** A simulation of the uncertain quantities: percentiles of the net
   present value, the share of cases with a positive value and the share in which
-  the owners earn the return they require. The owners' value discounts what
+  the owners earn more than the return they require. The owners' value discounts what
   they put in and take out at their required return, and capitalises the flows
   after the horizon at that same return, once the loan is repaid.
 - **Sensitivity.** How far the net present value moves when one driver goes from
@@ -83,8 +83,8 @@ ceiling. Units are customers times purchases per customer, capped by capacity.
 The survival-weighted value multiplies the flow of each year by the share of new
 firms still alive at that age, with nothing recovered from a firm that closed.
 After the horizon firms are assumed to keep closing at the yearly rate of the
-last projected year, which is more than mature firms do, so the figure is
-conservative. It is shown next to the plain net present value and never
+last projected year, which is more than mature firms do; for a plan whose later
+flows are positive that makes the figure conservative. It is shown next to the plain net present value and never
 replaces it. If the
 return the owners require already carries the risk of failure, using both counts
 that risk twice.
@@ -98,10 +98,10 @@ one file.
 | Country | Currency | Minimum wage, month | Corporate tax | Inflation used | Latest inflation | Employer cost factor | Lives: buildings / machinery / furniture / vehicles / computers | Small-business loan rate | New firms alive at 5 years |
 |---|---|---|---|---|---|---|---|---|---|
 | Argentina | ARS | 398,800 | 25.0% | 33.1% (a) | 33.10% (Oct 2026) | 1.3433 (a) | 50 / 10 (a) / 10 (a) / 5 (a) / 3 (a) | n/a | no official figure found |
-| Brazil | BRL | 1,621 | 34.0% (a) | 3.0% | 4.63% (Oct 2026) | 1.4611 (a) | 25 / 10 / 10 / 5 / 5 | 18.99% | 37.3% |
-| Chile | CLP | 553,553 | 27.0% | 3.0% (a) | 4.50% (Oct 2026) | 1.0680 (a) | 50 / 15 / 7 / 7 / 6 | 20.12% | 49.4% |
+| Brazil | BRL | 1,621 | 34.0% (a) | 3.0% | 4.63% (Oct 2026) | 1.4611 (a) | 25 / 10 / 10 / 5 / 5 | n/a | 37.3% |
+| Chile | CLP | 553,553 | 27.0% | 3.0% (a) | 4.50% (Oct 2026) | 1.0680 (a) | 50 / 15 / 7 / 7 / 6 | n/a | 49.4% |
 | Colombia | COP | 1,750,905 | 35.0% | 3.0% | 6.30% (Oct 2026) | 1.3301 (a) | 45 / 10 / 10 / 10 / 5 | 22.58% | 33.5% |
-| Mexico | MXN | 9,577.22 | 30.0% | 3.0% | 3.75% (Oct 2026) | 1.2924 (a) | 20 / 10 / 10 / 4 / 3.33 | 15.30% | 35.7% |
+| Mexico | MXN | 9,577.22 | 30.0% | 3.0% | 3.75% (Oct 2026) | 1.2924 (a) | 20 / 10 / 10 / 4 / 3.33 | n/a | 35.7% |
 | Peru | PEN | 1,230 | 29.5% | 2.0% (a) | 5.25% (Oct 2026) | 1.3547 (a) | 20 / 10 / 10 / 5 / 4 | 19.24% | no official figure found |
 
 (a) marks an assumption: a figure built or chosen by this project, with its reasoning in the country file. Everything else is a fact with source, locator and date in `data/countries/` and `data/sources/sources.yaml`. Country files reviewed on 2026-11-30.
@@ -112,6 +112,9 @@ How to read these defaults:
 - **Corporate tax** is the general rate. Every one of these countries has a
   simplified regime for small businesses with lower or different taxes; none is
   modelled. The general rate overstates the tax of a business that qualifies.
+  Chile has legislated a rate that falls every year until 2029; it is applied
+  year by year when the questionnaire states the calendar year of its first
+  year (`first_year`), and the output says so when it does not.
 - **Inflation used** is the central bank's target where there is one. The latest
   reading is shown because in several countries it is far from the target.
   Argentina has no target; its latest reading is a placeholder to be replaced.
@@ -121,11 +124,14 @@ How to read these defaults:
   average. Chile's is low because Chile has no mandatory year-end bonus and its
   employer pension contribution is recent.
 - **Lives** are the tax authority's depreciation rates expressed as years. They
-  are ceilings for the tax deduction, used here as default useful lives.
-- **Small-business loan rate** is the lowest of the published lines that each
-  country file lists for small firms, so that a notice means the plan borrows
-  below all of those. Argentina has none: its published rate is nominal and
-  the questionnaire asks for an effective rate.
+  are ceilings for the tax deduction, used here as default useful lives and
+  rounded up to whole years.
+- **Small-business loan rate** is offered only where an official source
+  publishes it as an effective annual rate, which is what the questionnaire
+  asks for: Colombia and Peru. It is the lowest of the lines the country file
+  lists for small firms, so that a notice means the plan borrows below all of
+  those. The other country files quote what is published and say why it is not
+  compared.
 - **Survival** is defined differently in each country (formal firms, employer
   firms, establishments), and the cohorts are of different years. It is not
   comparable across countries.
@@ -171,7 +177,7 @@ Amounts in COP, nominal. Engine output for the answers in `examples/questionnair
 | 95th percentile | 372,096,618 |
 | Mean | 160,538,514 |
 | Share of cases with a positive value | 77.5% (95% interval 75.7% to 79.3%) |
-| Share of cases in which the owners earn their required return | 75.3% |
+| Share of cases in which the owners earn more than their required return | 75.3% |
 
 | Driver, one at a time | Low | High | Net present value at low | at high |
 |---|---:|---:|---:|---:|

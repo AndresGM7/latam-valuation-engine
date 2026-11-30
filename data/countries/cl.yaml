@@ -22,8 +22,38 @@ corporate_tax_rate:
   as_of: 2026-10-17
   note: >-
     General first-category rate for commercial year 2026. The same law sets 25.5% for 2027, 24% for 2028
-    and 23% from 2029, so a five-year plan may override this rate. Small firms in the Pro Pyme regime pay
-    12.5% in 2025-2027; not modelled.
+    and 23% from 2029 (see corporate_tax_schedule, applied when the questionnaire states its first year).
+    Small firms in the Pro Pyme regime pay 12.5% in 2025-2027; not modelled.
+
+corporate_tax_schedule:
+  2026:
+    value: 0.27
+    unit: ratio
+    kind: fact
+    source: cl_ley_21850
+    locator: 'Sixth transitional article, letter a): commercial year 2026'
+    as_of: 2026-10-17
+  2027:
+    value: 0.255
+    unit: ratio
+    kind: fact
+    source: cl_ley_21850
+    locator: 'Sixth transitional article, letter b): commercial year 2027'
+    as_of: 2026-10-17
+  2028:
+    value: 0.24
+    unit: ratio
+    kind: fact
+    source: cl_ley_21850
+    locator: 'Sixth transitional article, letter c): commercial year 2028'
+    as_of: 2026-10-17
+  2029:
+    value: 0.23
+    unit: ratio
+    kind: fact
+    source: cl_ley_21850
+    locator: 'Sixth transitional article, letter d): from commercial year 2029'
+    as_of: 2026-10-17
 
 expected_inflation:
   value: 0.03
@@ -90,17 +120,6 @@ depreciation_years:
     locator: 'Item 23, computer systems, computers and peripherals: normal life 6'
     as_of: 2026-11-30
 
-small_business_lending_rate:
-  value: 0.2012
-  unit: ratio per year
-  kind: fact
-  source: cl_cmf_interes_corriente_nov2026
-  locator: 'Non-indexed operations in pesos of 90 days or more, above 200 UF and up to 5,000 UF'
-  as_of: 2026-11-14
-  note: >-
-    Interés corriente for all credit operations of that size, not only business loans; it is replaced
-    with each new certificate. Loans above 50 UF and up to 200 UF: 29.15%.
-
 survival:
   1:
     value: 0.852
@@ -140,5 +159,10 @@ survival:
     as_of: 2013-12-31
 
 notes:
+  - >-
+    No loan-rate reference is included. The financial regulator certifies an interés corriente of 20.12% a
+    year for peso operations of 90 days or more between 200 and 5,000 UF (14 November 2026) and 29.15% between
+    50 and 200 UF, but the certificate does not say that the rate is effective annual, which is what the
+    questionnaire asks for.
   - "Useful lives are the normal lives of the tax authority's table; the same table gives shorter accelerated lives."
   - "The tax authority publishes sales by sector and size in UF; they are not included because the conversion to pesos is not wired yet."

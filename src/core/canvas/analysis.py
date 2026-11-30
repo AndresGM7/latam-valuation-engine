@@ -176,12 +176,16 @@ def survival_weighted_npv(plan: FinancialPlan, survival: list[float], terminal_g
     return net_present_value(wacc, weighted)
 
 
-def market_required_return(q: Questionnaire, a: Assumptions) -> tuple[float, str] | None:
+def market_required_return(
+    q: Questionnaire, a: Assumptions, debt_share: float | None = None
+) -> tuple[float, str] | None:
     """Cost of equity of a diversified investor, in local currency, for this industry and leverage.
 
-    Risk-free rate plus the industry beta, relevered at the plan's debt share and
-    tax rate, times the country's total equity risk premium (Damodaran), in US
-    dollars, restated in local currency with the inflation differential. An owner with most of their wealth in one
+    Risk-free rate plus the industry beta, relevered at `debt_share` (the share
+    asked for in the questionnaire unless another is given, such as zero when no
+    loan is taken) and the plan's tax rate, times the country's total equity
+    risk premium (Damodaran), in US dollars, restated in local currency with the
+    inflation differential. An owner with most of their wealth in one
     business usually requires more. None when the country has no premium on file.
     """
     try:
@@ -193,7 +197,7 @@ def market_required_return(q: Questionnaire, a: Assumptions) -> tuple[float, str
     known = q.industry in INDUSTRY_BETAS
     beta = INDUSTRY_BETAS[q.industry].unlevered_beta if known else 1.0
     defaults = DEFAULTS_2026[country]
-    debt = q.financing.debt_share
+    debt = q.financing.debt_share if debt_share is None else debt_share
     levered = relever_beta(beta, debt / (1.0 - debt), a.tax_rate * 100.0)
     usd = defaults.risk_free_rate_pct + levered * defaults.equity_risk_premium_pct
     local = convert_rate_between_currencies(usd, USD_EXPECTED_INFLATION * 100.0, a.inflation * 100.0)
@@ -367,7 +371,17 @@ def _checks(
             _reference(latest),
         ))
 
-    market = market_required_return(q, a)
+    schedule = pack.corporate_tax_schedule
+    if schedule and q.first_year is None and q.tax_rate is None:
+        listed = ", ".join(f"{d.value:.1%} from {year}" for year, d in sorted(schedule.items()))
+        checks.append(Check(
+            "tax_schedule_not_applied", "context",
+            f"{pack.name} has published a general tax rate that changes over the coming years ({listed}). The plan "
+            f"uses {a.tax_rate:.1%} for every year; state `first_year` to apply the schedule.",
+            _reference(schedule[min(schedule)]),
+        ))
+
+    market = market_required_return(q, a, q.financing.debt_share if metrics["debt"] > 0 else 0.0)
     if market is not None:
         rate, basis = market
         level = "notice" if q.financing.required_return < rate else "context"
@@ -488,6 +502,16 @@ def _ledger(q: Questionnaire, pack: CountryPack, a: Assumptions) -> list[LedgerE
     rows = [
         entry("expected_inflation", pack.expected_inflation, a.inflation, q.inflation is not None),
         entry("corporate_tax_rate", pack.corporate_tax_rate, a.tax_rate, q.tax_rate is not None),
+    ]
+    if q.tax_rate is None and q.first_year is not None:
+        used = sorted({max(y for y in pack.corporate_tax_schedule if y <= year)
+                       for year in range(q.first_year, q.first_year + q.horizon_years)
+                       if any(y <= year for y in pack.corporate_tax_schedule)})
+        rows += [
+            entry(f"corporate_tax_schedule.{y}", pack.corporate_tax_schedule[y], pack.corporate_tax_schedule[y].value, False)
+            for y in used
+        ]
+    rows += [
         entry("employer_cost_factor", pack.employer_cost_factor, a.employer_cost_factor, q.employer_cost_factor is not None),
         entry("minimum_wage_monthly", pack.minimum_wage_monthly, pack.minimum_wage_monthly.value, False),
     ]
