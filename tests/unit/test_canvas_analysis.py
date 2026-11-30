@@ -389,6 +389,22 @@ class TestLedger:
         assert (ledger["terminal_growth"].kind, ledger["terminal_growth"].value) == ("override", 0.02)
         assert ledger["corporate_tax_rate"].kind == "assumption"
 
+    def test_tax_rows_name_the_rate_actually_applied_to_each_year(self):
+        pack = make_pack(corporate_tax_schedule={2027: assumed(0.25, "ratio"), 2029: assumed(0.20, "ratio")})
+
+        def tax_rows(**answers) -> dict[str, float]:
+            ledger = evaluate(make_questionnaire(**answers), pack, iterations=0).ledger
+            return {e.name: e.value for e in ledger if e.name.startswith("corporate_tax")}
+
+        # four years from 2026: the general rate for 2026, then both scheduled rates
+        assert tax_rows(first_year=2026) == {
+            "corporate_tax_rate": 0.30, "corporate_tax_schedule.2027": 0.25, "corporate_tax_schedule.2029": 0.20,
+        }
+        # from 2030 on only the last scheduled rate applies: the general rate is not listed
+        assert tax_rows(first_year=2030) == {"corporate_tax_schedule.2029": 0.20}
+        assert tax_rows() == {"corporate_tax_rate": 0.30}
+        assert tax_rows(first_year=2030, tax_rate=0.10) == {"corporate_tax_rate": 0.10}
+
     def test_a_life_stated_in_the_questionnaire_leaves_the_country_default_out(self):
         assets = [a.model_copy(update={"useful_life_years": 4}) for a in Q.assets]
         names = {entry.name for entry in evaluate(make_questionnaire(assets=assets), PACK, iterations=0).ledger}

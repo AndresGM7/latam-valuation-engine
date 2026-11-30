@@ -156,8 +156,9 @@ def survival_weighted_npv(plan: FinancialPlan, survival: list[float], terminal_g
     (no liquidation proceeds). After the horizon firms keep closing at the
     yearly rate of the last projected year, so the continuing flows are weighted
     too: with r that yearly rate, the flow of year n + k counts r^k times the
-    share alive in year n. Mature firms close less often than that, which makes
-    the figure conservative. Do not combine it with a required return that
+    share alive in year n. Mature firms close less often than that, so for a plan
+    whose later flows are positive the figure is conservative; later losses are
+    scaled down in the same way. Do not combine it with a required return that
     already carries the risk of failure: that would count the risk twice.
     """
     flows = plan.project_flows_with_perpetuity
@@ -499,17 +500,23 @@ def _ledger(q: Questionnaire, pack: CountryPack, a: Assumptions) -> list[LedgerE
             datum.note,
         )
 
-    rows = [
-        entry("expected_inflation", pack.expected_inflation, a.inflation, q.inflation is not None),
-        entry("corporate_tax_rate", pack.corporate_tax_rate, a.tax_rate, q.tax_rate is not None),
-    ]
-    if q.tax_rate is None and q.first_year is not None:
-        used = sorted({max(y for y in pack.corporate_tax_schedule if y <= year)
-                       for year in range(q.first_year, q.first_year + q.horizon_years)
-                       if any(y <= year for y in pack.corporate_tax_schedule)})
+    rows = [entry("expected_inflation", pack.expected_inflation, a.inflation, q.inflation is not None)]
+    schedule = pack.corporate_tax_schedule
+    if q.tax_rate is not None:
+        rows.append(entry("corporate_tax_rate", pack.corporate_tax_rate, q.tax_rate, True))
+    elif q.first_year is None or not schedule:
+        rows.append(entry("corporate_tax_rate", pack.corporate_tax_rate, pack.corporate_tax_rate.value, False))
+    else:
+        # Each projected year takes the latest scheduled rate not after it, or the general rate before the schedule.
+        applied = [
+            max((y for y in schedule if y <= year), default=None)
+            for year in range(q.first_year, q.first_year + q.horizon_years)
+        ]
+        if None in applied:
+            rows.append(entry("corporate_tax_rate", pack.corporate_tax_rate, pack.corporate_tax_rate.value, False))
         rows += [
-            entry(f"corporate_tax_schedule.{y}", pack.corporate_tax_schedule[y], pack.corporate_tax_schedule[y].value, False)
-            for y in used
+            entry(f"corporate_tax_schedule.{y}", schedule[y], schedule[y].value, False)
+            for y in sorted({y for y in applied if y is not None})
         ]
     rows += [
         entry("employer_cost_factor", pack.employer_cost_factor, a.employer_cost_factor, q.employer_cost_factor is not None),
