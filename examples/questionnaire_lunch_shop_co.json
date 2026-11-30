@@ -1,0 +1,39 @@
+{
+  "business_name": "Healthy lunch shop (illustrative)",
+  "country": "CO",
+  "horizon_years": 5,
+  "industry": "Restaurant/Dining",
+  "reference_sector": "micro_food_and_accommodation",
+  "market": {
+    "segment_size": 32683,
+    "segment_source": "People aged 35 to 49 in one district of Medellín, as recorded in the 2016 workshop workbook. Illustrative: a real plan needs a current official figure.",
+    "penetration_year1_min": 0.015,
+    "penetration_year1_max": 0.035,
+    "penetration_ceiling": 0.05,
+    "yearly_growth_min": 0.0,
+    "yearly_growth_mode": 0.08,
+    "yearly_growth_max": 0.20,
+    "purchases_per_customer_per_year": 24,
+    "capacity_units_per_year": 30000
+  },
+  "offer": {"price": 24000, "price_uncertainty": 0.10, "variable_cost_share": 0.45},
+  "assets": [
+    {"name": "Kitchen equipment", "asset_class": "machinery", "area": "production", "quantity": 1, "unit_cost": 35000000},
+    {"name": "Tables, counter and fittings", "asset_class": "furniture", "area": "sales", "quantity": 1, "unit_cost": 12000000},
+    {"name": "Point of sale and laptop", "asset_class": "computers", "area": "admin", "quantity": 2, "unit_cost": 3000000}
+  ],
+  "staff": [
+    {"title": "Cook", "area": "production", "headcount": 2, "monthly_salary": 1750905},
+    {"title": "Counter and delivery hand-off", "area": "sales", "headcount": 1, "monthly_salary": 1750905},
+    {"title": "Owner-manager", "area": "admin", "headcount": 1, "monthly_salary": 3500000}
+  ],
+  "overheads": {"admin_monthly": 4500000, "sales_monthly": 0, "marketing_monthly": 800000, "distribution_cost_share": 0.06},
+  "working_capital": {
+    "credit_sales_share": 0.15,
+    "receivable_days": [1, 10],
+    "credit_purchases_share": 0.5,
+    "payable_days": [15, 60],
+    "inventory_days": [1, 10]
+  },
+  "financing": {"debt_share": 0.5, "loan_rate": 0.32, "required_return": 0.30}
+}

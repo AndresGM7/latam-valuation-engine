@@ -1,0 +1,160 @@
+# Colombia: defaults for the questionnaire. Every value is a fact (source, locator, date)
+# or an assumption with a note. Sources are registered in data/sources/sources.yaml.
+country: CO
+name: Colombia
+currency: COP
+reviewed: 2026-11-30
+
+minimum_wage_monthly:
+  value: 1750905
+  unit: COP/month
+  kind: fact
+  source: co_decreto_1469_2025
+  locator: "Artículo 1"
+  as_of: 2026-01-01
+  note: >-
+    The transport allowance of COP 249,095 a month for workers earning up to two minimum wages
+    (Decreto 1470 de 2025) is separate and is not in this figure. The same amount was fixed again by the
+    transitional Decreto 0159 de 2026 while Decreto 1469 was suspended; a nullity case is still open.
+
+corporate_tax_rate:
+  value: 0.35
+  unit: ratio
+  kind: fact
+  source: co_et_art240
+  locator: "Artículo 240, inciso primero"
+  as_of: 2026-11-15
+  note: >-
+    General rate for companies. Small businesses may opt for the Régimen Simple de Tributación
+    (arts. 903-916), which taxes gross income at lower rates; it is not modelled.
+
+expected_inflation:
+  value: 0.03
+  unit: ratio per year
+  kind: fact
+  source: co_inflation_target_2026
+  locator: "Considerandos, oficio de la Junta Directiva del Banco de la República"
+  as_of: 2026-01-01
+  note: >-
+    Inflation target of the Banco de la República for 2026, as quoted in a government decree: the bank's
+    own site blocks automated reading. Twelve-month inflation is well above it (see latest_inflation).
+
+latest_inflation:
+  value: 0.063
+  unit: ratio per year
+  kind: fact
+  source: co_dane_ipc_oct2026
+  locator: "Resumen: variación anual del IPC"
+  as_of: 2026-10-31
+
+employer_cost_factor:
+  value: 1.3301
+  unit: ratio
+  kind: assumption
+  source: co_labour_charges
+  note: >-
+    Built from statutory charges: 1 + pension 12% (75% of 16%) + family compensation fund 4% + work-risk
+    insurance at its legal floor 0.348% + prima de servicios 30/360 + cesantías 30/360 = 1.3301. It assumes
+    the exemption of Estatuto Tributario art. 114-1 (no employer health contribution, SENA or ICBF for
+    workers under ten minimum wages); without it the factor is 1.4651. Not included: interest on
+    cesantías, a work-risk class above the floor, the transport allowance and work clothing. Paid
+    vacation is counted as time inside the twelve salaries.
+
+depreciation_years:
+  buildings:
+    value: 45
+    unit: years
+    kind: fact
+    source: co_et_art137
+    locator: "Artículo 137, parágrafo 1: construcciones y edificaciones 2,22%"
+    as_of: 2026-11-30
+    note: "Maximum yearly tax rate of 2.22%, expressed as a life."
+  machinery:
+    value: 10
+    unit: years
+    kind: fact
+    source: co_et_art137
+    locator: "Artículo 137, parágrafo 1: maquinaria, equipos 10,00%"
+    as_of: 2026-11-30
+  furniture:
+    value: 10
+    unit: years
+    kind: fact
+    source: co_et_art137
+    locator: "Artículo 137, parágrafo 1: muebles y enseres 10,00%"
+    as_of: 2026-11-30
+  vehicles:
+    value: 10
+    unit: years
+    kind: fact
+    source: co_et_art137
+    locator: "Artículo 137, parágrafo 1: flota y equipo de transporte terrestre 10,00%"
+    as_of: 2026-11-30
+  computers:
+    value: 5
+    unit: years
+    kind: fact
+    source: co_et_art137
+    locator: "Artículo 137, parágrafo 1: equipo de computación 20,00%"
+    as_of: 2026-11-30
+
+small_business_lending_rate:
+  value: 0.2823
+  unit: ratio per year, effective
+  kind: fact
+  source: co_sfc_ibc_nov2026
+  locator: "Crédito productivo de mayor monto"
+  as_of: 2026-11-01
+  note: >-
+    Interés Bancario Corriente certified for 1 to 30 November 2026; it is replaced every month. The same
+    certification gives 39.91% for urban productive credit, 22.58% for rural productive credit and 58.96%
+    for urban popular productive credit, which are the lines for smaller loans.
+
+survival:
+  5:
+    value: 0.335
+    unit: share
+    kind: fact
+    source: co_confecamaras_supervivencia
+    locator: "Primer párrafo"
+    as_of: 2022-12-31
+    note: >-
+      Firms registered in the chambers of commerce in 2017 that were active at the end of 2022 (formal
+      firms only). Years 1 to 4 are interpolated at a constant yearly rate.
+
+sales_per_business:
+  micro_commerce:
+    value: 55214344
+    unit: COP/year
+    kind: fact
+    source: co_dane_emicron_2024
+    locator: "Hoja I.2, comercio y reparación de vehículos: ventas (H20) / número de micronegocios (B20)"
+    as_of: 2024-12-31
+    note: "Mean, not median: total sales over the number of micro-businesses (up to 9 people, formal and informal), 2024 pesos."
+  micro_food_and_accommodation:
+    value: 40899869
+    unit: COP/year
+    kind: fact
+    source: co_dane_emicron_2024
+    locator: "Hoja I.2, alojamiento y servicios de comida: ventas (H22) / número de micronegocios (B22)"
+    as_of: 2024-12-31
+    note: "Mean, not median: total sales over the number of micro-businesses (up to 9 people, formal and informal), 2024 pesos."
+  micro_manufacturing:
+    value: 32476062
+    unit: COP/year
+    kind: fact
+    source: co_dane_emicron_2024
+    locator: "Hoja I.2, industria manufacturera: ventas (H18) / número de micronegocios (B18)"
+    as_of: 2024-12-31
+    note: "Mean, not median: total sales over the number of micro-businesses (up to 9 people, formal and informal), 2024 pesos."
+  micro_all_sectors:
+    value: 36087797
+    unit: COP/year
+    kind: fact
+    source: co_dane_emicron_2024
+    locator: "Hoja I.2, total nacional: ventas (H15) / número de micronegocios (B15)"
+    as_of: 2024-12-31
+    note: "Mean, not median: total sales over the number of micro-businesses (up to 9 people, formal and informal), 2024 pesos."
+
+notes:
+  - "Tax depreciation rates are ceilings for the tax deduction; they are used here as default useful lives."

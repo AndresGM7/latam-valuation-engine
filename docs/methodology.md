@@ -191,6 +191,8 @@ scenarios keep their own inputs, each with source, locator and date, in
 | Sheet `PyG` | `core.financiero.income_statement` |
 | Sheet `KTNO` | `core.financiero.working_capital` |
 | Sheet `FCL` | `core.financiero.free_cash_flow`, `financial_plan` |
+| Sheets `Panel`, `Patrones-CANVAS`, tables of `KTNO` and `Canales` | `core.canvas.workshop_2016` (as it is), `core.canvas.questionnaire` (recommended) |
+| Sheet `Simulacion` | `core.canvas.simulation.simulate` |
 | Excel `IRR()` | `core.valuation.internal_rate_of_return` |
 | Excel `=RAND()*(max-min)+min` | `numpy.random.uniform` |
 | Excel cell ranges | Pydantic models |
@@ -198,3 +200,25 @@ scenarios keep their own inputs, each with source, locator and date, in
 
 The original workbook and its VBA modules are not distributed with this
 repository; see [`THIRD_PARTY.md`](../THIRD_PARTY.md).
+
+## 7. From the canvas to the numbers
+
+The workbook's panel asks about the business in the vocabulary of the canvas
+and its sheets turn the answers into the inputs of the chain of section 4.
+`core.canvas.workshop_2016` reproduces that translation and is checked against
+the same recorded run: from the answers typed in the panel and the values the
+random cells held, it gives the 24 chain inputs Excel cached, and 2,000 seeded
+iterations agree with the 500 the workbook stored (mean and share of positive
+outcomes within four standard errors, dispersion within 15%).
+
+`core.canvas.questionnaire` is the model the project recommends. What it asks,
+how it differs from the workbook and why, its country defaults and a worked
+example are in [`questionnaire.md`](questionnaire.md).
+
+Two additions to the chain serve it. `PlanInputs.capex` is the capital
+expenditure of the years after year 0, for assets whose life ends inside the
+horizon. `PlanInputs.terminal_capex` is the yearly reinvestment assumed after
+the horizon: the perpetuity grows from the flow of year n with that
+reinvestment in place of whatever year n spent, while year n itself keeps what
+it spent. Without it, a perpetuity keeps the tax saving of assets that are
+never replaced.

@@ -20,8 +20,11 @@ appraisal and the output says so (`DISCLAIMER`).
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
+from functools import cache
+from pathlib import Path
 
 from ..financiero import FinancialPlan, PlanInputs, financial_plan
 from ..valuation.cases import Datum, load_sources
@@ -55,6 +58,13 @@ DISCLAIMER = (
 USD_EXPECTED_INFLATION = 0.02
 TERMINAL_SHARE_NOTICE = 0.75
 DAYS_IN_YEAR = 360
+_MARGINS_FILE = Path(__file__).resolve().parents[3] / "data" / "reference" / "industry_margins_emerging.json"
+
+
+@cache
+def industry_margins() -> dict:
+    """Aggregate ratios of listed companies in emerging markets by industry (see the file's own description)."""
+    return json.loads(_MARGINS_FILE.read_text(encoding="utf-8"))
 
 
 @dataclass(frozen=True)
@@ -306,7 +316,8 @@ def _reference(datum: Datum) -> str | None:
     if datum.source is None:
         return datum.note
     source = load_sources()[datum.source]
-    return f"{source.title}, {source.publisher}, {datum.locator} (as of {datum.as_of}). {source.url}"
+    text = f"{source.title}, {source.publisher}, {datum.locator} (as of {datum.as_of}). {source.url}"
+    return f"{text} Note: {datum.note}" if datum.note else text
 
 
 def _checks(
@@ -325,6 +336,15 @@ def _checks(
             f"These roles are paid less than the monthly minimum wage of {minimum.value:,.0f} {money}: {names}. "
             "Unless they are part-time, payroll is understated.",
             _reference(minimum),
+        ))
+
+    latest = pack.latest_inflation
+    if latest is not None and abs(latest.value - a.inflation) > 0.005:
+        checks.append(Check(
+            "inflation_assumed_vs_latest", "context",
+            f"Prices and costs are indexed at {a.inflation:.1%} a year, and so is growth after year "
+            f"{q.horizon_years}. The latest twelve-month inflation in {pack.name} is {latest.value:.1%}.",
+            _reference(latest),
         ))
 
     market = market_required_return(q, a)
@@ -402,6 +422,20 @@ def _checks(
             f"{metrics['survival_weighted_npv']:,.0f} {money}, against {metrics['net_present_value']:,.0f} if the "
             "plan holds.",
             _reference(pack.survival[last_age]),
+        ))
+
+    listed = industry_margins()
+    plan_margin = metrics["operating_margin_last_year"]
+    if q.industry in listed["industries"] and plan_margin is not None:
+        row = listed["industries"][q.industry]
+        level = "notice" if plan_margin > row["operating_margin"] else "context"
+        checks.append(Check(
+            "operating_margin_vs_listed_companies", level,
+            f"The operating margin of year {q.horizon_years} is {plan_margin:.1%}. The {row['firms']} listed companies "
+            f"of '{q.industry}' in emerging markets earn {row['operating_margin']:.1%} in aggregate. They are not "
+            "small businesses, but a margin several times theirs needs a reason the plan can name.",
+            f"{listed['publisher']}, operating and net margins by industry, emerging markets, "
+            f"updated {next(iter(listed['files'].values()))['date_updated']} (see THIRD_PARTY.md).",
         ))
 
     if q.reference_sector is not None:

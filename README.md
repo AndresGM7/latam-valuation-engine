@@ -69,6 +69,15 @@ company scenarios in `docs/cases/` are not validated against any analyst.
 6. **Sourced company scenarios** — `data/cases/*.yaml` separate facts
    (with source, locator and date) from assumptions and from unverified
    third-party figures. See `docs/cases/`.
+7. **From the canvas to the numbers** — a questionnaire in the vocabulary
+   of the business model canvas (segment, price, people, assets, channels,
+   payment terms) becomes a five-year plan in local currency: central
+   case, simulated range, sensitivity table and checks against outside
+   references. Country defaults for Argentina, Brazil, Chile, Colombia,
+   Mexico and Peru carry their source and date. The share of the market a
+   business will win has no default: it is the user's assumption and is
+   treated as one. The result is an estimate, not an appraisal. See
+   [`docs/questionnaire.md`](docs/questionnaire.md).
 
 ---
 
@@ -119,6 +128,16 @@ curl -X POST http://localhost:8000/api/v1/valuation/dcf \
   }'
 ```
 
+```bash
+# Evaluate a business-model questionnaire (answers in local currency)
+curl -X POST "http://localhost:8000/api/v1/canvas/plan?iterations=2000&seed=0" \
+  -H "Content-Type: application/json" \
+  -d @examples/questionnaire_lunch_shop_co.json
+
+# Country defaults and their sources
+curl http://localhost:8000/api/v1/canvas/countries/co
+```
+
 Interactive docs at `http://localhost:8000/docs`.
 
 ---
@@ -149,12 +168,14 @@ src/
 │   ├── distributions/    # triangular, normal, uniform sampling
 │   ├── valuation/        # DCF, WACC, Monte Carlo, escenarios
 │   ├── financiero/       # Loan table, income statement, working capital, free cash flow
-│   ├── canvas/           # Business Model Canvas JSON schema
+│   ├── canvas/           # Canvas model, questionnaire, country defaults, plan evaluation
 │   └── macro/            # Country macro data loader
 ├── infrastructure/       # db, cache, payments (Stripe)
 └── services/             # PDF report generation, email
 data/
 ├── cases/                # Company scenarios: facts, assumptions, references
+├── countries/            # Country defaults of the questionnaire, each value with its source
+├── reference/            # Industry margins of listed companies (reference class)
 ├── sources/              # Registry of cited sources
 └── macro/                # Country YAML snapshots (several placeholders)
 tests/
@@ -162,7 +183,8 @@ tests/
 └── integration/          # End-to-end API + DB
 landing/                  # Static HTML for valuationapp.co
 docs/
-└── methodology.md        # How the DCF is built, line by line
+├── methodology.md        # How the DCF is built, line by line
+└── questionnaire.md      # From the canvas to the numbers
 ```
 
 ---
@@ -177,6 +199,8 @@ docs/
 - [x] React UI for the canvas wizard (`frontend/`)
 - [x] PDF report generator (legacy v0.2 layout, superseded)
 - [x] Port of the workbook's loan table, income statement, working capital and free cash flow
+- [x] Port of the workbook's questionnaire, and a recommended model with sourced country defaults
+- [ ] Connect the canvas wizard (`frontend/`) to `POST /api/v1/canvas/plan`
 - [ ] Stripe / Lemon Squeezy payment integration
 - [ ] Spanish + Portuguese localization
 

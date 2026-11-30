@@ -5,7 +5,7 @@ covers the code only. This file lists every piece of third-party material or
 data the project uses or used, who owns it, what evidence of permission was
 found, and whether it is redistributed here.
 
-Evidence was collected on 2026-11-29. "Not verified" means no licence text
+Evidence was collected on 2026-11-29 and 2026-11-30. "Not verified" means no licence text
 could be located; it does not mean the material is free to reuse.
 
 ## Redistributed in this repository
@@ -23,6 +23,9 @@ could be located; it does not mean the material is free to reuse.
 | Country population, GDP and macro indicators | World Bank Group | Creative Commons Attribution 4.0 (CC BY 4.0): "licenses datasets under the Creative Commons Attribution 4.0 International license" (<https://datacatalog.worldbank.org/public-licenses>). | `src/core/market/demographics.py`, `data/macro/*.yaml` |
 | City populations (World Urbanization Prospects) | United Nations, DESA, Population Division | Not verified. | `src/core/market/demographics.py` |
 | Company financial figures (Ecopetrol, YPF, Walmart de México) | The issuers; filed with the U.S. SEC (Form 20-F) and the Bolsa Mexicana de Valores | Public regulatory filings. Individual figures are quoted with a citation; the filings are not redistributed. | `tests/integration/`, `docs/cases/` |
+| Industry margins and working-capital ratios, emerging markets (`marginemerg.xls`, `wcdataemerg.xls`, edition of 5 January 2026) | Aswath Damodaran, NYU Stern | Same as above. Ratios by industry are reproduced in `data/reference/industry_margins_emerging.json` with attribution and the hash of each workbook; the workbooks are not redistributed. | `scripts/import_industry_margins.py`, `src/core/canvas/analysis.py` |
+| Minimum wages, tax rates, depreciation rates, employer charges, inflation, lending rates, survival of new firms and sales per business for Argentina, Brazil, Chile, Colombia, Mexico and Peru | The governments, tax authorities, central banks, financial regulators and statistics offices listed in `data/sources/sources.yaml` | Official legal texts and official statistics, read on 2026-11-30. No licence statement was found in the files read. Individual figures are quoted with source, locator and date; no document or dataset is redistributed. Two items were read in copies outside the issuing body and say so in the country file: Brazil's depreciation annex and Colombia's inflation target. | `data/countries/*.yaml`, `docs/questionnaire.md` |
+| Cost of salaried labour in Latin America (data file of Alaimo, Bosch, Gualavisí and Villa, 2017) | Inter-American Development Bank | Published on the bank's open-data site; its licence terms were not verified. Three figures per country are quoted with attribution; the file is not redistributed. | `data/countries/mx.yaml`, `data/countries/pe.yaml` |
 | Sell-side figures (price targets, discount rates) | The respective brokers | The underlying reports have not been located. The figures are attributed, unverified data and are not used as evidence of accuracy. | `tests/integration/`, `examples/generate_report.py` |
 
 ## Concepts credited (no text or artwork reproduced)

@@ -473,5 +473,681 @@
         "sellside_wacc_pct": 11.5
       }
     }
+  },
+  "questionnaire": {
+    "example": "examples/questionnaire_lunch_shop_co.json",
+    "iterations": 2000,
+    "seed": 2026,
+    "currency": "COP",
+    "metrics": {
+      "net_present_value": 179664421.164063,
+      "equity_net_present_value": 152986815.48436,
+      "wacc": 0.254,
+      "project_irr": 0.936057,
+      "project_irr_status": "unique",
+      "investor_irr": 1.273403,
+      "investor_irr_status": "unique",
+      "initial_outlay": 46528766.0,
+      "debt": 23264383.0,
+      "equity": 23264383.0,
+      "peak_funding_need": 46528766.0,
+      "payback_year": 2,
+      "units_year1": 19609.8,
+      "units_per_day_year1": 54.471667,
+      "unit_margin_year1": 11760.0,
+      "break_even_units_year1": 17789.441723,
+      "operating_margin_last_year": 0.164297,
+      "terminal_value_share": 0.500325,
+      "survival_weighted_npv": 50193227.066275
+    },
+    "simulation": {
+      "iterations": 2000,
+      "npv_mean": 160538514.302123,
+      "npv_std": 171849016.563658,
+      "npv_percentiles": {
+        "p5": -149321359.188895,
+        "p25": 23144873.386264,
+        "p50": 201536121.486151,
+        "p75": 311030373.90425,
+        "p95": 372096617.658462
+      },
+      "share_npv_positive": 0.7755,
+      "share_npv_positive_margin": 0.018287,
+      "share_equity_npv_positive": 0.765,
+      "project_irr_median": 1.048399,
+      "share_project_irr_unique": 0.9365,
+      "investor_irr_median": 1.45033,
+      "share_investor_irr_unique": 0.93
+    },
+    "country_defaults": {
+      "AR": {
+        "minimum_wage_monthly": {
+          "value": 398800.0,
+          "unit": "ARS/month",
+          "kind": "fact",
+          "source": "ar_smvm_2026",
+          "as_of": "2026-11-01"
+        },
+        "corporate_tax_rate": {
+          "value": 0.25,
+          "unit": "ratio",
+          "kind": "fact",
+          "source": "ar_arca_escala_2026",
+          "as_of": "2026-01-01"
+        },
+        "expected_inflation": {
+          "value": 0.331,
+          "unit": "ratio per year",
+          "kind": "assumption",
+          "source": "ar_bcra_variables",
+          "as_of": null
+        },
+        "employer_cost_factor": {
+          "value": 1.3433,
+          "unit": "ratio",
+          "kind": "assumption",
+          "source": "ar_labour_charges",
+          "as_of": null
+        },
+        "depreciation_years.buildings": {
+          "value": 50.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "ar_ganancias_to2019",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.machinery": {
+          "value": 10.0,
+          "unit": "years",
+          "kind": "assumption",
+          "source": "ar_ganancias_to2019",
+          "as_of": null
+        },
+        "depreciation_years.furniture": {
+          "value": 10.0,
+          "unit": "years",
+          "kind": "assumption",
+          "source": "ar_ganancias_to2019",
+          "as_of": null
+        },
+        "depreciation_years.vehicles": {
+          "value": 5.0,
+          "unit": "years",
+          "kind": "assumption",
+          "source": "ar_ganancias_to2019",
+          "as_of": null
+        },
+        "depreciation_years.computers": {
+          "value": 3.0,
+          "unit": "years",
+          "kind": "assumption",
+          "source": "ar_ganancias_to2019",
+          "as_of": null
+        },
+        "latest_inflation": {
+          "value": 0.331,
+          "unit": "ratio per year",
+          "kind": "fact",
+          "source": "ar_bcra_variables",
+          "as_of": "2026-10-31"
+        },
+        "small_business_lending_rate": {
+          "value": 0.3078,
+          "unit": "ratio per year, nominal",
+          "kind": "fact",
+          "source": "ar_bcra_variables",
+          "as_of": "2026-10-31"
+        }
+      },
+      "BR": {
+        "minimum_wage_monthly": {
+          "value": 1621.0,
+          "unit": "BRL/month",
+          "kind": "fact",
+          "source": "br_decreto_12797",
+          "as_of": "2026-01-01"
+        },
+        "corporate_tax_rate": {
+          "value": 0.34,
+          "unit": "ratio",
+          "kind": "assumption",
+          "source": "br_rfb_irpj",
+          "as_of": null
+        },
+        "expected_inflation": {
+          "value": 0.03,
+          "unit": "ratio per year",
+          "kind": "fact",
+          "source": "br_cmn_5141",
+          "as_of": "2025-01-01"
+        },
+        "employer_cost_factor": {
+          "value": 1.4611,
+          "unit": "ratio",
+          "kind": "assumption",
+          "source": "br_labour_charges",
+          "as_of": null
+        },
+        "depreciation_years.buildings": {
+          "value": 25.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "br_in_rfb_1700_anexo3",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.machinery": {
+          "value": 10.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "br_in_rfb_1700_anexo3",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.furniture": {
+          "value": 10.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "br_in_rfb_1700_anexo3",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.vehicles": {
+          "value": 5.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "br_in_rfb_1700_anexo3",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.computers": {
+          "value": 5.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "br_in_rfb_1700_anexo3",
+          "as_of": "2026-11-30"
+        },
+        "latest_inflation": {
+          "value": 0.0463,
+          "unit": "ratio per year",
+          "kind": "fact",
+          "source": "br_ibge_ipca",
+          "as_of": "2026-10-31"
+        },
+        "small_business_lending_rate": {
+          "value": 0.1899,
+          "unit": "ratio per year",
+          "kind": "fact",
+          "source": "br_bcb_sgs_29975",
+          "as_of": "2026-10-01"
+        },
+        "survival.1": {
+          "value": 0.762,
+          "unit": "share",
+          "kind": "fact",
+          "source": "br_ibge_demografia_empresas_2022",
+          "as_of": "2022-12-31"
+        },
+        "survival.2": {
+          "value": 0.596,
+          "unit": "share",
+          "kind": "fact",
+          "source": "br_ibge_demografia_empresas_2022",
+          "as_of": "2022-12-31"
+        },
+        "survival.3": {
+          "value": 0.494,
+          "unit": "share",
+          "kind": "fact",
+          "source": "br_ibge_demografia_empresas_2022",
+          "as_of": "2022-12-31"
+        },
+        "survival.4": {
+          "value": 0.423,
+          "unit": "share",
+          "kind": "fact",
+          "source": "br_ibge_demografia_empresas_2022",
+          "as_of": "2022-12-31"
+        },
+        "survival.5": {
+          "value": 0.373,
+          "unit": "share",
+          "kind": "fact",
+          "source": "br_ibge_demografia_empresas_2022",
+          "as_of": "2022-12-31"
+        },
+        "sales_per_business.commerce_up_to_19_people": {
+          "value": 1402818.0,
+          "unit": "BRL/year",
+          "kind": "fact",
+          "source": "br_ibge_pac_2023",
+          "as_of": "2023-12-31"
+        }
+      },
+      "CL": {
+        "minimum_wage_monthly": {
+          "value": 553553.0,
+          "unit": "CLP/month",
+          "kind": "fact",
+          "source": "cl_dt_ingreso_minimo_2026",
+          "as_of": "2026-05-01"
+        },
+        "corporate_tax_rate": {
+          "value": 0.27,
+          "unit": "ratio",
+          "kind": "fact",
+          "source": "cl_ley_21850",
+          "as_of": "2026-10-17"
+        },
+        "expected_inflation": {
+          "value": 0.03,
+          "unit": "ratio per year",
+          "kind": "assumption",
+          "source": null,
+          "as_of": null
+        },
+        "employer_cost_factor": {
+          "value": 1.068,
+          "unit": "ratio",
+          "kind": "assumption",
+          "source": "cl_labour_charges",
+          "as_of": null
+        },
+        "depreciation_years.buildings": {
+          "value": 50.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "cl_sii_vida_util",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.machinery": {
+          "value": 15.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "cl_sii_vida_util",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.furniture": {
+          "value": 7.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "cl_sii_vida_util",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.vehicles": {
+          "value": 7.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "cl_sii_vida_util",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.computers": {
+          "value": 6.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "cl_sii_vida_util",
+          "as_of": "2026-11-30"
+        },
+        "latest_inflation": {
+          "value": 0.045,
+          "unit": "ratio per year",
+          "kind": "fact",
+          "source": "cl_ine_ipc_oct2026",
+          "as_of": "2026-10-31"
+        },
+        "small_business_lending_rate": {
+          "value": 0.2012,
+          "unit": "ratio per year",
+          "kind": "fact",
+          "source": "cl_cmf_interes_corriente_nov2026",
+          "as_of": "2026-11-14"
+        },
+        "survival.1": {
+          "value": 0.852,
+          "unit": "share",
+          "kind": "fact",
+          "source": "cl_minecon_dinamica_2005_2014",
+          "as_of": "2013-12-31"
+        },
+        "survival.2": {
+          "value": 0.718,
+          "unit": "share",
+          "kind": "fact",
+          "source": "cl_minecon_dinamica_2005_2014",
+          "as_of": "2013-12-31"
+        },
+        "survival.3": {
+          "value": 0.63,
+          "unit": "share",
+          "kind": "fact",
+          "source": "cl_minecon_dinamica_2005_2014",
+          "as_of": "2013-12-31"
+        },
+        "survival.4": {
+          "value": 0.558,
+          "unit": "share",
+          "kind": "fact",
+          "source": "cl_minecon_dinamica_2005_2014",
+          "as_of": "2013-12-31"
+        },
+        "survival.5": {
+          "value": 0.494,
+          "unit": "share",
+          "kind": "fact",
+          "source": "cl_minecon_dinamica_2005_2014",
+          "as_of": "2013-12-31"
+        }
+      },
+      "CO": {
+        "minimum_wage_monthly": {
+          "value": 1750905.0,
+          "unit": "COP/month",
+          "kind": "fact",
+          "source": "co_decreto_1469_2025",
+          "as_of": "2026-01-01"
+        },
+        "corporate_tax_rate": {
+          "value": 0.35,
+          "unit": "ratio",
+          "kind": "fact",
+          "source": "co_et_art240",
+          "as_of": "2026-11-15"
+        },
+        "expected_inflation": {
+          "value": 0.03,
+          "unit": "ratio per year",
+          "kind": "fact",
+          "source": "co_inflation_target_2026",
+          "as_of": "2026-01-01"
+        },
+        "employer_cost_factor": {
+          "value": 1.3301,
+          "unit": "ratio",
+          "kind": "assumption",
+          "source": "co_labour_charges",
+          "as_of": null
+        },
+        "depreciation_years.buildings": {
+          "value": 45.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "co_et_art137",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.machinery": {
+          "value": 10.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "co_et_art137",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.furniture": {
+          "value": 10.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "co_et_art137",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.vehicles": {
+          "value": 10.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "co_et_art137",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.computers": {
+          "value": 5.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "co_et_art137",
+          "as_of": "2026-11-30"
+        },
+        "latest_inflation": {
+          "value": 0.063,
+          "unit": "ratio per year",
+          "kind": "fact",
+          "source": "co_dane_ipc_oct2026",
+          "as_of": "2026-10-31"
+        },
+        "small_business_lending_rate": {
+          "value": 0.2823,
+          "unit": "ratio per year, effective",
+          "kind": "fact",
+          "source": "co_sfc_ibc_nov2026",
+          "as_of": "2026-11-01"
+        },
+        "survival.5": {
+          "value": 0.335,
+          "unit": "share",
+          "kind": "fact",
+          "source": "co_confecamaras_supervivencia",
+          "as_of": "2022-12-31"
+        },
+        "sales_per_business.micro_commerce": {
+          "value": 55214344.0,
+          "unit": "COP/year",
+          "kind": "fact",
+          "source": "co_dane_emicron_2024",
+          "as_of": "2024-12-31"
+        },
+        "sales_per_business.micro_food_and_accommodation": {
+          "value": 40899869.0,
+          "unit": "COP/year",
+          "kind": "fact",
+          "source": "co_dane_emicron_2024",
+          "as_of": "2024-12-31"
+        },
+        "sales_per_business.micro_manufacturing": {
+          "value": 32476062.0,
+          "unit": "COP/year",
+          "kind": "fact",
+          "source": "co_dane_emicron_2024",
+          "as_of": "2024-12-31"
+        },
+        "sales_per_business.micro_all_sectors": {
+          "value": 36087797.0,
+          "unit": "COP/year",
+          "kind": "fact",
+          "source": "co_dane_emicron_2024",
+          "as_of": "2024-12-31"
+        }
+      },
+      "MX": {
+        "minimum_wage_monthly": {
+          "value": 9577.22,
+          "unit": "MXN/month",
+          "kind": "fact",
+          "source": "mx_conasami_2026",
+          "as_of": "2026-01-01"
+        },
+        "corporate_tax_rate": {
+          "value": 0.3,
+          "unit": "ratio",
+          "kind": "fact",
+          "source": "mx_lisr_dof_2013",
+          "as_of": "2013-12-11"
+        },
+        "expected_inflation": {
+          "value": 0.03,
+          "unit": "ratio per year",
+          "kind": "fact",
+          "source": "mx_banxico_programa_monetario_2026",
+          "as_of": "2026-01-01"
+        },
+        "employer_cost_factor": {
+          "value": 1.2924,
+          "unit": "ratio",
+          "kind": "assumption",
+          "source": "idb_cost_of_salaried_labor_2017",
+          "as_of": null
+        },
+        "depreciation_years.buildings": {
+          "value": 20.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "mx_lisr_dof_2013",
+          "as_of": "2013-12-11"
+        },
+        "depreciation_years.machinery": {
+          "value": 10.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "mx_lisr_dof_2013",
+          "as_of": "2013-12-11"
+        },
+        "depreciation_years.furniture": {
+          "value": 10.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "mx_lisr_dof_2013",
+          "as_of": "2013-12-11"
+        },
+        "depreciation_years.vehicles": {
+          "value": 4.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "mx_lisr_dof_2013",
+          "as_of": "2013-12-11"
+        },
+        "depreciation_years.computers": {
+          "value": 3.33,
+          "unit": "years",
+          "kind": "fact",
+          "source": "mx_lisr_dof_2013",
+          "as_of": "2013-12-11"
+        },
+        "latest_inflation": {
+          "value": 0.0375,
+          "unit": "ratio per year",
+          "kind": "fact",
+          "source": "mx_banxico_cp151",
+          "as_of": "2026-10-31"
+        },
+        "small_business_lending_rate": {
+          "value": 0.153,
+          "unit": "ratio per year",
+          "kind": "fact",
+          "source": "mx_banxico_informe_pymes_2025",
+          "as_of": "2025-12-31"
+        },
+        "survival.1": {
+          "value": 0.6908,
+          "unit": "share",
+          "kind": "fact",
+          "source": "mx_inegi_demografia_negocios_2021",
+          "as_of": "2019-12-31"
+        },
+        "survival.2": {
+          "value": 0.4812,
+          "unit": "share",
+          "kind": "fact",
+          "source": "mx_inegi_demografia_negocios_2021",
+          "as_of": "2019-12-31"
+        },
+        "survival.3": {
+          "value": 0.4261,
+          "unit": "share",
+          "kind": "fact",
+          "source": "mx_inegi_demografia_negocios_2021",
+          "as_of": "2019-12-31"
+        },
+        "survival.4": {
+          "value": 0.3871,
+          "unit": "share",
+          "kind": "fact",
+          "source": "mx_inegi_demografia_negocios_2021",
+          "as_of": "2019-12-31"
+        },
+        "survival.5": {
+          "value": 0.3568,
+          "unit": "share",
+          "kind": "fact",
+          "source": "mx_inegi_demografia_negocios_2021",
+          "as_of": "2019-12-31"
+        },
+        "sales_per_business.micro_all_sectors": {
+          "value": 1319194.0,
+          "unit": "MXN/year",
+          "kind": "fact",
+          "source": "mx_inegi_ce2024_oportunos",
+          "as_of": "2023-12-31"
+        }
+      },
+      "PE": {
+        "minimum_wage_monthly": {
+          "value": 1230.0,
+          "unit": "PEN/month",
+          "kind": "fact",
+          "source": "pe_ds_015_2026_tr",
+          "as_of": "2026-10-01"
+        },
+        "corporate_tax_rate": {
+          "value": 0.295,
+          "unit": "ratio",
+          "kind": "fact",
+          "source": "pe_sunat_tasas_renta",
+          "as_of": "2026-11-30"
+        },
+        "expected_inflation": {
+          "value": 0.02,
+          "unit": "ratio per year",
+          "kind": "assumption",
+          "source": "pe_mef_presupuesto_2027",
+          "as_of": null
+        },
+        "employer_cost_factor": {
+          "value": 1.3547,
+          "unit": "ratio",
+          "kind": "assumption",
+          "source": "pe_labour_charges",
+          "as_of": null
+        },
+        "depreciation_years.buildings": {
+          "value": 20.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "pe_reglamento_renta_art22",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.machinery": {
+          "value": 10.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "pe_reglamento_renta_art22",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.furniture": {
+          "value": 10.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "pe_reglamento_renta_art22",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.vehicles": {
+          "value": 5.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "pe_reglamento_renta_art22",
+          "as_of": "2026-11-30"
+        },
+        "depreciation_years.computers": {
+          "value": 4.0,
+          "unit": "years",
+          "kind": "fact",
+          "source": "pe_reglamento_renta_art22",
+          "as_of": "2026-11-30"
+        },
+        "latest_inflation": {
+          "value": 0.0525,
+          "unit": "ratio per year",
+          "kind": "fact",
+          "source": "pe_bcrp_ipc",
+          "as_of": "2026-10-31"
+        },
+        "small_business_lending_rate": {
+          "value": 0.1924,
+          "unit": "ratio per year, effective",
+          "kind": "fact",
+          "source": "pe_bcrp_tasas_mype",
+          "as_of": "2026-10-31"
+        }
+      }
+    }
   }
 }

@@ -1,4 +1,4 @@
-# Registry of sources cited by the case files in data/cases/.
+# Registry of sources cited by the case files in data/cases/ and the country packs in data/countries/.
 #
 # Fields: title, publisher, url, identifier (accession, dataset id, file hash),
 # published (date or edition of the document), retrieved (date it was read),
@@ -115,3 +115,363 @@ banxico_inflation_target:
   identifier: "'La determinación de que el objetivo de largo plazo fuera de 3 por ciento anual se anunció en 2002.'"
   retrieved: 2026-11-29
   redistribution: "Quoted with attribution."
+
+# ---------------------------------------------------------------------------
+# Country packs (data/countries/). Read on 2026-11-30.
+# ---------------------------------------------------------------------------
+
+co_decreto_1469_2025:
+  title: "Decreto 1469 de 2025, salario mínimo legal mensual para 2026"
+  publisher: "República de Colombia (copy in the normograma of the Ministerio de Relaciones Exteriores)"
+  url: "https://cancilleria.gov.co/normograma/compilacion/docs/decreto_1469_2025.htm"
+  identifier: "Transport allowance: Decreto 1470 de 2025, https://cancilleria.gov.co/normograma/compilacion/docs/decreto_1470_2025.htm"
+  published: "2025-12-29"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+co_et_art240:
+  title: "Estatuto Tributario, artículo 240 (consolidated text)"
+  publisher: "Secretaría General del Senado de la República de Colombia"
+  url: "http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr010.html"
+  identifier: "Simplified regime: arts. 903-916, http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr036.html"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+co_et_art137:
+  title: "Estatuto Tributario, artículo 137 (consolidated text)"
+  publisher: "Secretaría General del Senado de la República de Colombia"
+  url: "http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr005.html"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+co_inflation_target_2026:
+  title: "Decreto de ajuste de avalúos catastrales para 2026 (quotes the letter of the board of the Banco de la República with the inflation target)"
+  publisher: "República de Colombia, hosted by the Departamento Nacional de Planeación"
+  url: "https://colaboracion.dnp.gov.co/CDT/Normatividad/3.%20Decreto%20Ajuste%20de%20avalu%CC%81os%20Catastrales%202026.pdf"
+  published: "2025-12"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+co_dane_ipc_oct2026:
+  title: "Boletín técnico, Índice de Precios al Consumidor, octubre de 2026"
+  publisher: "DANE"
+  url: "https://www.dane.gov.co/files/operaciones/IPC/oct2026/bol-IPC-oct2026.pdf"
+  published: "2026-11"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+co_sfc_ibc_nov2026:
+  title: "Certificación del Interés Bancario Corriente, vigencia 1 a 30 de noviembre de 2026 (Resolución 1707 de 2026)"
+  publisher: "Superintendencia Financiera de Colombia"
+  url: "https://www.superfinanciera.gov.co/publicaciones/10116308/superfinanciera-certifica-el-interes-bancario-corriente/"
+  published: "2026-10"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+co_labour_charges:
+  title: "Employer charges and mandatory extra pay in Colombia: Código Sustantivo del Trabajo arts. 249 and 306; Ley 100 de 1993 art. 20; Ley 21 de 1982 art. 12; Decreto 1295 de 1994 art. 18; Estatuto Tributario art. 114-1"
+  publisher: "Secretaría General del Senado de la República de Colombia"
+  url: "http://www.secretariasenado.gov.co/senado/basedoc/codigo_sustantivo_trabajo_pr008.html"
+  identifier: "Also: codigo_sustantivo_trabajo_pr010.html, ley_0100_1993.html, decreto_1295_1994.html and estatuto_tributario_pr004.html on the same site; Ley 21 de 1982 at https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4827"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+co_confecamaras_supervivencia:
+  title: "La supervivencia empresarial en Colombia"
+  publisher: "Confecámaras"
+  url: "https://confecamaras.org.co/estudio/la-supervivencia-empresarial-en-colombia/"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+co_dane_emicron_2024:
+  title: "Encuesta de Micronegocios (EMICRON) 2024, anexos"
+  publisher: "DANE"
+  url: "https://www.dane.gov.co/files/operaciones/EMICRON/anex-EMICRON-2024.xlsx"
+  published: "2025"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+mx_conasami_2026:
+  title: "Tabla de salarios mínimos generales y profesionales vigentes a partir del 1 de enero de 2026"
+  publisher: "Comisión Nacional de los Salarios Mínimos (CONASAMI)"
+  url: "https://www.gob.mx/cms/uploads/attachment/file/1041076/Tabla_de_Salarios_M_nimos_2026.pdf"
+  published: "2025-12"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+mx_lisr_dof_2013:
+  title: "Decreto que expide la Ley del Impuesto sobre la Renta, Diario Oficial de la Federación del 11 de diciembre de 2013"
+  publisher: "Secretaría de Gobernación, Diario Oficial de la Federación"
+  url: "https://dof.gob.mx/nota_detalle.php?codigo=5325371&fecha=11/12/2013"
+  identifier: "Simplified regime (RESICO): decree of 12-11-2021, https://dof.gob.mx/nota_detalle.php?codigo=5635286&fecha=12/11/2021"
+  published: "2013-12-11"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+mx_banxico_programa_monetario_2026:
+  title: "Programa Monetario 2026"
+  publisher: "Banco de México"
+  url: "https://www.banxico.org.mx/publicaciones-y-prensa/programas-de-politica-monetaria/%7BD9BD5C0A-5472-EDCB-04BD-BAF7F1357CA9%7D.pdf"
+  published: "2026-01"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+mx_banxico_cp151:
+  title: "Cuadro CP151, inflación anual (source: INEGI)"
+  publisher: "Banco de México, Sistema de Información Económica"
+  url: "https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?sector=8&accion=consultarCuadro&idCuadro=CP151&locale=es"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+mx_banxico_informe_pymes_2025:
+  title: "Informe anual sobre el ejercicio de las atribuciones conferidas por la Ley para la Transparencia y Ordenamiento de los Servicios Financieros, 2025"
+  publisher: "Banco de México"
+  url: "https://www.banxico.org.mx/publicaciones-y-prensa/informes-anuales-de-cumplimiento-de-la-ley-para-la/%7B948BBDB3-6938-D96C-B715-4C7BA2B313A0%7D.pdf"
+  published: "2026"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+idb_cost_of_salaried_labor_2017:
+  title: "Tables and Figures for: Measuring the Cost of Salaried Labor in Latin America and the Caribbean (Alaimo, Bosch, Gualavisí and Villa, 2017)"
+  publisher: "Inter-American Development Bank, Open Data"
+  url: "https://data.iadb.org/dataset/tables-and-figures-for-measuring-the-cost-of-salaried-labor-in-latin-americ"
+  identifier: "DOI 10.60966/08k5i4rc; file https://data.iadb.org/files/download/24918691-db61-4017-a07b-fc667b8e73e7, sheet 2.7; legislation as of December 2013"
+  published: "2017"
+  retrieved: 2026-11-30
+  redistribution: "Open data of the Inter-American Development Bank. Individual figures are quoted with attribution; the file is not redistributed."
+
+mx_inegi_demografia_negocios_2021:
+  title: "Estudio sobre la Demografía de los Negocios 2021, nota técnica"
+  publisher: "INEGI"
+  url: "https://inegi.org.mx/contenidos/programas/dn/2021/doc/Nota_Demo_Negocios.pdf"
+  published: "2021"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+mx_inegi_ce2024_oportunos:
+  title: "Censos Económicos 2024, resultados oportunos"
+  publisher: "INEGI"
+  url: "https://inegi.org.mx/contenidos/saladeprensa/boletines/2025/ce/CE_2024_RO_Nal.pdf"
+  published: "2025"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+ar_smvm_2026:
+  title: "Salario Mínimo, Vital y Móvil, Resolución 4/2026 del Consejo Nacional del Empleo, la Productividad y el Salario Mínimo, Vital y Móvil"
+  publisher: "República Argentina, Secretaría de Trabajo, Empleo y Seguridad Social"
+  url: "https://www.argentina.gob.ar/trabajo/consejodelsalario"
+  identifier: "Boletín Oficial: https://www.boletinoficial.gob.ar/detalleAviso/primera/346775/20260902"
+  published: "2026-09-02"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+ar_arca_escala_2026:
+  title: "Impuesto a las Ganancias, personas jurídicas, escala para ejercicios iniciados a partir del 1 de enero de 2026"
+  publisher: "Agencia de Recaudación y Control Aduanero (ARCA)"
+  url: "https://www.arca.gob.ar/gananciasYBienes/ganancias/personas-juridicas/determinacion/documentos/Ganancias-Escala-PJ-2026.pdf"
+  published: "2026-01-13"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+ar_bcra_variables:
+  title: "Principales variables y tasas de interés de préstamos, API de estadísticas monetarias v4.0"
+  publisher: "Banco Central de la República Argentina"
+  url: "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias"
+  identifier: "Variable 28 (inflación interanual) and variable 1929 (documentos a sola firma a PyMEs a tasa fija, second page: ?offset=1000&limit=1000)"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+ar_ganancias_to2019:
+  title: "Ley de Impuesto a las Ganancias, texto ordenado en 2019, artículos 87 y 88"
+  publisher: "República Argentina, Infoleg"
+  url: "https://servicios.infoleg.gob.ar/infolegInternet/anexos/330000-334999/332890/texact.htm"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+ar_labour_charges:
+  title: "Employer charges and mandatory extra pay in Argentina: Ley 27.541 art. 19; Ley 23.660 art. 16; Ley de Contrato de Trabajo art. 121"
+  publisher: "República Argentina, Infoleg"
+  url: "https://servicios.infoleg.gob.ar/infolegInternet/anexos/330000-334999/333564/texact.htm"
+  identifier: "Also on the same site: anexos/0-4999/62/texact.htm and anexos/25000-29999/25552/texact.htm"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+cl_dt_ingreso_minimo_2026:
+  title: "Ingreso Mínimo Mensual (Ley 21.830)"
+  publisher: "Dirección del Trabajo, Gobierno de Chile"
+  url: "https://www.dt.gob.cl/portal/1628/w3-article-60141.html"
+  published: "2026-06-22"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+cl_ley_21850:
+  title: "Ley 21.850"
+  publisher: "Biblioteca del Congreso Nacional de Chile"
+  url: "https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=21850"
+  published: "2026-10-17"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+cl_ine_ipc_oct2026:
+  title: "Boletín Índice de Precios al Consumidor, octubre de 2026"
+  publisher: "Instituto Nacional de Estadísticas (INE)"
+  url: "https://www.ine.gob.cl/docs/default-source/%C3%ADndice-de-precios-al-consumidor/boletines/espa%C3%B1ol/2026/boletin-%C3%ADndice-de-precios-al-consumidor-octubre-2026.pdf?sfvrsn=ac421cd8_4"
+  published: "2026-11"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+cl_cmf_interes_corriente_nov2026:
+  title: "Certificado de tasas de interés corriente y máxima convencional, Diario Oficial del 14 de noviembre de 2026"
+  publisher: "Comisión para el Mercado Financiero (CMF)"
+  url: "https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/14/44599/01/2902806.pdf"
+  published: "2026-11-14"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+cl_sii_vida_util:
+  title: "Nueva tabla de vida útil de los bienes físicos del activo inmovilizado (Resolución 43 de 2002)"
+  publisher: "Servicio de Impuestos Internos (SII)"
+  url: "https://www.sii.cl/pagina/valores/bienes/tabla_vida_enero.htm"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+cl_labour_charges:
+  title: "Employer charges in Chile: Ley 19.728 art. 5; Ley 16.744 art. 15; Ley 21.735 art. 1 and transitional art. 4"
+  publisher: "Biblioteca del Congreso Nacional de Chile"
+  url: "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=184979"
+  identifier: "Also: obtxml?opt=7&idLey=16744 and obtxml?opt=7&idLey=21735 on the same site"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+cl_minecon_dinamica_2005_2014:
+  title: "Boletín Dinámica Empresarial 2005-2014"
+  publisher: "Ministerio de Economía, Fomento y Turismo de Chile"
+  url: "https://www.economia.gob.cl/wp-content/uploads/2016/02/Bolet%C3%ADn-Din%C3%A1mica-Empresarial-2005-2014.pdf"
+  published: "2016-02"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+pe_ds_015_2026_tr:
+  title: "Decreto Supremo 015-2026-TR, Remuneración Mínima Vital"
+  publisher: "República del Perú, Diario Oficial El Peruano"
+  url: "https://busquedas.elperuano.pe/dispositivo/EX/2559163-1"
+  published: "2026-09-28"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+pe_sunat_tasas_renta:
+  title: "Tasas para la determinación del Impuesto a la Renta anual"
+  publisher: "SUNAT"
+  url: "https://orientacion.sunat.gob.pe/2900-03-tasas-para-la-determinacion-del-impuesto-a-la-renta-anual"
+  identifier: "Régimen MYPE Tributario: Decreto Legislativo 1269, https://busquedas.elperuano.pe/dispositivo/NL/1465277-1"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+pe_mef_presupuesto_2027:
+  title: "Exposición de motivos del proyecto de Ley de Presupuesto del Sector Público 2027"
+  publisher: "Ministerio de Economía y Finanzas del Perú"
+  url: "https://www.mef.gob.pe/contenidos/presu_publ/sectr_publ/proy_2027/EM_PL_Presupuesto_SP_2027.pdf"
+  published: "2026-08"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+pe_bcrp_ipc:
+  title: "Serie PN01273PM, índice de precios al consumidor de Lima Metropolitana, variación porcentual a 12 meses"
+  publisher: "Banco Central de Reserva del Perú"
+  url: "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01273PM/json/2026-6/2026-11"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+pe_bcrp_tasas_mype:
+  title: "Tasas de interés activas promedio por modalidad, pequeña y microempresa, moneda nacional (series PN07843NM, PN07844NM, PN07861NM, PN07862NM)"
+  publisher: "Banco Central de Reserva del Perú (source: SBS)"
+  url: "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN07843NM-PN07844NM-PN07861NM-PN07862NM/json/2026-8/2026-10"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+pe_reglamento_renta_art22:
+  title: "Reglamento de la Ley del Impuesto a la Renta, capítulo VI, artículo 22"
+  publisher: "SUNAT"
+  url: "https://www.sunat.gob.pe/legislacion/renta/regla/cap6.pdf"
+  identifier: "Buildings: Ley del Impuesto a la Renta art. 39, https://www.sunat.gob.pe/legislacion/renta/ley/capvi.pdf"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+pe_labour_charges:
+  title: "Employer charges and mandatory extra pay in Peru: EsSalud contribution (SUNAT guidance) and the two yearly gratificaciones with their extraordinary bonus (Sunafil, in El Peruano)"
+  publisher: "SUNAT"
+  url: "https://orientacion.sunat.gob.pe/node/496"
+  identifier: "Also: https://elperuano.pe/noticia/284793-sunafil-empleadores-deben-pagar-bonificacion-del-9-o-675-junto-a-la-gratificacion"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+br_decreto_12797:
+  title: "Decreto 12.797 de 23 de dezembro de 2025, salário mínimo"
+  publisher: "Presidência da República do Brasil"
+  url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm"
+  published: "2025-12-23"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+br_rfb_irpj:
+  title: "IRPJ (Imposto sobre a Renda das Pessoas Jurídicas), orientação tributária"
+  publisher: "Receita Federal do Brasil"
+  url: "https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/tributos/IRPJ"
+  identifier: "CSLL: https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/tributos/CSLL ; Simples Nacional: Lei Complementar 123/2006"
+  retrieved: 2026-11-30
+  redistribution: "Official publication. Individual figures are quoted with attribution; the document is not redistributed."
+
+br_cmn_5141:
+  title: "Resolução CMN 5.141 de 26 de junho de 2024, meta para a inflação"
+  publisher: "Conselho Monetário Nacional, Banco Central do Brasil"
+  url: "https://www.bcb.gov.br/api/conteudo/app/normativos/exibenormativo?p1=RESOLU%C3%87%C3%83O%20CMN&p2=5141"
+  published: "2024-06-26"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+br_ibge_ipca:
+  title: "IPCA, variação acumulada em 12 meses (tabela 7060, variável 2265)"
+  publisher: "IBGE"
+  url: "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/-3/variaveis/2265?localidades=N1[all]&classificacao=315[7169]"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+br_bcb_sgs_29975:
+  title: "Série SGS 29975, taxa média de juros das operações de crédito com recursos direcionados a micro, pequenas e médias empresas"
+  publisher: "Banco Central do Brasil"
+  url: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.29975/dados/ultimos/2?formato=json"
+  identifier: "Non-earmarked credit to companies: series 20718"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+br_in_rfb_1700_anexo3:
+  title: "Instrução Normativa RFB 1.700/2017, Anexo III, taxas anuais de depreciação (third-party copy)"
+  publisher: "Receita Federal do Brasil; copy published by Normas Legais"
+  url: "https://www.normaslegais.com.br/legislacao/anexoIII-in-rfb-1700-2017.htm"
+  published: "2017"
+  retrieved: 2026-11-30
+  redistribution: "Official regulation read in a third-party copy because the official site could not be read automatically. Individual rates are quoted."
+
+br_labour_charges:
+  title: "Employer charges and mandatory extra pay in Brazil: Lei 8.212/1991 art. 22; Lei 8.036/1990 art. 15; Lei 4.090/1962 art. 1; Lei 9.424/1996 art. 15; Constituição Federal art. 7, XVII"
+  publisher: "Presidência da República do Brasil"
+  url: "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm"
+  identifier: "Also on the same site: leis/l8036consol.htm, leis/l4090.htm, leis/l9424.htm and constituicao/constituicao.htm"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+br_ibge_demografia_empresas_2022:
+  title: "Demografia das Empresas e Estatísticas de Empreendedorismo 2022"
+  publisher: "IBGE"
+  url: "https://biblioteca.ibge.gov.br/visualizacao/livros/liv102143.pdf"
+  published: "2024"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+br_ibge_pac_2023:
+  title: "Pesquisa Anual de Comércio 2023, tabelas de resultados"
+  publisher: "IBGE"
+  url: "https://ftp.ibge.gov.br/Comercio_e_Servicos/Pesquisa_Anual_de_Comercio/2023/xlsx/tabelas_2023_xlsx.zip"
+  published: "2025"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."

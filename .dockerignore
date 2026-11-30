@@ -6,10 +6,16 @@ data/*
 !data/sources
 !data/macro
 !data/index_composition.json
+!data/countries
+!data/reference
 data/cases/*
 !data/cases/*.yaml
 data/sources/*
 !data/sources/*.yaml
 data/macro/*
 !data/macro/*.yaml
+data/countries/*
+!data/countries/*.yaml
+data/reference/*
+!data/reference/*.json
 reports/reproduced_v0.2_report.pdf

@@ -12,6 +12,36 @@ was published while the metadata still read `0.1.0` and its entry below is
 marked "in development"; both are left as they were.
 
 ### Added
+- The questionnaire: from answers about a business model to a financial plan.
+  - `src/core/canvas/workshop_2016.py` ports the questionnaire of the 2016
+    workbook as it is. Golden test `tests/golden/workbook_questionnaire_483542c4.json`:
+    the tables in code equal the sheets, the panel answers plus the cached
+    random cells give the 24 chain inputs Excel cached and the net present
+    value of the saved run, and a seeded simulation agrees with the 500
+    iterations stored in the workbook within sampling error.
+  - `src/core/canvas/questionnaire.py` is the recommended model: payroll for
+    twelve months with employer charges, assets at quantity times unit cost and
+    replaced when their life ends, one inflation assumption for prices and
+    costs, and customers that grow from a first-year penetration up to a stated
+    ceiling. Penetration, ceiling and growth have no default.
+  - `src/core/canvas/analysis.py`: central case, simulated range, one-at-a-time
+    sensitivity, checks against outside references and a ledger of the country
+    parameters used. Every result carries a disclaimer: it is an estimate, not
+    an appraisal.
+  - `src/core/canvas/country.py` and `data/countries/{ar,br,cl,co,mx,pe}.yaml`:
+    minimum wage, corporate tax rate, inflation, employer cost factor,
+    depreciation lives, a published small-business loan rate, survival of new
+    firms and sales per business where official figures exist. Each value is a
+    fact with source, locator and date, or an assumption with its reasoning.
+  - `data/reference/industry_margins_emerging.json`, built by
+    `scripts/import_industry_margins.py` from Damodaran's industry files: a
+    reference class for margins, never a default.
+  - `POST /api/v1/canvas/plan`, `GET /api/v1/canvas/countries` and
+    `GET /api/v1/canvas/countries/{country}`.
+  - `docs/questionnaire.md`, with the country table and a worked example
+    written by `scripts/generate_docs.py`.
+- Financial chain: `PlanInputs.capex` (capital expenditure after year 0) and
+  `PlanInputs.terminal_capex` (the reinvestment a perpetuity assumes).
 - `scripts/generate_docs.py` writes every engine figure quoted in `README.md`,
   `landing/index.html`, `docs/methodology.md` and `docs/cases/`, and a
   machine-readable copy in `docs/generated/figures.json`. Facts, assumptions
@@ -41,6 +71,11 @@ marked "in development"; both are left as they were.
   rates.
 - `run_monte_carlo_enterprise_value`: a separate mode with a Gordon-growth
   terminal value.
+
+### Changed (financial chain)
+- `financial_plan` takes no loan when the year-0 outlay is not positive (no
+  assets and suppliers financing the first year). It used to compute a negative
+  loan. Plans with a positive outlay are unchanged.
 
 ### Changed (Monte Carlo and API)
 - `run_monte_carlo` is documented as a project net present value without

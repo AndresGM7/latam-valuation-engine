@@ -172,6 +172,33 @@ class TestChecks:
         assert e.metrics["break_even_units_year1"] is None
         assert codes(e)["no_margin_per_unit"] == "notice"
 
+    def test_operating_margin_is_compared_with_listed_companies_of_the_industry_given(self):
+        from src.core.canvas.analysis import industry_margins
+
+        reference = industry_margins()["industries"]["Restaurant/Dining"]
+        assert reference["firms"] == 184 and reference["operating_margin"] == pytest.approx(0.0416669, rel=1e-5)
+        e = evaluate(make_questionnaire(industry="Restaurant/Dining"), PACK, iterations=0)
+        check = next(c for c in e.checks if c.code == "operating_margin_vs_listed_companies")
+        assert e.metrics["operating_margin_last_year"] > reference["operating_margin"]
+        assert check.level == "notice" and "4.2%" in check.message and "184 listed companies" in check.message
+        assert "operating_margin_vs_listed_companies" not in codes(BASE)
+
+    def test_a_margin_under_that_of_listed_companies_is_context(self):
+        thin = make_questionnaire(
+            industry="Restaurant/Dining", offer=Q.offer.model_copy(update={"variable_cost_share": 0.60})
+        )
+        e = evaluate(thin, PACK, iterations=0)
+        assert e.metrics["operating_margin_last_year"] < 0.0416
+        assert codes(e)["operating_margin_vs_listed_companies"] == "context"
+
+    def test_assumed_inflation_is_set_against_the_latest_reading_when_they_differ(self):
+        pack = make_pack(latest_inflation=assumed(0.16, "ratio"))
+        check = next(c for c in evaluate(Q, pack, iterations=0).checks if c.code == "inflation_assumed_vs_latest")
+        assert check.level == "context" and "10.0%" in check.message and "16.0%" in check.message
+        same = make_pack(latest_inflation=assumed(0.102, "ratio"))
+        assert "inflation_assumed_vs_latest" not in codes(evaluate(Q, same, iterations=0))
+        assert "inflation_assumed_vs_latest" not in codes(BASE)
+
     def test_first_year_sales_are_compared_with_the_reference_asked_for(self):
         pack = make_pack(sales_per_business={"bakeries": assumed(50_000.0, "TST/year")})
         e = evaluate(make_questionnaire(reference_sector="bakeries"), pack, iterations=0)

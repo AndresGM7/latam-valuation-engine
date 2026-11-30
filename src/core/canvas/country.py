@@ -35,6 +35,7 @@ class CountryPack(BaseModel):
     minimum_wage_monthly: Datum
     corporate_tax_rate: Datum
     expected_inflation: Datum
+    latest_inflation: Datum | None = None
     employer_cost_factor: Datum
     depreciation_years: dict[str, Datum]
     small_business_lending_rate: Datum | None = None
@@ -74,6 +75,8 @@ class CountryPack(BaseModel):
             "employer_cost_factor": self.employer_cost_factor,
         }
         flat.update({f"depreciation_years.{k}": v for k, v in self.depreciation_years.items()})
+        if self.latest_inflation is not None:
+            flat["latest_inflation"] = self.latest_inflation
         if self.small_business_lending_rate is not None:
             flat["small_business_lending_rate"] = self.small_business_lending_rate
         flat.update({f"survival.{k}": v for k, v in self.survival.items()})

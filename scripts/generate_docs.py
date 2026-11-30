@@ -32,6 +32,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.core.canvas.analysis import Evaluation, evaluate  # noqa: E402
+from src.core.canvas.country import ASSET_CLASSES, list_country_packs, load_country_pack  # noqa: E402
+from src.core.canvas.questionnaire import Questionnaire  # noqa: E402
 from src.core.valuation import (  # noqa: E402
     Country,
     MonteCarloConfig,
@@ -589,6 +592,154 @@ def case_blocks(case_id: str) -> dict[str, str]:
     }
 
 
+# -------------------------------------------------------------- questionnaire
+
+
+QUESTIONNAIRE_EXAMPLE = "examples/questionnaire_lunch_shop_co.json"
+QUESTIONNAIRE_ITERATIONS = 2000
+QUESTIONNAIRE_SEED = 2026
+
+
+def mark(datum: Datum, text: str) -> str:
+    """A value followed by (a) when it is an assumption rather than a sourced fact."""
+    return f"{text} (a)" if datum.kind == "assumption" else text
+
+
+def percent(value: float, digits: int = 1) -> str:
+    return f"{value * 100:.{digits}f}%"
+
+
+def questionnaire_country_table() -> str:
+    lines = [
+        "| Country | Currency | Minimum wage, month | Corporate tax | Inflation used | Latest inflation "
+        "| Employer cost factor | Lives: buildings / machinery / furniture / vehicles / computers "
+        "| Small-business loan rate | New firms alive at 5 years |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for code in list_country_packs():
+        p = load_country_pack(code)
+        lives = " / ".join(
+            mark(p.depreciation_years[c], f"{p.depreciation_years[c].value:g}") for c in ASSET_CLASSES
+        )
+        lending = p.small_business_lending_rate
+        latest = p.latest_inflation
+        lines.append(
+            f"| {p.name} | {p.currency} | {mark(p.minimum_wage_monthly, number(p.minimum_wage_monthly.value))} "
+            f"| {mark(p.corporate_tax_rate, percent(p.corporate_tax_rate.value))} "
+            f"| {mark(p.expected_inflation, percent(p.expected_inflation.value))} "
+            f"| {percent(latest.value, 2) + ' (' + latest.as_of.strftime('%b %Y') + ')' if latest else 'n/a'} "
+            f"| {mark(p.employer_cost_factor, f'{p.employer_cost_factor.value:.4f}')} | {lives} "
+            f"| {mark(lending, percent(lending.value, 2)) if lending else 'n/a'} "
+            f"| {percent(p.survival[5].value) if 5 in p.survival else 'no official figure found'} |"
+        )
+    lines.append("")
+    lines.append(
+        "(a) marks an assumption: a figure built or chosen by this project, with its reasoning in the country "
+        "file. Everything else is a fact with source, locator and date in `data/countries/` and "
+        "`data/sources/sources.yaml`. Country files reviewed on "
+        + ", ".join(sorted({str(load_country_pack(c).reviewed) for c in list_country_packs()})) + "."
+    )
+    return "\n".join(lines)
+
+
+def questionnaire_example() -> tuple[Questionnaire, Evaluation]:
+    # An input, read from the repository itself even when the documents are rendered elsewhere.
+    source = Path(__file__).resolve().parents[1] / QUESTIONNAIRE_EXAMPLE
+    q = Questionnaire(**json.loads(source.read_text(encoding="utf-8")))
+    return q, evaluate(q, iterations=QUESTIONNAIRE_ITERATIONS, seed=QUESTIONNAIRE_SEED)
+
+
+def questionnaire_example_central() -> str:
+    q, e = questionnaire_example()
+    m, plan = e.metrics, e.plan
+    n = q.horizon_years
+    head = "| | " + " | ".join(f"Year {t}" for t in range(n + 1)) + " |"
+    rule = "|---|" + "---:|" * (n + 1)
+
+    def row(name: str, values: list[float], first: str = "") -> str:
+        cells = ([first] if len(values) == n else []) + [money(v) for v in values]
+        return f"| {name} | " + " | ".join(cells) + " |"
+
+    lines = [
+        f"Amounts in {e.currency}, nominal. Engine output for the answers in `{QUESTIONNAIRE_EXAMPLE}`.",
+        "",
+        head,
+        rule,
+        row("Units sold", e.units),
+        row("Revenue", list(e.inputs.revenue)),
+        row("Operating profit", plan.statement.operating_profit),
+        row("Capital expenditure", plan.cash_flow.capital_expenditure),
+        row("Free cash flow", plan.cash_flow.free_cash_flow),
+        "",
+        "| Central case | |",
+        "|---|---:|",
+        f"| Net present value at the cost of capital ({percent(m['wacc'], 2)}) | {money(m['net_present_value'])} |",
+        f"| Present value of the owners' flows at their required return | {money(m['equity_net_present_value'])} |",
+        f"| Initial outlay (assets plus first-year working capital) | {money(m['initial_outlay'])} |",
+        f"| Largest cumulative cash shortfall | {money(m['peak_funding_need'])} |",
+        f"| Year in which cumulative cash flow turns positive | {m['payback_year'] if m['payback_year'] else 'not within the horizon'} |",
+        f"| Units to cover first-year fixed costs | {money(m['break_even_units_year1'])} |",
+        f"| Units sold in year 1 | {money(m['units_year1'])} ({m['units_per_day_year1']:.1f} a day) |",
+        f"| Share of the value that comes after year {n} | {percent(m['terminal_value_share'])} |",
+        f"| Net present value weighted by the survival of new firms | {money(m['survival_weighted_npv'])} |",
+    ]
+    return "\n".join(lines)
+
+
+def questionnaire_example_uncertainty() -> str:
+    _, e = questionnaire_example()
+    s = e.simulation
+    pct = s["npv_percentiles"]
+    lines = [
+        f"{s['iterations']:,} simulated cases, seed {QUESTIONNAIRE_SEED}. Amounts in {e.currency}.",
+        "",
+        "| Net present value | |",
+        "|---|---:|",
+        f"| 5th percentile | {money(pct['p5'])} |",
+        f"| 25th percentile | {money(pct['p25'])} |",
+        f"| Median | {money(pct['p50'])} |",
+        f"| 75th percentile | {money(pct['p75'])} |",
+        f"| 95th percentile | {money(pct['p95'])} |",
+        f"| Mean | {money(s['npv_mean'])} |",
+        f"| Share of cases with a positive value | {percent(s['share_npv_positive'])} "
+        f"(+/- {percent(s['share_npv_positive_margin'])}) |",
+        f"| Share of cases in which the owners earn their required return | {percent(s['share_equity_npv_positive'])} |",
+        "",
+        "| Driver, one at a time | Low | High | Net present value at low | at high |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    lines += [f"| {r.driver} | {r.low} | {r.high} | {money(r.npv_low)} | {money(r.npv_high)} |" for r in e.sensitivity]
+    return "\n".join(lines)
+
+
+def questionnaire_example_checks() -> str:
+    _, e = questionnaire_example()
+    lines = ["| Level | Check | Reference |", "|---|---|---|"]
+    lines += [f"| {c.level} | {c.message} | {c.reference or ''} |" for c in e.checks]
+    lines += ["", "| Country parameter used | Value | Kind | Source or reasoning |", "|---|---:|---|---|"]
+    lines += [f"| `{x.name}` | {x.value:g} {x.unit} | {x.kind} | {x.source or x.note or ''} |" for x in e.ledger]
+    return "\n".join(lines)
+
+
+def questionnaire_figures() -> dict:
+    q, e = questionnaire_example()
+    return {
+        "example": QUESTIONNAIRE_EXAMPLE,
+        "iterations": QUESTIONNAIRE_ITERATIONS,
+        "seed": QUESTIONNAIRE_SEED,
+        "currency": e.currency,
+        "metrics": {k: (round(v, 6) if isinstance(v, float) else v) for k, v in e.metrics.items()},
+        "simulation": json.loads(json.dumps(e.simulation), parse_float=lambda x: round(float(x), 6)),
+        "country_defaults": {
+            code: {
+                name: {"value": d.value, "unit": d.unit, "kind": d.kind, "source": d.source, "as_of": str(d.as_of) if d.as_of else None}
+                for name, d in load_country_pack(code).data().items()
+            }
+            for code in list_country_packs()
+        },
+    }
+
+
 # -------------------------------------------------------------------- figures.json
 
 
@@ -659,6 +810,7 @@ def figures() -> dict:
             "share_without_unique_tir": round(mc.share_without_unique_tir, 4),
         },
         "cases": cases,
+        "questionnaire": questionnaire_figures(),
     }
 
 
@@ -679,6 +831,12 @@ def targets() -> dict[str, dict[str, str]]:
     }
     for case_id, document in CASE_DOCUMENTS.items():
         blocks[document] = case_blocks(case_id)
+    blocks["docs/questionnaire.md"] = {
+        "country-defaults": questionnaire_country_table(),
+        "example-central": questionnaire_example_central(),
+        "example-uncertainty": questionnaire_example_uncertainty(),
+        "example-checks": questionnaire_example_checks(),
+    }
     return blocks
 
 

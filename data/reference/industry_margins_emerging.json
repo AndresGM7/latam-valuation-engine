@@ -1,0 +1,872 @@
+{
+  "description": "Aggregate ratios of listed companies in emerging markets, by industry. Reference class only: not small businesses, not medians, not defaults.",
+  "publisher": "Aswath Damodaran, NYU Stern",
+  "files": {
+    "marginemerg.xls": {
+      "date_updated": "2026-01-05",
+      "sha256": "33d43f961d08123bf59632f6582aebcf5ce6b08ed440ac2c10d15feee81f5337"
+    },
+    "wcdataemerg.xls": {
+      "date_updated": "2026-01-05",
+      "sha256": "8942e4d349ec2a9b0407508d227f88c4acf94fead22c61108b7492731026c782"
+    }
+  },
+  "columns": {
+    "gross_margin": "Gross Margin",
+    "net_margin": "Net Margin",
+    "operating_margin": "Pre-tax Unadjusted Operating Margin",
+    "receivables_to_sales": "Acc Rec/ Sales",
+    "inventory_to_sales": "Inventory/Sales",
+    "payables_to_sales": "Acc Pay/ Sales"
+  },
+  "generated_by": "scripts/import_industry_margins.py",
+  "generated_on": "2026-11-30",
+  "industries": {
+    "Advertising": {
+      "firms": 184,
+      "gross_margin": 0.2050927627396751,
+      "net_margin": 0.015346373130373708,
+      "operating_margin": 0.033421347046938325,
+      "receivables_to_sales": 0.27495873653332575,
+      "inventory_to_sales": 0.02017758974734301,
+      "payables_to_sales": 0.147074888657357
+    },
+    "Aerospace/Defense": {
+      "firms": 151,
+      "gross_margin": 0.20852323336804338,
+      "net_margin": 0.06665870560868027,
+      "operating_margin": 0.08159304993604509,
+      "receivables_to_sales": 0.516133265007862,
+      "inventory_to_sales": 0.4816690692771926,
+      "payables_to_sales": 0.43316545441530785
+    },
+    "Air Transport": {
+      "firms": 79,
+      "gross_margin": 0.2060038368680626,
+      "net_margin": 0.04474386508102857,
+      "operating_margin": 0.08970262074220456,
+      "receivables_to_sales": 0.055432014998374725,
+      "inventory_to_sales": 0.026220578947223527,
+      "payables_to_sales": 0.10448031533173076
+    },
+    "Apparel": {
+      "firms": 993,
+      "gross_margin": 0.2199938316836866,
+      "net_margin": 0.04201404958214277,
+      "operating_margin": 0.057434187001273264,
+      "receivables_to_sales": 0.10272782685223064,
+      "inventory_to_sales": 0.20069304645610686,
+      "payables_to_sales": 0.08315338550484243
+    },
+    "Auto & Truck": {
+      "firms": 89,
+      "gross_margin": 0.19037975995972095,
+      "net_margin": 0.04840795685283058,
+      "operating_margin": 0.04291265445421787,
+      "receivables_to_sales": 0.09330064611633286,
+      "inventory_to_sales": 0.12234839816103357,
+      "payables_to_sales": 0.24774528335423904
+    },
+    "Auto Parts": {
+      "firms": 592,
+      "gross_margin": 0.1880404787150081,
+      "net_margin": 0.04460965763115867,
+      "operating_margin": 0.05449209489135871,
+      "receivables_to_sales": 0.22889170833045433,
+      "inventory_to_sales": 0.14876056967329238,
+      "payables_to_sales": 0.22849025565620865
+    },
+    "Bank (Money Center)": {
+      "firms": 455,
+      "gross_margin": 0.9921478777798823,
+      "net_margin": 0.4101449973622773,
+      "operating_margin": 0.008219173175548681,
+      "receivables_to_sales": 0.0034436392299553886,
+      "inventory_to_sales": 0.009629660072730029,
+      "payables_to_sales": null
+    },
+    "Banks (Regional)": {
+      "firms": 104,
+      "gross_margin": 0.9925668256038385,
+      "net_margin": 0.42869328540100216,
+      "operating_margin": -9.975209960272963e-05,
+      "receivables_to_sales": 0.010533821718048248,
+      "inventory_to_sales": 0.021350939398968254,
+      "payables_to_sales": null
+    },
+    "Beverage (Alcoholic)": {
+      "firms": 132,
+      "gross_margin": 0.5957529207597028,
+      "net_margin": 0.2283178807605808,
+      "operating_margin": 0.3068259229793313,
+      "receivables_to_sales": 0.06943171850895895,
+      "inventory_to_sales": 0.27099531774556884,
+      "payables_to_sales": 0.100409224736228
+    },
+    "Beverage (Soft)": {
+      "firms": 40,
+      "gross_margin": 0.4609286867325836,
+      "net_margin": 0.1247669127362134,
+      "operating_margin": 0.17772249832530196,
+      "receivables_to_sales": 0.05651855844891814,
+      "inventory_to_sales": 0.0783921354976641,
+      "payables_to_sales": 0.06817351420627632
+    },
+    "Broadcasting": {
+      "firms": 63,
+      "gross_margin": 0.33223207525773785,
+      "net_margin": 0.08161082662899341,
+      "operating_margin": 0.06341450778310674,
+      "receivables_to_sales": 0.27906855192064395,
+      "inventory_to_sales": 0.21520457495742962,
+      "payables_to_sales": 0.13483104941043278
+    },
+    "Brokerage & Investment Banking": {
+      "firms": 468,
+      "gross_margin": 0.6434395425805244,
+      "net_margin": 0.18916212187025785,
+      "operating_margin": 0.011438043279036192,
+      "receivables_to_sales": 1.3760150512109952,
+      "inventory_to_sales": 0.008192999737436141,
+      "payables_to_sales": 1.8680630291030158
+    },
+    "Building Materials": {
+      "firms": 281,
+      "gross_margin": 0.23861433929285986,
+      "net_margin": 0.03800533400212181,
+      "operating_margin": 0.06349282382177657,
+      "receivables_to_sales": 0.2607595946126327,
+      "inventory_to_sales": 0.22687909382902527,
+      "payables_to_sales": 0.19842922678121702
+    },
+    "Business & Consumer Services": {
+      "firms": 379,
+      "gross_margin": 0.20438497333051175,
+      "net_margin": 0.02666382947288902,
+      "operating_margin": 0.04720210831523386,
+      "receivables_to_sales": 0.3200709079681975,
+      "inventory_to_sales": 0.06794689803671003,
+      "payables_to_sales": 0.1992440732895678
+    },
+    "Cable TV": {
+      "firms": 29,
+      "gross_margin": 0.4329472656499399,
+      "net_margin": -0.056185420424326164,
+      "operating_margin": 0.018126471625884436,
+      "receivables_to_sales": 0.28871963699352754,
+      "inventory_to_sales": 0.08762283074343773,
+      "payables_to_sales": 0.2908016671339354
+    },
+    "Chemical (Basic)": {
+      "firms": 741,
+      "gross_margin": 0.13420739495474857,
+      "net_margin": -0.0032200808842734584,
+      "operating_margin": 0.03451289140265221,
+      "receivables_to_sales": 0.13507060279724878,
+      "inventory_to_sales": 0.15060904895568233,
+      "payables_to_sales": 0.15035251739612018
+    },
+    "Chemical (Diversified)": {
+      "firms": 29,
+      "gross_margin": 0.3034394951021005,
+      "net_margin": 0.07944855987133873,
+      "operating_margin": 0.12002729177835175,
+      "receivables_to_sales": 0.1169470978117842,
+      "inventory_to_sales": 0.18876102636580727,
+      "payables_to_sales": 0.10623223191513553
+    },
+    "Chemical (Specialty)": {
+      "firms": 687,
+      "gross_margin": 0.230512124904794,
+      "net_margin": 0.06786214782539143,
+      "operating_margin": 0.09447873855174976,
+      "receivables_to_sales": 0.17470844991547713,
+      "inventory_to_sales": 0.20397917547156527,
+      "payables_to_sales": 0.20543842773820367
+    },
+    "Coal & Related Energy": {
+      "firms": 96,
+      "gross_margin": 0.3241748423367995,
+      "net_margin": 0.11501726881945391,
+      "operating_margin": 0.17197729356783711,
+      "receivables_to_sales": 0.09664685929425758,
+      "inventory_to_sales": 0.06271854725036724,
+      "payables_to_sales": 0.169738292478465
+    },
+    "Computer Services": {
+      "firms": 693,
+      "gross_margin": 0.15559085278702467,
+      "net_margin": 0.050005255517309756,
+      "operating_margin": 0.06782512322777995,
+      "receivables_to_sales": 0.6188692278651765,
+      "inventory_to_sales": 0.10559320816853385,
+      "payables_to_sales": 0.12703167258012416
+    },
+    "Computers/Peripherals": {
+      "firms": 244,
+      "gross_margin": 0.1929060443334439,
+      "net_margin": 0.052129959626732766,
+      "operating_margin": 0.05685185237282948,
+      "receivables_to_sales": 0.17455429131581635,
+      "inventory_to_sales": 0.1674107366564634,
+      "payables_to_sales": 0.1644550006278038
+    },
+    "Construction Supplies": {
+      "firms": 580,
+      "gross_margin": 0.23445807261873558,
+      "net_margin": 0.057520376745138393,
+      "operating_margin": 0.08320727101687271,
+      "receivables_to_sales": 0.2859996335611907,
+      "inventory_to_sales": 0.22605491510960896,
+      "payables_to_sales": 0.31772037529002434
+    },
+    "Diversified": {
+      "firms": 215,
+      "gross_margin": 0.28917790014456174,
+      "net_margin": 0.05438315569715079,
+      "operating_margin": 0.13041715021465466,
+      "receivables_to_sales": 0.16631750831532,
+      "inventory_to_sales": 0.16887005137943265,
+      "payables_to_sales": 0.16166192356036752
+    },
+    "Drugs (Biotechnology)": {
+      "firms": 382,
+      "gross_margin": 0.5672985248387882,
+      "net_margin": -0.04970570399611558,
+      "operating_margin": -0.03455549007347961,
+      "receivables_to_sales": 0.3584804755367175,
+      "inventory_to_sales": 0.36328620452640303,
+      "payables_to_sales": 0.1328048134954892
+    },
+    "Drugs (Pharmaceutical)": {
+      "firms": 753,
+      "gross_margin": 0.46568714952014906,
+      "net_margin": 0.08900328205989391,
+      "operating_margin": 0.11415650015154297,
+      "receivables_to_sales": 0.2743844481682569,
+      "inventory_to_sales": 0.21239095934014013,
+      "payables_to_sales": 0.14337108651542937
+    },
+    "Education": {
+      "firms": 182,
+      "gross_margin": 0.5113640211144498,
+      "net_margin": 0.133672594302846,
+      "operating_margin": 0.20768262835107934,
+      "receivables_to_sales": 0.11533144501147681,
+      "inventory_to_sales": 0.015615017956373173,
+      "payables_to_sales": 0.06046430083777853
+    },
+    "Electrical Equipment": {
+      "firms": 810,
+      "gross_margin": 0.18356726096292394,
+      "net_margin": 0.05253869215369829,
+      "operating_margin": 0.06875483253043353,
+      "receivables_to_sales": 0.32164363133228857,
+      "inventory_to_sales": 0.2481934364725255,
+      "payables_to_sales": 0.3428662702636986
+    },
+    "Electronics (Consumer & Office)": {
+      "firms": 81,
+      "gross_margin": 0.18609755605855374,
+      "net_margin": 0.01680912645237975,
+      "operating_margin": 0.027306379680516454,
+      "receivables_to_sales": 0.17905636947036738,
+      "inventory_to_sales": 0.1557506944203191,
+      "payables_to_sales": 0.22756772230060957
+    },
+    "Electronics (General)": {
+      "firms": 1050,
+      "gross_margin": 0.13646165463338203,
+      "net_margin": 0.04119700917531896,
+      "operating_margin": 0.044823137117255246,
+      "receivables_to_sales": 0.23407906811228604,
+      "inventory_to_sales": 0.1772449663025198,
+      "payables_to_sales": 0.3056701011181587
+    },
+    "Engineering/Construction": {
+      "firms": 999,
+      "gross_margin": 0.11882117669549647,
+      "net_margin": 0.02346912079085065,
+      "operating_margin": 0.04403883964238445,
+      "receivables_to_sales": 0.5888951957519294,
+      "inventory_to_sales": 0.2058108660791973,
+      "payables_to_sales": 0.5220941134411463
+    },
+    "Entertainment": {
+      "firms": 343,
+      "gross_margin": 0.5851673852921471,
+      "net_margin": 0.12097590903038512,
+      "operating_margin": 0.1450431072287512,
+      "receivables_to_sales": 0.1412386818125377,
+      "inventory_to_sales": 0.05890435869019729,
+      "payables_to_sales": 0.09372585052261208
+    },
+    "Environmental & Waste Services": {
+      "firms": 223,
+      "gross_margin": 0.24235193006049593,
+      "net_margin": 0.038867223761602114,
+      "operating_margin": 0.11288746186629463,
+      "receivables_to_sales": 0.7155213949480765,
+      "inventory_to_sales": 0.12044984645840257,
+      "payables_to_sales": 0.35340095321001636
+    },
+    "Farming/Agriculture": {
+      "firms": 312,
+      "gross_margin": 0.14469740272200604,
+      "net_margin": 0.04104987236132971,
+      "operating_margin": 0.06965855188667483,
+      "receivables_to_sales": 0.08929051369053947,
+      "inventory_to_sales": 0.16482978796421846,
+      "payables_to_sales": 0.08037049032269766
+    },
+    "Financial Svcs. (Non-bank & Insurance)": {
+      "firms": 697,
+      "gross_margin": 0.7774330078380532,
+      "net_margin": 0.2618925536251795,
+      "operating_margin": 0.09271361772121159,
+      "receivables_to_sales": 4.398887711867824,
+      "inventory_to_sales": 0.01912814152908878,
+      "payables_to_sales": 1.5655452515240198
+    },
+    "Food Processing": {
+      "firms": 1030,
+      "gross_margin": 0.23468992951059686,
+      "net_margin": 0.050918577124254495,
+      "operating_margin": 0.08153366639652208,
+      "receivables_to_sales": 0.07076633641634177,
+      "inventory_to_sales": 0.14127295312441818,
+      "payables_to_sales": 0.08253380932420445
+    },
+    "Food Wholesalers": {
+      "firms": 121,
+      "gross_margin": 0.13145016534416734,
+      "net_margin": 0.010240209963701511,
+      "operating_margin": 0.034140783892199746,
+      "receivables_to_sales": 0.07178556795386273,
+      "inventory_to_sales": 0.1194305571468908,
+      "payables_to_sales": 0.07395434116374736
+    },
+    "Furn/Home Furnishings": {
+      "firms": 278,
+      "gross_margin": 0.27927780906447097,
+      "net_margin": 0.0821589635579867,
+      "operating_margin": 0.08826335558192004,
+      "receivables_to_sales": 0.156820163645254,
+      "inventory_to_sales": 0.135960220514397,
+      "payables_to_sales": 0.2605623997812184
+    },
+    "Green & Renewable Energy": {
+      "firms": 154,
+      "gross_margin": 0.5430937705815089,
+      "net_margin": 0.20513504332726487,
+      "operating_margin": 0.3786787548971544,
+      "receivables_to_sales": 0.6443442431586929,
+      "inventory_to_sales": 0.035862190006269314,
+      "payables_to_sales": 0.2710689024386897
+    },
+    "Healthcare Products": {
+      "firms": 380,
+      "gross_margin": 0.4562366022264203,
+      "net_margin": 0.09968912077365451,
+      "operating_margin": 0.10179679317324122,
+      "receivables_to_sales": 0.25712208662895375,
+      "inventory_to_sales": 0.2514405717424703,
+      "payables_to_sales": 0.1334847260067238
+    },
+    "Healthcare Support Services": {
+      "firms": 256,
+      "gross_margin": 0.1218345563276302,
+      "net_margin": 0.012827488179652367,
+      "operating_margin": 0.031382430596918,
+      "receivables_to_sales": 0.3879179529129065,
+      "inventory_to_sales": 0.12537520990192733,
+      "payables_to_sales": 0.24145914279100383
+    },
+    "Heathcare Information and Technology": {
+      "firms": 146,
+      "gross_margin": 0.45996237019218134,
+      "net_margin": 0.2626107994271101,
+      "operating_margin": 0.18450845617493053,
+      "receivables_to_sales": 0.2941306223205548,
+      "inventory_to_sales": 0.21908008426710063,
+      "payables_to_sales": 0.08715943868540878
+    },
+    "Homebuilding": {
+      "firms": 46,
+      "gross_margin": 0.2440316387368011,
+      "net_margin": 0.06481479149562036,
+      "operating_margin": 0.10686755406461952,
+      "receivables_to_sales": 0.3530907540140261,
+      "inventory_to_sales": 0.5835413871861214,
+      "payables_to_sales": 0.13518253612469686
+    },
+    "Hospitals/Healthcare Facilities": {
+      "firms": 164,
+      "gross_margin": 0.32867473128667235,
+      "net_margin": 0.09317201747956945,
+      "operating_margin": 0.141321495397227,
+      "receivables_to_sales": 0.18521439018418823,
+      "inventory_to_sales": 0.03841898308694854,
+      "payables_to_sales": 0.11030771903618687
+    },
+    "Hotel/Gaming": {
+      "firms": 427,
+      "gross_margin": 0.4840072129795827,
+      "net_margin": 0.07617942045636097,
+      "operating_margin": 0.14499273606616744,
+      "receivables_to_sales": 0.09390636268065626,
+      "inventory_to_sales": 0.06176171302603511,
+      "payables_to_sales": 0.112731275785635
+    },
+    "Household Products": {
+      "firms": 339,
+      "gross_margin": 0.4745631554869725,
+      "net_margin": 0.05520174453936946,
+      "operating_margin": 0.11163137907220899,
+      "receivables_to_sales": 0.12996510474008893,
+      "inventory_to_sales": 0.14439986323208573,
+      "payables_to_sales": 0.13095892891664748
+    },
+    "Information Services": {
+      "firms": 49,
+      "gross_margin": 0.4295151896420645,
+      "net_margin": 0.05778578887315377,
+      "operating_margin": 0.117985891175926,
+      "receivables_to_sales": 0.21405547305833703,
+      "inventory_to_sales": 0.007995453565619553,
+      "payables_to_sales": 0.03307371038717081
+    },
+    "Insurance (General)": {
+      "firms": 140,
+      "gross_margin": 0.24454182095146715,
+      "net_margin": 0.10485716313514332,
+      "operating_margin": 0.15641290093196564,
+      "receivables_to_sales": 0.09780254219693522,
+      "inventory_to_sales": 0.001515423322530602,
+      "payables_to_sales": 0.0895335457828779
+    },
+    "Insurance (Life)": {
+      "firms": 92,
+      "gross_margin": 0.33995384176288523,
+      "net_margin": 0.13503412319779387,
+      "operating_margin": 0.23048095100089594,
+      "receivables_to_sales": 0.01373473114734874,
+      "inventory_to_sales": 0.0013666456742324451,
+      "payables_to_sales": 0.0980585674950173
+    },
+    "Insurance (Prop/Cas.)": {
+      "firms": 158,
+      "gross_margin": 0.18732677392861088,
+      "net_margin": 0.09080406131005651,
+      "operating_margin": 0.13015953143885992,
+      "receivables_to_sales": 0.07987016736118714,
+      "inventory_to_sales": 0.0003278748734115769,
+      "payables_to_sales": 0.27131042516912424
+    },
+    "Investments & Asset Management": {
+      "firms": 486,
+      "gross_margin": 0.5352855167296127,
+      "net_margin": 0.28523524901783165,
+      "operating_margin": 0.21912285081711358,
+      "receivables_to_sales": 1.797735587157085,
+      "inventory_to_sales": 0.45849151252655285,
+      "payables_to_sales": 0.3615027320567204
+    },
+    "Machinery": {
+      "firms": 987,
+      "gross_margin": 0.23907057322722766,
+      "net_margin": 0.053108791114602705,
+      "operating_margin": 0.065651832215269,
+      "receivables_to_sales": 0.39631369446505876,
+      "inventory_to_sales": 0.30823992590131816,
+      "payables_to_sales": 0.30364865363441496
+    },
+    "Metals & Mining": {
+      "firms": 358,
+      "gross_margin": 0.16957638674243697,
+      "net_margin": 0.06138383369925413,
+      "operating_margin": 0.10803404462744436,
+      "receivables_to_sales": 0.08397175375909899,
+      "inventory_to_sales": 0.16597977229387068,
+      "payables_to_sales": 0.09036221259175668
+    },
+    "Office Equipment & Services": {
+      "firms": 78,
+      "gross_margin": 0.21180614238206139,
+      "net_margin": 0.03322466189589965,
+      "operating_margin": 0.042492634850918296,
+      "receivables_to_sales": 0.19237580315515868,
+      "inventory_to_sales": 0.12024160165512125,
+      "payables_to_sales": 0.19973777291546124
+    },
+    "Oil/Gas (Integrated)": {
+      "firms": 15,
+      "gross_margin": 0.3469280524543508,
+      "net_margin": 0.09170872415943875,
+      "operating_margin": 0.17743783884935482,
+      "receivables_to_sales": 0.07118517241231506,
+      "inventory_to_sales": 0.06622210315429788,
+      "payables_to_sales": 0.10360494860884742
+    },
+    "Oil/Gas (Production and Exploration)": {
+      "firms": 105,
+      "gross_margin": 0.6028223483119913,
+      "net_margin": 0.23838381042492957,
+      "operating_margin": 0.3312316215023846,
+      "receivables_to_sales": 0.18130713230545387,
+      "inventory_to_sales": 0.04732878003620243,
+      "payables_to_sales": 0.16512798851072663
+    },
+    "Oil/Gas Distribution": {
+      "firms": 120,
+      "gross_margin": 0.1486954051485956,
+      "net_margin": 0.05946629510922119,
+      "operating_margin": 0.08194881693565552,
+      "receivables_to_sales": 0.11407143991104762,
+      "inventory_to_sales": 0.046184150437850346,
+      "payables_to_sales": 0.08104904648464137
+    },
+    "Oilfield Svcs/Equip.": {
+      "firms": 228,
+      "gross_margin": 0.14901090667826633,
+      "net_margin": 0.037568376766549595,
+      "operating_margin": 0.05627280667000346,
+      "receivables_to_sales": 0.08562885579501506,
+      "inventory_to_sales": 0.1144157281271001,
+      "payables_to_sales": 0.13179539435099488
+    },
+    "Packaging & Container": {
+      "firms": 341,
+      "gross_margin": 0.19361679344423585,
+      "net_margin": 0.038883303464344016,
+      "operating_margin": 0.054359957501089934,
+      "receivables_to_sales": 0.22989312394872538,
+      "inventory_to_sales": 0.18059127416219103,
+      "payables_to_sales": 0.16148666646236126
+    },
+    "Paper/Forest Products": {
+      "firms": 197,
+      "gross_margin": 0.1647944317492283,
+      "net_margin": 0.016148214499738772,
+      "operating_margin": 0.04781340442234024,
+      "receivables_to_sales": 0.16209128955180735,
+      "inventory_to_sales": 0.19312971649043426,
+      "payables_to_sales": 0.15804704613391288
+    },
+    "Power": {
+      "firms": 328,
+      "gross_margin": 0.2384666383971561,
+      "net_margin": 0.08436348368928732,
+      "operating_margin": 0.1445880952315252,
+      "receivables_to_sales": 0.18167299560761588,
+      "inventory_to_sales": 0.05645445547325436,
+      "payables_to_sales": 0.1248744784955285
+    },
+    "Precious Metals": {
+      "firms": 64,
+      "gross_margin": 0.21947076007533772,
+      "net_margin": 0.09665410186930966,
+      "operating_margin": 0.15628595791490552,
+      "receivables_to_sales": 0.03301600541403522,
+      "inventory_to_sales": 0.14869651868653894,
+      "payables_to_sales": 0.07546484126981824
+    },
+    "Publishing & Newspapers": {
+      "firms": 171,
+      "gross_margin": 0.33891817017119763,
+      "net_margin": 0.07118688032676182,
+      "operating_margin": 0.06938381031531551,
+      "receivables_to_sales": 0.20525534376188828,
+      "inventory_to_sales": 0.1863414115573922,
+      "payables_to_sales": 0.3089282518183193
+    },
+    "R.E.I.T.": {
+      "firms": 208,
+      "gross_margin": 0.7380499898437385,
+      "net_margin": 0.42165756154255146,
+      "operating_margin": 0.6244202606911858,
+      "receivables_to_sales": 0.1260095807173588,
+      "inventory_to_sales": 0.004049444164790048,
+      "payables_to_sales": 0.1033965327500752
+    },
+    "Real Estate (Development)": {
+      "firms": 786,
+      "gross_margin": 0.13205793436425425,
+      "net_margin": -0.07409388473727317,
+      "operating_margin": 0.031850223548371505,
+      "receivables_to_sales": 0.234490698877412,
+      "inventory_to_sales": 2.269744219452938,
+      "payables_to_sales": 0.5049987402542611
+    },
+    "Real Estate (General/Diversified)": {
+      "firms": 205,
+      "gross_margin": 0.34170919118498067,
+      "net_margin": 0.04123952852404203,
+      "operating_margin": 0.17537254243838513,
+      "receivables_to_sales": 0.47064377886167524,
+      "inventory_to_sales": 1.8630360513076298,
+      "payables_to_sales": 0.29415176709319013
+    },
+    "Real Estate (Operations & Services)": {
+      "firms": 406,
+      "gross_margin": 0.4042668800639079,
+      "net_margin": 0.10777540237225358,
+      "operating_margin": 0.24975990466252468,
+      "receivables_to_sales": 0.24145442156436717,
+      "inventory_to_sales": 0.3023906267393963,
+      "payables_to_sales": 0.17566789421365753
+    },
+    "Recreation": {
+      "firms": 158,
+      "gross_margin": 0.31821438880078645,
+      "net_margin": 0.03946529800151457,
+      "operating_margin": 0.07917926723667494,
+      "receivables_to_sales": 0.14231663068724418,
+      "inventory_to_sales": 0.1895888878637078,
+      "payables_to_sales": 0.16463900979181378
+    },
+    "Reinsurance": {
+      "firms": 27,
+      "gross_margin": 0.15852453255598575,
+      "net_margin": 0.09615496176545338,
+      "operating_margin": 0.12808863186392883,
+      "receivables_to_sales": 0.26956413109523264,
+      "inventory_to_sales": 3.115154383713592e-06,
+      "payables_to_sales": 1.1475154180274936
+    },
+    "Restaurant/Dining": {
+      "firms": 184,
+      "gross_margin": 0.3196815168317587,
+      "net_margin": 0.02722501210236789,
+      "operating_margin": 0.04166690205084081,
+      "receivables_to_sales": 0.02309983202571477,
+      "inventory_to_sales": 0.027846046085965782,
+      "payables_to_sales": 0.08908211843025189
+    },
+    "Retail (Automotive)": {
+      "firms": 122,
+      "gross_margin": 0.09840061827519817,
+      "net_margin": 0.008106713739437615,
+      "operating_margin": 0.04423931121341685,
+      "receivables_to_sales": 0.08618309228577732,
+      "inventory_to_sales": 0.07577224231968789,
+      "payables_to_sales": 0.07481745202815937
+    },
+    "Retail (Building Supply)": {
+      "firms": 55,
+      "gross_margin": 0.36076688000184837,
+      "net_margin": 0.01583553277255948,
+      "operating_margin": 0.08459777020162211,
+      "receivables_to_sales": 0.09865433752203062,
+      "inventory_to_sales": 0.23510682147128817,
+      "payables_to_sales": 0.14929589460183473
+    },
+    "Retail (Distributors)": {
+      "firms": 731,
+      "gross_margin": 0.07568336890066231,
+      "net_margin": 0.012084981333107788,
+      "operating_margin": 0.02621625755490105,
+      "receivables_to_sales": 0.09555499924064127,
+      "inventory_to_sales": 0.171211362669142,
+      "payables_to_sales": 0.13215050288643085
+    },
+    "Retail (General)": {
+      "firms": 147,
+      "gross_margin": 0.31282660916377386,
+      "net_margin": 0.04383896759636168,
+      "operating_margin": 0.060762798078360505,
+      "receivables_to_sales": 0.06280695062307515,
+      "inventory_to_sales": 0.13340499310832601,
+      "payables_to_sales": 0.13852195603368186
+    },
+    "Retail (Grocery and Food)": {
+      "firms": 97,
+      "gross_margin": 0.241677490018119,
+      "net_margin": 0.01626985024631276,
+      "operating_margin": 0.03766603891297933,
+      "receivables_to_sales": 0.02147654816319271,
+      "inventory_to_sales": 0.08614377745318999,
+      "payables_to_sales": 0.10779264997581761
+    },
+    "Retail (REITs)": {
+      "firms": 39,
+      "gross_margin": 0.7082690778046528,
+      "net_margin": 0.14310342028797307,
+      "operating_margin": 0.6273257795886564,
+      "receivables_to_sales": 0.06062334626560394,
+      "inventory_to_sales": 0.00029186890248851527,
+      "payables_to_sales": 0.088524260182134
+    },
+    "Retail (Special Lines)": {
+      "firms": 282,
+      "gross_margin": 0.3205134321064437,
+      "net_margin": 0.034746439258743864,
+      "operating_margin": 0.06579331132519844,
+      "receivables_to_sales": 0.06988206955653918,
+      "inventory_to_sales": 0.2565665934879913,
+      "payables_to_sales": 0.13996203177436517
+    },
+    "Rubber& Tires": {
+      "firms": 72,
+      "gross_margin": 0.22938424009099864,
+      "net_margin": 0.05358567790889288,
+      "operating_margin": 0.07825236639895213,
+      "receivables_to_sales": 0.20666440012691953,
+      "inventory_to_sales": 0.2127700225975217,
+      "payables_to_sales": 0.12864148865780733
+    },
+    "Semiconductor": {
+      "firms": 546,
+      "gross_margin": 0.34482795906900027,
+      "net_margin": 0.1872367762640095,
+      "operating_margin": 0.20394520720940276,
+      "receivables_to_sales": 0.17485234403587,
+      "inventory_to_sales": 0.1713625697668248,
+      "payables_to_sales": 0.1426050210538349
+    },
+    "Semiconductor Equip": {
+      "firms": 300,
+      "gross_margin": 0.21743994918680007,
+      "net_margin": 0.030647182752222113,
+      "operating_margin": 0.0512675003945338,
+      "receivables_to_sales": 0.2950909406285205,
+      "inventory_to_sales": 0.33058588622425783,
+      "payables_to_sales": 0.21584089082293503
+    },
+    "Shipbuilding & Marine": {
+      "firms": 252,
+      "gross_margin": 0.2828206714428751,
+      "net_margin": 0.1777226039074699,
+      "operating_margin": 0.19977132999264643,
+      "receivables_to_sales": 0.10770614374783921,
+      "inventory_to_sales": 0.03208520077378884,
+      "payables_to_sales": 0.1533259909130488
+    },
+    "Shoe": {
+      "firms": 60,
+      "gross_margin": 0.26184129080803786,
+      "net_margin": 0.06193986744285393,
+      "operating_margin": 0.07598675443624554,
+      "receivables_to_sales": 0.11823094868982753,
+      "inventory_to_sales": 0.13541293658915016,
+      "payables_to_sales": 0.06975958575027957
+    },
+    "Software (Entertainment)": {
+      "firms": 67,
+      "gross_margin": 0.5930235088897648,
+      "net_margin": 0.24494353746059283,
+      "operating_margin": 0.26080815009179514,
+      "receivables_to_sales": 0.0701850552251424,
+      "inventory_to_sales": 0.00160201865851306,
+      "payables_to_sales": 0.15745760575032225
+    },
+    "Software (Internet)": {
+      "firms": 49,
+      "gross_margin": 0.1638831976233892,
+      "net_margin": 0.04515024115688938,
+      "operating_margin": 0.04152766591170662,
+      "receivables_to_sales": 0.16016677565718368,
+      "inventory_to_sales": 0.10757509942850234,
+      "payables_to_sales": 0.16483724037257078
+    },
+    "Software (System & Application)": {
+      "firms": 548,
+      "gross_margin": 0.4631945531405279,
+      "net_margin": -0.0032601842555470832,
+      "operating_margin": 0.0027981191176263773,
+      "receivables_to_sales": 0.37595860921371127,
+      "inventory_to_sales": 0.11469599543933863,
+      "payables_to_sales": 0.15477673999130542
+    },
+    "Steel": {
+      "firms": 555,
+      "gross_margin": 0.15622856518778816,
+      "net_margin": 0.025149958686119137,
+      "operating_margin": 0.05367187520811698,
+      "receivables_to_sales": 0.10771078154736344,
+      "inventory_to_sales": 0.17073774368330286,
+      "payables_to_sales": 0.17158900067322225
+    },
+    "Telecom (Wireless)": {
+      "firms": 68,
+      "gross_margin": 0.43844235350201954,
+      "net_margin": 0.09278133044282917,
+      "operating_margin": 0.15635478097881508,
+      "receivables_to_sales": 0.14876894861853174,
+      "inventory_to_sales": 0.013591531781673697,
+      "payables_to_sales": 0.26280981031313067
+    },
+    "Telecom. Equipment": {
+      "firms": 296,
+      "gross_margin": 0.2076493633434013,
+      "net_margin": 0.03437880238720844,
+      "operating_margin": 0.046928308830488985,
+      "receivables_to_sales": 0.2941133094513568,
+      "inventory_to_sales": 0.2331887929837425,
+      "payables_to_sales": 0.24120919340717947
+    },
+    "Telecom. Services": {
+      "firms": 142,
+      "gross_margin": 0.5136860046101303,
+      "net_margin": 0.09664731682808211,
+      "operating_margin": 0.1314535064452896,
+      "receivables_to_sales": 0.16338302871640298,
+      "inventory_to_sales": 0.015560624178560963,
+      "payables_to_sales": 0.16472699996683843
+    },
+    "Tobacco": {
+      "firms": 30,
+      "gross_margin": 0.40938896273905906,
+      "net_margin": 0.2190374776288063,
+      "operating_margin": 0.20006926775391778,
+      "receivables_to_sales": 0.10276447132403414,
+      "inventory_to_sales": 0.3377172389739598,
+      "payables_to_sales": 0.05984544545369786
+    },
+    "Transportation": {
+      "firms": 330,
+      "gross_margin": 0.15481816251487465,
+      "net_margin": 0.04788880581852576,
+      "operating_margin": 0.0748643270797604,
+      "receivables_to_sales": 0.10236884573850193,
+      "inventory_to_sales": 0.032699364115939905,
+      "payables_to_sales": 0.10802385171351485
+    },
+    "Transportation (Railroads)": {
+      "firms": 18,
+      "gross_margin": 0.2655683784784666,
+      "net_margin": 0.15592326255176714,
+      "operating_margin": 0.24170783421961572,
+      "receivables_to_sales": 0.12550944090388702,
+      "inventory_to_sales": 0.03893994660521991,
+      "payables_to_sales": 0.11203154309946296
+    },
+    "Trucking": {
+      "firms": 76,
+      "gross_margin": 0.21727542011132214,
+      "net_margin": 0.012303841534588047,
+      "operating_margin": 0.1284049636803874,
+      "receivables_to_sales": 0.18705454614150355,
+      "inventory_to_sales": 0.03665593879526287,
+      "payables_to_sales": 0.09898601719031865
+    },
+    "Utility (General)": {
+      "firms": 14,
+      "gross_margin": 0.32012832575401184,
+      "net_margin": 0.13956405833464017,
+      "operating_margin": 0.20209890578990475,
+      "receivables_to_sales": 0.20977471120171454,
+      "inventory_to_sales": 0.05747434356106147,
+      "payables_to_sales": 0.26944684020699394
+    },
+    "Utility (Water)": {
+      "firms": 76,
+      "gross_margin": 0.3965888782917316,
+      "net_margin": 0.1401678117984194,
+      "operating_margin": 0.24546907652900013,
+      "receivables_to_sales": 0.5372726750091026,
+      "inventory_to_sales": 0.038086723399947994,
+      "payables_to_sales": 0.3287364192189516
+    }
+  }
+}

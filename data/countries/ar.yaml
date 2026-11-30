@@ -1,0 +1,102 @@
+# Argentina: defaults for the questionnaire. Every value is a fact (source, locator, date)
+# or an assumption with a note. Sources are registered in data/sources/sources.yaml.
+country: AR
+name: Argentina
+currency: ARS
+reviewed: 2026-11-30
+
+minimum_wage_monthly:
+  value: 398800
+  unit: ARS/month
+  kind: fact
+  source: ar_smvm_2026
+  locator: "a partir del 1/11/2026"
+  as_of: 2026-11-01
+  note: "It changes every month: ARS 406,400 from 1 December 2026, and nothing is set after that."
+
+corporate_tax_rate:
+  value: 0.25
+  unit: ratio
+  kind: fact
+  source: ar_arca_escala_2026
+  locator: "Primer tramo de la escala"
+  as_of: 2026-01-01
+  note: >-
+    Lowest bracket: 25% on net profit up to ARS 133,514,185.74, 30% up to ARS 1,335,141,857.38 and 35%
+    above. The brackets are re-indexed every year. A plan whose profit exceeds the first bracket should
+    override this rate. Individuals may use the Monotributo regime; not modelled.
+
+expected_inflation:
+  value: 0.331
+  unit: ratio per year
+  kind: assumption
+  source: ar_bcra_variables
+  note: >-
+    Argentina has no inflation target: the central bank runs a monetary-aggregates regime. The latest
+    twelve-month inflation (33.1%, October 2026) is used as a placeholder for every year. Replace it with
+    your own expectation: a five-year plan is very sensitive to it.
+
+latest_inflation:
+  value: 0.331
+  unit: ratio per year
+  kind: fact
+  source: ar_bcra_variables
+  locator: "Variable 28, inflación interanual"
+  as_of: 2026-10-31
+
+employer_cost_factor:
+  value: 1.3433
+  unit: ratio
+  kind: assumption
+  source: ar_labour_charges
+  note: >-
+    Built from statutory charges: (1 + 1/12 for the sueldo anual complementario) x (1 + 18% employer
+    contributions + 6% obra social) = 1.3433. Services and commerce firms above the medium size pay 20.4%
+    instead of 18% (factor 1.3693). The per-worker deduction from the contribution base (Ley 27.541
+    art. 22), the work-risk insurance premium and mandatory life insurance are not included.
+
+depreciation_years:
+  buildings:
+    value: 50
+    unit: years
+    kind: fact
+    source: ar_ganancias_to2019
+    locator: "Artículo 87: 2% anual sobre el costo del edificio o construcción"
+    as_of: 2026-11-30
+  machinery:
+    value: 10
+    unit: years
+    kind: assumption
+    source: ar_ganancias_to2019
+    note: "The law sets no rate: cost is divided by the years of probable useful life (art. 88). Ten years is a customary figure, not read in a source."
+  furniture:
+    value: 10
+    unit: years
+    kind: assumption
+    source: ar_ganancias_to2019
+    note: "The law sets no rate: cost is divided by the years of probable useful life (art. 88). Ten years is a customary figure, not read in a source."
+  vehicles:
+    value: 5
+    unit: years
+    kind: assumption
+    source: ar_ganancias_to2019
+    note: "The law sets no rate: cost is divided by the years of probable useful life (art. 88). Five years is a customary figure, not read in a source."
+  computers:
+    value: 3
+    unit: years
+    kind: assumption
+    source: ar_ganancias_to2019
+    note: "The law sets no rate: cost is divided by the years of probable useful life (art. 88). Three years is a customary figure, not read in a source."
+
+small_business_lending_rate:
+  value: 0.3078
+  unit: ratio per year, nominal
+  kind: fact
+  source: ar_bcra_variables
+  locator: "Variable 1929, documentos a sola firma otorgados a PyMEs a tasa fija"
+  as_of: 2026-10-31
+  note: "Nominal annual rate, which is lower than the effective annual rate the questionnaire asks for."
+
+notes:
+  - "No official figure for the survival of new firms by age was found."
+  - "The tax authority publishes sales by sector for companies only; the mean is dominated by large firms, so no sales reference is included."

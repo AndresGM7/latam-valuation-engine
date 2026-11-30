@@ -1,10 +1,15 @@
-"""Business Model Canvas + Value Proposition Design modules.
+"""Business model canvas modules.
 
-This is the user-facing wizard backend.
-- model.py: data structures (BusinessModel, ValueProposition, etc.)
-- scoring.py: 3 types of fit (problem-solution, product-market, business-model)
-- experiments.py: Bland's 44 experiments library
-- derivations.py: derive financial inputs from a filled BusinessModel
+- model.py: data structures of a canvas (BusinessModel, ValueProposition, etc.) and fit scoring
+- experiments.py: a catalogue of experiments to test a business idea
+- questionnaire.py: from answers about a business to the inputs of a financial plan
+- analysis.py: central case, simulation, sensitivity, checks and ledger of a questionnaire
+- country.py: country defaults, each with its source
+- simulation.py: run a plan many times and summarise the outcomes
+- workshop_2016.py: the questionnaire of the original workbook, ported as it is
+
+The questionnaire modules are imported from their own files, for example
+`from src.core.canvas.analysis import evaluate`.
 """
 
 from .experiments import (

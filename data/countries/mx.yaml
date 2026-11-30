@@ -1,0 +1,162 @@
+# Mexico: defaults for the questionnaire. Every value is a fact (source, locator, date)
+# or an assumption with a note. Sources are registered in data/sources/sources.yaml.
+country: MX
+name: Mexico
+currency: MXN
+reviewed: 2026-11-30
+
+minimum_wage_monthly:
+  value: 9577.22
+  unit: MXN/month
+  kind: fact
+  source: mx_conasami_2026
+  locator: "Zona del Salario Mínimo General: $315.04 diarios"
+  as_of: 2026-01-01
+  note: "Published per day (MXN 315.04, general zone, not the northern border zone); multiplied by 30.4 days."
+
+corporate_tax_rate:
+  value: 0.30
+  unit: ratio
+  kind: fact
+  source: mx_lisr_dof_2013
+  locator: "Artículo 9"
+  as_of: 2013-12-11
+  note: >-
+    Read in the decree as published in 2013; the consolidated text could not be reached to confirm that
+    no later amendment applies. Individuals with income up to MXN 3.5 million and companies up to
+    MXN 35 million may use the Régimen Simplificado de Confianza (decree of 12-11-2021); not modelled.
+
+expected_inflation:
+  value: 0.03
+  unit: ratio per year
+  kind: fact
+  source: mx_banxico_programa_monetario_2026
+  locator: "meta puntual de 3%, con un intervalo de variabilidad de más/menos un punto porcentual"
+  as_of: 2026-01-01
+  note: "Inflation target of the Banco de México."
+
+latest_inflation:
+  value: 0.0375
+  unit: ratio per year
+  kind: fact
+  source: mx_banxico_cp151
+  locator: "Inflación anual, octubre de 2026"
+  as_of: 2026-10-31
+
+employer_cost_factor:
+  value: 1.2924
+  unit: ratio
+  kind: assumption
+  source: idb_cost_of_salaried_labor_2017
+  note: >-
+    From sheet 2.7 of the IDB data: employer contributions (0.01660) plus year-end bonus and paid vacation
+    (0.00631) over the minimum wage (0.07836), all as shares of GDP per worker = 0.2924. It reflects the
+    legislation of December 2013 for a minimum-wage worker and leaves dismissal costs out. The current
+    statutory charges that could be read add up to at least 1.20, and the employer's retirement
+    contribution has been rising since 2023, so this is probably a floor. State payroll taxes are not
+    included.
+
+depreciation_years:
+  buildings:
+    value: 20
+    unit: years
+    kind: fact
+    source: mx_lisr_dof_2013
+    locator: "Artículo 34, fracción I, inciso b): 5%"
+    as_of: 2013-12-11
+    note: "Maximum yearly tax rate of 5%, expressed as a life."
+  machinery:
+    value: 10
+    unit: years
+    kind: fact
+    source: mx_lisr_dof_2013
+    locator: "Artículo 35, fracción XIV: 10% en otras actividades no especificadas"
+    as_of: 2013-12-11
+    note: "Residual rate; article 35 gives other rates by activity."
+  furniture:
+    value: 10
+    unit: years
+    kind: fact
+    source: mx_lisr_dof_2013
+    locator: "Artículo 34, fracción III: 10% para mobiliario y equipo de oficina"
+    as_of: 2013-12-11
+  vehicles:
+    value: 4
+    unit: years
+    kind: fact
+    source: mx_lisr_dof_2013
+    locator: "Artículo 34, fracción VI: 25% para automóviles, autobuses, camiones de carga"
+    as_of: 2013-12-11
+  computers:
+    value: 3.33
+    unit: years
+    kind: fact
+    source: mx_lisr_dof_2013
+    locator: "Artículo 34, fracción VII: 30% para computadoras personales"
+    as_of: 2013-12-11
+    note: "Maximum yearly tax rate of 30%; the model rounds the life to 3 years."
+
+small_business_lending_rate:
+  value: 0.153
+  unit: ratio per year
+  kind: fact
+  source: mx_banxico_informe_pymes_2025
+  locator: "tasa de interés promedio ponderado por saldo de los créditos a pymes"
+  as_of: 2025-12-31
+  note: >-
+    Balance-weighted average of loans to small and medium firms granted in 2025 by banks and regulated
+    lenders. The source does not say whether the rate is effective; no 2026 figure was found.
+
+survival:
+  1:
+    value: 0.6908
+    unit: share
+    kind: fact
+    source: mx_inegi_demografia_negocios_2021
+    locator: "Tabla demográfica 1989-2019: 1 - q(0), con q(0) = 0.3092"
+    as_of: 2019-12-31
+    note: "Establishments of the economic censuses, formal and informal with fixed premises."
+  2:
+    value: 0.4812
+    unit: share
+    kind: fact
+    source: mx_inegi_demografia_negocios_2021
+    locator: "Tabla demográfica 1989-2019: 1 - q(1), con q(1) = 0.5188"
+    as_of: 2019-12-31
+  3:
+    value: 0.4261
+    unit: share
+    kind: fact
+    source: mx_inegi_demografia_negocios_2021
+    locator: "Tabla demográfica 1989-2019: 1 - q(2), con q(2) = 0.5739"
+    as_of: 2019-12-31
+  4:
+    value: 0.3871
+    unit: share
+    kind: fact
+    source: mx_inegi_demografia_negocios_2021
+    locator: "Tabla demográfica 1989-2019: 1 - q(3), con q(3) = 0.6129"
+    as_of: 2019-12-31
+  5:
+    value: 0.3568
+    unit: share
+    kind: fact
+    source: mx_inegi_demografia_negocios_2021
+    locator: "Tabla demográfica 1989-2019: 1 - q(4), con q(4) = 0.6432"
+    as_of: 2019-12-31
+
+sales_per_business:
+  micro_all_sectors:
+    value: 1319194
+    unit: MXN/year
+    kind: fact
+    source: mx_inegi_ce2024_oportunos
+    locator: "17.1% de 40 160 673 millones de pesos de ingresos, entre 95.5% de 5 451 113 unidades económicas"
+    as_of: 2023-12-31
+    note: >-
+      Mean, not median, computed from rounded shares: income of units with up to 10 people over their
+      number, all sectors, 2023 pesos. Preliminary census results.
+
+notes:
+  - "Tax depreciation rates are ceilings for the tax deduction; they are used here as default useful lives."
+  - "The census tables of income by sector and size could not be read automatically, so only the all-sector reference is included."
