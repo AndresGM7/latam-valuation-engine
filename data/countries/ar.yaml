@@ -10,7 +10,7 @@ minimum_wage_monthly:
   unit: ARS/month
   kind: fact
   source: ar_smvm_2026
-  locator: "a partir del 1/11/2026"
+  locator: 'Amount in force from 1 November 2026 ("a partir del 1/11/2026")'
   as_of: 2026-11-01
   note: "It changes every month: ARS 406,400 from 1 December 2026, and nothing is set after that."
 
@@ -19,7 +19,7 @@ corporate_tax_rate:
   unit: ratio
   kind: fact
   source: ar_arca_escala_2026
-  locator: "Primer tramo de la escala"
+  locator: 'First bracket of the scale'
   as_of: 2026-01-01
   note: >-
     Lowest bracket: 25% on net profit up to ARS 133,514,185.74, 30% up to ARS 1,335,141,857.38 and 35%
@@ -41,7 +41,7 @@ latest_inflation:
   unit: ratio per year
   kind: fact
   source: ar_bcra_variables
-  locator: "Variable 28, inflación interanual"
+  locator: 'Variable 28, "Inflación interanual"'
   as_of: 2026-10-31
 
 employer_cost_factor:
@@ -61,7 +61,7 @@ depreciation_years:
     unit: years
     kind: fact
     source: ar_ganancias_to2019
-    locator: "Artículo 87: 2% anual sobre el costo del edificio o construcción"
+    locator: 'Article 87: 2% a year on the cost of the building'
     as_of: 2026-11-30
   machinery:
     value: 10
@@ -88,15 +88,10 @@ depreciation_years:
     source: ar_ganancias_to2019
     note: "The law sets no rate: cost is divided by the years of probable useful life (art. 88). Three years is a customary figure, not read in a source."
 
-small_business_lending_rate:
-  value: 0.3078
-  unit: ratio per year, nominal
-  kind: fact
-  source: ar_bcra_variables
-  locator: "Variable 1929, documentos a sola firma otorgados a PyMEs a tasa fija"
-  as_of: 2026-10-31
-  note: "Nominal annual rate, which is lower than the effective annual rate the questionnaire asks for."
-
 notes:
+  - >-
+    No loan-rate reference is included. The central bank publishes 30.78% for fixed-rate notes to small and
+    medium firms in October 2026 (variable 1929), but as a nominal annual rate, while the questionnaire asks
+    for an effective annual rate and the source does not state the compounding.
   - "No official figure for the survival of new firms by age was found."
   - "The tax authority publishes sales by sector for companies only; the mean is dominated by large firms, so no sales reference is included."

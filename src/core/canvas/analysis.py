@@ -34,12 +34,14 @@ from ..valuation.wacc import (
     DEFAULTS_2026,
     Country,
     convert_rate_between_currencies,
-    wacc_from_defaults,
+    relever_beta,
 )
 from .country import CountryPack, load_country_pack
 from .questionnaire import (
     Assumptions,
     Draws,
+    Financing,
+    Offer,
     Questionnaire,
     central_draws,
     plan_inputs,
@@ -47,7 +49,7 @@ from .questionnaire import (
     sample_draws,
     units_sold,
 )
-from .simulation import simulate
+from .simulation import owners_net_present_value, simulate
 
 DISCLAIMER = (
     "Indicative estimate built on the assumptions stated by the user. It is not an appraisal or a "
@@ -146,27 +148,40 @@ class Evaluation:
         }
 
 
-def survival_weighted_npv(plan: FinancialPlan, survival: list[float]) -> float:
-    """Net present value when the flows of year t are received only if the firm is still alive.
+def survival_weighted_npv(plan: FinancialPlan, survival: list[float], terminal_growth: float) -> float:
+    """Net present value when the flow of every year is received only if the firm is still alive.
 
     `survival[t - 1]` is the share of new firms alive at the end of year t. The
     year-0 outlay is certain; a firm that closed pays and receives nothing more
-    (no liquidation proceeds). Do not combine this with a required return that
+    (no liquidation proceeds). After the horizon firms keep closing at the
+    yearly rate of the last projected year, so the continuing flows are weighted
+    too: with r that yearly rate, the flow of year n + k counts r^k times the
+    share alive in year n. Mature firms close less often than that, which makes
+    the figure conservative. Do not combine it with a required return that
     already carries the risk of failure: that would count the risk twice.
     """
     flows = plan.project_flows_with_perpetuity
-    if len(survival) != len(flows) - 1:
+    n = len(flows) - 1
+    if len(survival) != n:
         raise ValueError("survival needs one share per projected year")
-    weighted = [flows[0]] + [s * f for s, f in zip(survival, flows[1:], strict=True)]
-    return net_present_value(plan.wacc, weighted)
+    before = survival[-2] if n > 1 else 1.0
+    yearly = survival[-1] / before if before > 0 else 0.0
+    growth, wacc = terminal_growth, plan.wacc
+    base = plan.perpetuity * (wacc - growth) / (1.0 + growth)
+    ratio = (1.0 + growth) * yearly / (1.0 + wacc)
+    continuing = base * ratio / (1.0 - ratio)
+    last_year = flows[-1] - plan.perpetuity
+    weighted = [flows[0]] + [s * f for s, f in zip(survival[:-1], flows[1:-1], strict=True)]
+    weighted.append(survival[-1] * (last_year + continuing))
+    return net_present_value(wacc, weighted)
 
 
 def market_required_return(q: Questionnaire, a: Assumptions) -> tuple[float, str] | None:
     """Cost of equity of a diversified investor, in local currency, for this industry and leverage.
 
-    Risk-free rate plus the relevered industry beta times the country's total
-    equity risk premium (Damodaran), in US dollars, restated in local currency
-    with the inflation differential. An owner with most of their wealth in one
+    Risk-free rate plus the industry beta, relevered at the plan's debt share and
+    tax rate, times the country's total equity risk premium (Damodaran), in US
+    dollars, restated in local currency with the inflation differential. An owner with most of their wealth in one
     business usually requires more. None when the country has no premium on file.
     """
     try:
@@ -177,8 +192,11 @@ def market_required_return(q: Questionnaire, a: Assumptions) -> tuple[float, str
         return None
     known = q.industry in INDUSTRY_BETAS
     beta = INDUSTRY_BETAS[q.industry].unlevered_beta if known else 1.0
-    usd = wacc_from_defaults(country, beta_unlevered=beta, debt_to_total_capital_pct=q.financing.debt_share * 100.0)
-    local = convert_rate_between_currencies(usd.cost_of_equity_pct, USD_EXPECTED_INFLATION * 100.0, a.inflation * 100.0)
+    defaults = DEFAULTS_2026[country]
+    debt = q.financing.debt_share
+    levered = relever_beta(beta, debt / (1.0 - debt), a.tax_rate * 100.0)
+    usd = defaults.risk_free_rate_pct + levered * defaults.equity_risk_premium_pct
+    local = convert_rate_between_currencies(usd, USD_EXPECTED_INFLATION * 100.0, a.inflation * 100.0)
     basis = f"unlevered beta {beta:.2f} of '{q.industry}'" if known else "an unlevered beta of 1.00 (no industry given)"
     return local / 100.0, basis
 
@@ -207,12 +225,10 @@ def _metrics(q: Questionnaire, pack: CountryPack, units: list[float], inputs: Pl
     survival = pack.survival_curve(n)
     return {
         "net_present_value": plan.net_present_value,
-        "equity_net_present_value": net_present_value(inputs.cost_of_equity, plan.investor_flows_with_perpetuity),
+        "owners_net_present_value": owners_net_present_value(plan, inputs),
         "wacc": plan.wacc,
         "project_irr": plan.project_irr.rate if plan.project_irr.status == "unique" else None,
         "project_irr_status": plan.project_irr.status,
-        "investor_irr": plan.investor_irr.rate if plan.investor_irr.status == "unique" else None,
-        "investor_irr_status": plan.investor_irr.status,
         "initial_outlay": -flows[0],
         "debt": plan.debt,
         "equity": plan.equity,
@@ -226,7 +242,9 @@ def _metrics(q: Questionnaire, pack: CountryPack, units: list[float], inputs: Pl
             plan.statement.operating_profit[-1] / inputs.revenue[-1] if inputs.revenue[-1] > 0 else None
         ),
         "terminal_value_share": terminal_share,
-        "survival_weighted_npv": survival_weighted_npv(plan, survival) if survival else None,
+        "survival_weighted_npv": (
+            survival_weighted_npv(plan, survival, inputs.terminal_growth) if survival else None
+        ),
     }
 
 
@@ -244,10 +262,11 @@ def _sensitivity(q: Questionnaire, pack: CountryPack) -> list[Sensitivity]:
         return financial_plan(transform(inputs) if transform else inputs).net_present_value
 
     def with_offer(**changes: float) -> Questionnaire:
-        return q.model_copy(update={"offer": q.offer.model_copy(update=changes)})
+        # Rebuilt through validation: an endpoint outside what the questionnaire accepts drops the row.
+        return q.model_copy(update={"offer": Offer(**{**q.offer.model_dump(), **changes})})
 
     def with_financing(**changes: float) -> Questionnaire:
-        return q.model_copy(update={"financing": q.financing.model_copy(update=changes)})
+        return q.model_copy(update={"financing": Financing(**{**q.financing.model_dump(), **changes})})
 
     def payroll(factor: float) -> Callable[[PlanInputs], PlanInputs]:
         def scale(inputs: PlanInputs) -> PlanInputs:
@@ -305,7 +324,8 @@ def _sensitivity(q: Questionnaire, pack: CountryPack) -> list[Sensitivity]:
         try:
             row = Sensitivity(driver, low, high, at_low(), at_high())
         except ValueError:
-            # The low or the high value leaves the plan without a finite value (rate not above growth).
+            # An endpoint is outside what the questionnaire accepts, or leaves no finite value
+            # (a rate not above the growth after the horizon).
             continue
         if row.swing > 0:
             rows.append(row)
@@ -322,7 +342,7 @@ def _reference(datum: Datum) -> str | None:
 
 def _checks(
     q: Questionnaire, pack: CountryPack, a: Assumptions, units: list[float], inputs: PlanInputs, metrics: dict
-) -> list[Check]:
+) -> list[Check]:  # `metrics["debt"]` is the loan actually taken
     checks: list[Check] = []
     money = pack.currency
     m = q.market
@@ -342,8 +362,8 @@ def _checks(
     if latest is not None and abs(latest.value - a.inflation) > 0.005:
         checks.append(Check(
             "inflation_assumed_vs_latest", "context",
-            f"Prices and costs are indexed at {a.inflation:.1%} a year, and so is growth after year "
-            f"{q.horizon_years}. The latest twelve-month inflation in {pack.name} is {latest.value:.1%}.",
+            f"Prices and costs are indexed at {a.inflation:.1%} a year. The latest twelve-month inflation in "
+            f"{pack.name} is {latest.value:.1%}.",
             _reference(latest),
         ))
 
@@ -361,7 +381,7 @@ def _checks(
         ))
 
     lending = pack.small_business_lending_rate
-    if lending is not None and q.financing.debt_share > 0:
+    if lending is not None and metrics["debt"] > 0:
         level = "notice" if q.financing.loan_rate < lending.value else "context"
         verb = "below" if level == "notice" else "at or above"
         checks.append(Check(

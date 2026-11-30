@@ -42,6 +42,8 @@ def plan(
         result = evaluate(questionnaire, iterations=iterations, seed=seed).to_dict()
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ArithmeticError as exc:
+        raise HTTPException(status_code=422, detail="the answers are too large to compute") from exc
     if not _finite(result):
         raise HTTPException(status_code=422, detail="the answers give a result that is not a finite number")
     return result

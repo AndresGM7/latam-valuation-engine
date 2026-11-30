@@ -24,6 +24,7 @@ Translation, for years t = 1..n (n = 5 in the workbook):
     communication_1 = 10% of the year-1 net working capital (personal) or of the year-0 outlay (mass)
     communication_t = communication_1 x demand_t / demand_1
     other expenses_t  integer, uniform between 1% and 5% of year-1 administrative salaries plus depreciation
+                      (the whole numbers inside those bounds; it is an error if there is none)
     tax rate_1   = the stated rate;  tax rate_t = stated rate + uniform(0, 5 points)  for t >= 2
     days         receivable, payable and inventory days: one integer draw each, used for every year
 
@@ -367,10 +368,14 @@ def sample_workshop_draws(answers: WorkshopAnswers, rng: np.random.Generator) ->
     bounds = draw_bounds(answers)
     low, mode, high = bounds.price
     expense_low, expense_high = math.ceil(bounds.other_expenses[0]), math.floor(bounds.other_expenses[1])
-    if bounds.demand[1] < 1:
-        raise ValueError("the largest possible demand is zero: target market x maximum penetration is below 1")
-    # A first-year demand of zero divides by zero in the workbook's own communication formula.
-    demand_low = max(bounds.demand[0], 1)
+    if bounds.demand[0] < 1:
+        # The workbook scales communication cost by demand over first-year demand: zero divides by zero.
+        raise ValueError("the lowest possible demand is zero: target market x minimum penetration is below 1")
+    if expense_low > expense_high:
+        raise ValueError(
+            f"there is no whole number between the bounds of other expenses ({bounds.other_expenses[0]:g} and "
+            f"{bounds.other_expenses[1]:g}): administrative payroll plus depreciation is too small"
+        )
 
     def integers(lo: int, hi: int, size: int | None = None):
         return rng.integers(lo, hi, size=size, endpoint=True)
@@ -380,7 +385,7 @@ def sample_workshop_draws(answers: WorkshopAnswers, rng: np.random.Generator) ->
     else:
         price = [float(mode)] * n
     return WorkshopDraws(
-        demand=[int(x) for x in integers(demand_low, bounds.demand[1], n)],
+        demand=[int(x) for x in integers(bounds.demand[0], bounds.demand[1], n)],
         price=price,
         tax_rate=[answers.tax_rate] + [
             answers.tax_rate + float(u) * answers.tables.tax_rate_jitter for u in rng.random(n - 1)
@@ -388,6 +393,6 @@ def sample_workshop_draws(answers: WorkshopAnswers, rng: np.random.Generator) ->
         receivable_days=int(integers(*bounds.receivable_days)),
         payable_days=int(integers(*bounds.payable_days)),
         inventory_days=int(integers(*bounds.inventory_days)),
-        other_admin_expenses=[float(x) for x in integers(expense_low, max(expense_low, expense_high), n)],
-        other_sales_expenses=[float(x) for x in integers(expense_low, max(expense_low, expense_high), n)],
+        other_admin_expenses=[float(x) for x in integers(expense_low, expense_high, n)],
+        other_sales_expenses=[float(x) for x in integers(expense_low, expense_high, n)],
     )

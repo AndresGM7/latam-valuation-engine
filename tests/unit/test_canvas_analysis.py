@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -12,9 +13,9 @@ from src.core.canvas.analysis import (
     market_required_return,
     survival_weighted_npv,
 )
-from src.core.canvas.questionnaire import Role, resolve_assumptions
-from src.core.financiero import financial_plan
-from src.core.valuation.irr import net_present_value
+from src.core.canvas.questionnaire import Role, WorkingCapitalTerms, resolve_assumptions
+from src.core.canvas.simulation import owners_net_present_value, wilson_interval
+from src.core.financiero import PlanInputs, WorkingCapitalPolicy, financial_plan
 from src.core.valuation.wacc import DEFAULTS_2026, Country
 
 from .canvas_fixtures import assumed, make_pack, make_questionnaire
@@ -61,9 +62,38 @@ class TestMetrics:
         assert BASE.metrics["terminal_value_share"] == pytest.approx(expected)
         assert 0 < expected < 1
 
-    def test_equity_value_discounts_the_owners_flows_at_their_required_return(self):
-        expected = net_present_value(0.35, BASE.plan.investor_flows_with_perpetuity)
-        assert BASE.metrics["equity_net_present_value"] == pytest.approx(expected)
+    def test_owners_value_capitalises_the_years_after_the_loan_at_their_required_return(self):
+        """One year, 100 of assets half borrowed at 0%, 10 of cash a year, owners require 20%.
+
+        Cost of capital 10%: the project perpetuity is 100. The owners put in 50, pay back the 50 of
+        the loan out of year 1 (10 - 50 = -40) and then receive 10 a year, worth 10 / 0.20 = 50 to them.
+        """
+        zero = [0.0]
+        inputs = PlanInputs(
+            revenue=[10.0], variable_cost=zero, production_salaries=zero, production_depreciation=zero,
+            admin_salaries=zero, admin_depreciation=zero, other_admin_expenses=zero, sales_salaries=zero,
+            distribution_channels=zero, communication_channels=zero, sales_depreciation=zero,
+            other_sales_expenses=zero, tax_rate=zero,
+            working_capital_policy=WorkingCapitalPolicy(
+                receivable_days=0, receivable_share=0.0, inventory_days=0, payable_days=0, payable_share=0.0
+            ),
+            initial_capex=100.0, debt_share=0.5, loan_rate=0.0, cost_of_equity=0.20, terminal_growth=0.0,
+        )
+        plan = financial_plan(inputs)
+        assert plan.wacc == pytest.approx(0.10) and plan.perpetuity == pytest.approx(100.0)
+        assert plan.investor_cash_flow == pytest.approx([-50.0, -40.0])
+        assert owners_net_present_value(plan, inputs) == pytest.approx(-50.0 + (-40.0 + 50.0) / 1.20)
+
+    def test_owners_value_is_reported_for_the_central_case(self):
+        expected = owners_net_present_value(BASE.plan, BASE.inputs)
+        assert BASE.metrics["owners_net_present_value"] == pytest.approx(expected)
+        assert "investor_irr" not in BASE.metrics
+
+    def test_owners_required_return_must_exceed_the_growth_after_the_horizon(self):
+        q = make_questionnaire(financing=Q.financing.model_copy(update={"required_return": 0.08, "loan_rate": 0.60}))
+        # cost of capital 0.5 x 0.6 x 0.7 + 0.5 x 0.08 = 25% exceeds the 10% growth, the owners' 8% does not
+        with pytest.raises(ValueError, match="the return the owners require"):
+            evaluate(q, PACK, iterations=0)
 
     def test_operating_margin_of_the_last_year(self):
         expected = BASE.plan.statement.operating_profit[-1] / BASE.inputs.revenue[-1]
@@ -82,21 +112,29 @@ class TestSurvival:
         assert BASE.metrics["survival_weighted_npv"] is None
         assert "survival_of_new_firms" not in codes(BASE)
 
-    def test_weighted_value_scales_each_year_by_the_share_alive(self):
+    def test_flows_after_the_horizon_keep_being_weighted_by_survival(self):
+        """100 a year from year 3 on, 10% discount, no growth, 80% of firms surviving each year.
+
+        Summed term by term: year 3 counts 0.8^3 and every later year 0.8 times the one before.
+        """
+        plan = SimpleNamespace(
+            project_flows_with_perpetuity=[-100.0, 0.0, 0.0, 100.0 + 1000.0], perpetuity=1000.0, wacc=0.10
+        )
+        term_by_term = -100.0 + sum(100.0 * 0.8**t / 1.10**t for t in range(3, 400))
+        assert survival_weighted_npv(plan, [0.8, 0.64, 0.512], 0.0) == pytest.approx(term_by_term, rel=1e-9)
+        assert term_by_term == pytest.approx(41.05, abs=0.01)
+
+    def test_weighted_value_of_the_central_case_is_below_the_plain_one(self):
         e = evaluate(Q, self.PACK, iterations=0)
-        flows, wacc = e.plan.project_flows_with_perpetuity, e.plan.wacc
-        curve = self.PACK.survival_curve(4)
-        expected = flows[0] + sum(s * f / (1 + wacc) ** t for t, (s, f) in enumerate(zip(curve, flows[1:], strict=True), 1))
-        assert e.metrics["survival_weighted_npv"] == pytest.approx(expected)
         assert e.metrics["survival_weighted_npv"] < e.metrics["net_present_value"]
         assert codes(e)["survival_of_new_firms"] == "context"
 
     def test_full_survival_gives_back_the_net_present_value(self):
-        assert survival_weighted_npv(BASE.plan, [1.0] * 4) == pytest.approx(BASE.plan.net_present_value)
+        assert survival_weighted_npv(BASE.plan, [1.0] * 4, 0.10) == pytest.approx(BASE.plan.net_present_value)
 
     def test_curve_of_the_wrong_length_is_rejected(self):
         with pytest.raises(ValueError, match="one share per projected year"):
-            survival_weighted_npv(BASE.plan, [0.5])
+            survival_weighted_npv(BASE.plan, [0.5], 0.10)
 
 
 class TestChecks:
@@ -117,9 +155,10 @@ class TestChecks:
         assert "salary_below_minimum_wage" not in codes(evaluate(make_questionnaire(staff=staff), PACK, iterations=0))
 
     def test_market_required_return_by_hand(self):
-        """Colombia, beta 1, half debt: relever, add the premium in dollars, restate at 10% inflation."""
+        """Colombia, beta 1, half debt, the plan's 30% tax: relever, add the premium in dollars, restate at 10%."""
         defaults = DEFAULTS_2026[Country.COLOMBIA]
-        levered = 1.0 * (1 + (1 - defaults.tax_rate_pct / 100) * 0.5 / 0.5)
+        assert defaults.tax_rate_pct != 30.0
+        levered = 1.0 * (1 + (1 - 0.30) * 0.5 / 0.5)
         usd = defaults.risk_free_rate_pct + levered * defaults.equity_risk_premium_pct
         expected = (1 + usd / 100) * 1.10 / 1.02 - 1
         rate, basis = market_required_return(Q, resolve_assumptions(Q, PACK))
@@ -143,6 +182,18 @@ class TestChecks:
         no_debt = make_questionnaire(financing=Q.financing.model_copy(update={"debt_share": 0.0}))
         assert "loan_rate_vs_published_rate" not in codes(evaluate(no_debt, pack, iterations=0))
         assert "loan_rate_vs_published_rate" not in codes(BASE)
+
+    def test_a_plan_with_nothing_to_finance_takes_no_loan_and_gets_no_loan_rate_check(self):
+        """No assets, cash sales and suppliers paid at 60 days: the first year releases cash."""
+        terms = WorkingCapitalTerms(
+            credit_sales_share=0.0, receivable_days=(0, 0), credit_purchases_share=1.0,
+            payable_days=(60, 60), inventory_days=(0, 0),
+        )
+        pack = make_pack(small_business_lending_rate=assumed(0.25, "ratio"))
+        e = evaluate(make_questionnaire(assets=[], working_capital=terms), pack, iterations=0)
+        assert e.metrics["initial_outlay"] < 0 and e.metrics["debt"] == 0.0
+        assert e.metrics["wacc"] == pytest.approx(0.35)
+        assert "loan_rate_vs_published_rate" not in codes(e)
 
     def test_value_mostly_after_the_horizon_is_noticed_above_three_quarters(self):
         assert BASE.metrics["terminal_value_share"] < 0.75
@@ -195,6 +246,7 @@ class TestChecks:
         pack = make_pack(latest_inflation=assumed(0.16, "ratio"))
         check = next(c for c in evaluate(Q, pack, iterations=0).checks if c.code == "inflation_assumed_vs_latest")
         assert check.level == "context" and "10.0%" in check.message and "16.0%" in check.message
+        assert "growth" not in check.message
         same = make_pack(latest_inflation=assumed(0.102, "ratio"))
         assert "inflation_assumed_vs_latest" not in codes(evaluate(Q, same, iterations=0))
         assert "inflation_assumed_vs_latest" not in codes(BASE)
@@ -241,6 +293,14 @@ class TestSensitivity:
         drivers = [row.driver for row in evaluate(fixed_price, PACK, iterations=0).sensitivity]
         assert "price" not in drivers and "payroll" in drivers
 
+    def test_an_endpoint_the_questionnaire_would_reject_drops_the_row(self):
+        """Required return 1.5%: two points less is negative, which no questionnaire accepts."""
+        q = make_questionnaire(
+            inflation=0.0, financing=Q.financing.model_copy(update={"required_return": 0.015, "debt_share": 0.0})
+        )
+        drivers = [row.driver for row in evaluate(q, PACK, iterations=0).sensitivity]
+        assert "required return of the owners" not in drivers and "payroll" in drivers
+
     def test_a_driver_whose_low_value_leaves_no_finite_value_is_left_out(self):
         """Required return 11.5%, no debt, 10% growth: two points less is no longer above the growth rate."""
         q = make_questionnaire(financing=Q.financing.model_copy(update={"required_return": 0.115, "debt_share": 0.0}))
@@ -258,8 +318,18 @@ class TestSimulationAndOutput:
         p = s["npv_percentiles"]
         assert s["iterations"] == 300
         assert p["p5"] <= p["p25"] <= p["p50"] <= p["p75"] <= p["p95"]
-        assert 0.0 <= s["share_npv_positive"] <= 1.0 and 0.0 <= s["share_equity_npv_positive"] <= 1.0
+        low, high = s["share_npv_positive_interval"]
+        assert 0.0 <= low <= s["share_npv_positive"] <= high <= 1.0
+        assert 0.0 <= s["share_owners_npv_positive"] <= 1.0
         assert p["p5"] < BASE.metrics["net_present_value"] < p["p95"]
+
+    def test_interval_of_a_share_does_not_collapse_at_zero_or_one(self):
+        low, high = wilson_interval(1, 1)
+        assert high == 1.0 and low == pytest.approx(0.2065, abs=1e-3)
+        low, high = wilson_interval(0, 50)
+        assert low == 0.0 and 0.05 < high < 0.10
+        low, high = wilson_interval(500, 1000)
+        assert (low, high) == pytest.approx((0.469, 0.531), abs=1e-3)
 
     def test_zero_iterations_skips_the_simulation(self):
         assert evaluate(Q, PACK, iterations=0).simulation is None

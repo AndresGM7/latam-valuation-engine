@@ -32,7 +32,7 @@ class TestStructure:
             ("expected_inflation", 30.0, "must be a ratio"),
         ],
     )
-    def test_values_in_the_wrong_unit_are_rejected(self, field, value, message):
+    def test_values_outside_the_range_of_a_ratio_or_of_a_positive_amount_are_rejected(self, field, value, message):
         with pytest.raises(ValidationError, match=message):
             make_pack(**{field: assumed(value, "x")})
 

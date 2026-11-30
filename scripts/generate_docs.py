@@ -674,7 +674,7 @@ def questionnaire_example_central() -> str:
         "| Central case | |",
         "|---|---:|",
         f"| Net present value at the cost of capital ({percent(m['wacc'], 2)}) | {money(m['net_present_value'])} |",
-        f"| Present value of the owners' flows at their required return | {money(m['equity_net_present_value'])} |",
+        f"| Present value of the owners' flows at their required return | {money(m['owners_net_present_value'])} |",
         f"| Initial outlay (assets plus first-year working capital) | {money(m['initial_outlay'])} |",
         f"| Largest cumulative cash shortfall | {money(m['peak_funding_need'])} |",
         f"| Year in which cumulative cash flow turns positive | {m['payback_year'] if m['payback_year'] else 'not within the horizon'} |",
@@ -702,8 +702,9 @@ def questionnaire_example_uncertainty() -> str:
         f"| 95th percentile | {money(pct['p95'])} |",
         f"| Mean | {money(s['npv_mean'])} |",
         f"| Share of cases with a positive value | {percent(s['share_npv_positive'])} "
-        f"(+/- {percent(s['share_npv_positive_margin'])}) |",
-        f"| Share of cases in which the owners earn their required return | {percent(s['share_equity_npv_positive'])} |",
+        f"(95% interval {percent(s['share_npv_positive_interval'][0])} to "
+        f"{percent(s['share_npv_positive_interval'][1])}) |",
+        f"| Share of cases in which the owners earn their required return | {percent(s['share_owners_npv_positive'])} |",
         "",
         "| Driver, one at a time | Low | High | Net present value at low | at high |",
         "|---|---:|---:|---:|---:|",

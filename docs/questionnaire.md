@@ -3,7 +3,8 @@
 A business model canvas says who the customers are, what they are offered and
 what the business needs in order to deliver it. It does not say whether the
 business pays. The questionnaire closes that gap: it asks questions an
-entrepreneur can answer and turns the answers into a five-year financial plan,
+entrepreneur can answer and turns the answers into a financial plan of three to
+ten years (five by default),
 a range of outcomes and a list of things to check before showing the plan to a
 bank or an investor.
 
@@ -56,7 +57,9 @@ ceiling. Units are customers times purchases per customer, capped by capacity.
   the last projected year.
 - **Range.** A simulation of the uncertain quantities: percentiles of the net
   present value, the share of cases with a positive value and the share in which
-  the owners earn the return they require.
+  the owners earn the return they require. The owners' value discounts what
+  they put in and take out at their required return, and capitalises the flows
+  after the horizon at that same return, once the loan is repaid.
 - **Sensitivity.** How far the net present value moves when one driver goes from
   its low to its high value and the rest stay in the middle, largest first.
 - **Checks.** Comparisons with references outside the plan. A check is a
@@ -79,7 +82,10 @@ ceiling. Units are customers times purchases per customer, capped by capacity.
 
 The survival-weighted value multiplies the flow of each year by the share of new
 firms still alive at that age, with nothing recovered from a firm that closed.
-It is shown next to the plain net present value and never replaces it. If the
+After the horizon firms are assumed to keep closing at the yearly rate of the
+last projected year, which is more than mature firms do, so the figure is
+conservative. It is shown next to the plain net present value and never
+replaces it. If the
 return the owners require already carries the risk of failure, using both counts
 that risk twice.
 
@@ -91,10 +97,10 @@ one file.
 <!-- BEGIN GENERATED: country-defaults -->
 | Country | Currency | Minimum wage, month | Corporate tax | Inflation used | Latest inflation | Employer cost factor | Lives: buildings / machinery / furniture / vehicles / computers | Small-business loan rate | New firms alive at 5 years |
 |---|---|---|---|---|---|---|---|---|---|
-| Argentina | ARS | 398,800 | 25.0% | 33.1% (a) | 33.10% (Oct 2026) | 1.3433 (a) | 50 / 10 (a) / 10 (a) / 5 (a) / 3 (a) | 30.78% | no official figure found |
+| Argentina | ARS | 398,800 | 25.0% | 33.1% (a) | 33.10% (Oct 2026) | 1.3433 (a) | 50 / 10 (a) / 10 (a) / 5 (a) / 3 (a) | n/a | no official figure found |
 | Brazil | BRL | 1,621 | 34.0% (a) | 3.0% | 4.63% (Oct 2026) | 1.4611 (a) | 25 / 10 / 10 / 5 / 5 | 18.99% | 37.3% |
 | Chile | CLP | 553,553 | 27.0% | 3.0% (a) | 4.50% (Oct 2026) | 1.0680 (a) | 50 / 15 / 7 / 7 / 6 | 20.12% | 49.4% |
-| Colombia | COP | 1,750,905 | 35.0% | 3.0% | 6.30% (Oct 2026) | 1.3301 (a) | 45 / 10 / 10 / 10 / 5 | 28.23% | 33.5% |
+| Colombia | COP | 1,750,905 | 35.0% | 3.0% | 6.30% (Oct 2026) | 1.3301 (a) | 45 / 10 / 10 / 10 / 5 | 22.58% | 33.5% |
 | Mexico | MXN | 9,577.22 | 30.0% | 3.0% | 3.75% (Oct 2026) | 1.2924 (a) | 20 / 10 / 10 / 4 / 3.33 | 15.30% | 35.7% |
 | Peru | PEN | 1,230 | 29.5% | 2.0% (a) | 5.25% (Oct 2026) | 1.3547 (a) | 20 / 10 / 10 / 5 / 4 | 19.24% | no official figure found |
 
@@ -116,8 +122,10 @@ How to read these defaults:
   employer pension contribution is recent.
 - **Lives** are the tax authority's depreciation rates expressed as years. They
   are ceilings for the tax deduction, used here as default useful lives.
-- **Small-business loan rate** is the lowest published rate that applies to
-  small firms, so that a notice means the plan borrows below all of them.
+- **Small-business loan rate** is the lowest of the published lines that each
+  country file lists for small firms, so that a notice means the plan borrows
+  below all of those. Argentina has none: its published rate is nominal and
+  the questionnaire asks for an effective rate.
 - **Survival** is defined differently in each country (formal firms, employer
   firms, establishments), and the cohorts are of different years. It is not
   comparable across countries.
@@ -141,14 +149,14 @@ Amounts in COP, nominal. Engine output for the answers in `examples/questionnair
 | Central case | |
 |---|---:|
 | Net present value at the cost of capital (25.40%) | 179,664,421 |
-| Present value of the owners' flows at their required return | 152,986,815 |
+| Present value of the owners' flows at their required return | 136,884,205 |
 | Initial outlay (assets plus first-year working capital) | 46,528,766 |
 | Largest cumulative cash shortfall | 46,528,766 |
 | Year in which cumulative cash flow turns positive | 2 |
 | Units to cover first-year fixed costs | 17,789 |
 | Units sold in year 1 | 19,610 (54.5 a day) |
 | Share of the value that comes after year 5 | 50.0% |
-| Net present value weighted by the survival of new firms | 50,193,227 |
+| Net present value weighted by the survival of new firms | 28,286,651 |
 <!-- END GENERATED: example-central -->
 
 <!-- BEGIN GENERATED: example-uncertainty -->
@@ -162,8 +170,8 @@ Amounts in COP, nominal. Engine output for the answers in `examples/questionnair
 | 75th percentile | 311,030,374 |
 | 95th percentile | 372,096,618 |
 | Mean | 160,538,514 |
-| Share of cases with a positive value | 77.5% (+/- 1.8%) |
-| Share of cases in which the owners earn their required return | 76.5% |
+| Share of cases with a positive value | 77.5% (95% interval 75.7% to 79.3%) |
+| Share of cases in which the owners earn their required return | 75.3% |
 
 | Driver, one at a time | Low | High | Net present value at low | at high |
 |---|---:|---:|---:|---:|
@@ -178,23 +186,23 @@ Amounts in COP, nominal. Engine output for the answers in `examples/questionnair
 <!-- BEGIN GENERATED: example-checks -->
 | Level | Check | Reference |
 |---|---|---|
-| context | Prices and costs are indexed at 3.0% a year, and so is growth after year 5. The latest twelve-month inflation in Colombia is 6.3%. | Boletín técnico, Índice de Precios al Consumidor, octubre de 2026, DANE, Resumen: variación anual del IPC (as of 2026-10-31). https://www.dane.gov.co/files/operaciones/IPC/oct2026/bol-IPC-oct2026.pdf |
+| context | Prices and costs are indexed at 3.0% a year. The latest twelve-month inflation in Colombia is 6.3%. | Boletín técnico, Índice de Precios al Consumidor, octubre de 2026, DANE, Summary: twelve-month change of the consumer price index (as of 2026-10-31). https://www.dane.gov.co/files/operaciones/IPC/oct2026/bol-IPC-oct2026.pdf |
 | context | The owners' required return (30.0%) is at or above the cost of equity of a diversified investor in Colombia (12.7% in COP, from unlevered beta 0.63 of 'Restaurant/Dining' and 3.0% expected inflation). An owner whose wealth is concentrated in the business usually requires more. | Damodaran country risk premiums and industry betas, January 2026 edition (see THIRD_PARTY.md). |
-| context | The loan rate (32.0%) is at or above the published reference for small-business credit (28.2%). | Certificación del Interés Bancario Corriente, vigencia 1 a 30 de noviembre de 2026 (Resolución 1707 de 2026), Superintendencia Financiera de Colombia, Crédito productivo de mayor monto (as of 2026-11-01). https://www.superfinanciera.gov.co/publicaciones/10116308/superfinanciera-certifica-el-interes-bancario-corriente/ Note: Interés Bancario Corriente certified for 1 to 30 November 2026; it is replaced every month. The same certification gives 39.91% for urban productive credit, 22.58% for rural productive credit and 58.96% for urban popular productive credit, which are the lines for smaller loans. |
+| context | The loan rate (32.0%) is at or above the published reference for small-business credit (22.6%). | Certificación del Interés Bancario Corriente, vigencia 1 a 30 de noviembre de 2026 (Resolución 1707 de 2026), Superintendencia Financiera de Colombia, Line "Crédito productivo rural" (as of 2026-11-01). https://www.superfinanciera.gov.co/publicaciones/10116308/superfinanciera-certifica-el-interes-bancario-corriente/ Note: Interés Bancario Corriente certified for 1 to 30 November 2026; it is replaced every month. This is the lowest of the productive-credit lines certified: larger productive credit 28.23%, urban productive credit 39.91% and urban popular productive credit 58.96%. A loan rate under it is below every one of them. |
 | context | Covering the first-year fixed costs takes 17,789 units; the central case sells 19,610 in year 1 (54.5 per day over 360 days). |  |
-| context | In Colombia, 34% of new firms are still operating after 5 years. Weighting every year's flow by the share of firms still alive gives a net present value of 50,193,227 COP, against 179,664,421 if the plan holds. | La supervivencia empresarial en Colombia, Confecámaras, Primer párrafo (as of 2022-12-31). https://confecamaras.org.co/estudio/la-supervivencia-empresarial-en-colombia/ Note: Firms registered in the chambers of commerce in 2017 that were active at the end of 2022 (formal firms only). Years 1 to 4 are interpolated at a constant yearly rate. |
+| context | In Colombia, 34% of new firms are still operating after 5 years. Weighting every year's flow by the share of firms still alive gives a net present value of 28,286,651 COP, against 179,664,421 if the plan holds. | La supervivencia empresarial en Colombia, Confecámaras, First paragraph (as of 2022-12-31). https://confecamaras.org.co/estudio/la-supervivencia-empresarial-en-colombia/ Note: Firms registered in the chambers of commerce in 2017 that were active at the end of 2022 (formal firms only). Years 1 to 4 are interpolated at a constant yearly rate. |
 | notice | The operating margin of year 5 is 16.4%. The 184 listed companies of 'Restaurant/Dining' in emerging markets earn 4.2% in aggregate. They are not small businesses, but a margin several times theirs needs a reason the plan can name. | Aswath Damodaran, NYU Stern, operating and net margins by industry, emerging markets, updated 2026-01-05 (see THIRD_PARTY.md). |
-| context | First-year revenue in the central case is 11.5 times the reference for 'micro_food_and_accommodation' (40,899,869 COP/year). | Encuesta de Micronegocios (EMICRON) 2024, anexos, DANE, Hoja I.2, alojamiento y servicios de comida: ventas (H22) / número de micronegocios (B22) (as of 2024-12-31). https://www.dane.gov.co/files/operaciones/EMICRON/anex-EMICRON-2024.xlsx Note: Mean, not median: total sales over the number of micro-businesses (up to 9 people, formal and informal), 2024 pesos. |
+| context | First-year revenue in the central case is 11.5 times the reference for 'micro_food_and_accommodation' (40,899,869 COP/year). | Encuesta de Micronegocios (EMICRON) 2024, anexos, DANE, Sheet I.2, row "Alojamiento y servicios de comida": sales (H22) over number of micro-businesses (B22) (as of 2024-12-31). https://www.dane.gov.co/files/operaciones/EMICRON/anex-EMICRON-2024.xlsx Note: Mean, not median: total sales over the number of micro-businesses (up to 9 people, formal and informal), 2024 pesos. |
 
 | Country parameter used | Value | Kind | Source or reasoning |
 |---|---:|---|---|
-| `expected_inflation` | 0.03 ratio per year | fact | Decreto de ajuste de avalúos catastrales para 2026 (quotes the letter of the board of the Banco de la República with the inflation target), Considerandos, oficio de la Junta Directiva del Banco de la República. https://colaboracion.dnp.gov.co/CDT/Normatividad/3.%20Decreto%20Ajuste%20de%20avalu%CC%81os%20Catastrales%202026.pdf |
-| `corporate_tax_rate` | 0.35 ratio | fact | Estatuto Tributario, artículo 240 (consolidated text), Artículo 240, inciso primero. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr010.html |
+| `expected_inflation` | 0.03 ratio per year | fact | Decreto de ajuste de avalúos catastrales para 2026 (quotes the letter of the board of the Banco de la República with the inflation target), Recitals: letter of the board of the Banco de la República. https://colaboracion.dnp.gov.co/CDT/Normatividad/3.%20Decreto%20Ajuste%20de%20avalu%CC%81os%20Catastrales%202026.pdf |
+| `corporate_tax_rate` | 0.35 ratio | fact | Estatuto Tributario, artículo 240 (consolidated text), Article 240, first paragraph. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr010.html |
 | `employer_cost_factor` | 1.3301 ratio | assumption | Employer charges and mandatory extra pay in Colombia: Código Sustantivo del Trabajo arts. 249 and 306; Ley 100 de 1993 art. 20; Ley 21 de 1982 art. 12; Decreto 1295 de 1994 art. 18; Estatuto Tributario art. 114-1, None. http://www.secretariasenado.gov.co/senado/basedoc/codigo_sustantivo_trabajo_pr008.html |
-| `minimum_wage_monthly` | 1.7509e+06 COP/month | fact | Decreto 1469 de 2025, salario mínimo legal mensual para 2026, Artículo 1. https://cancilleria.gov.co/normograma/compilacion/docs/decreto_1469_2025.htm |
-| `depreciation_years.computers` | 5 years | fact | Estatuto Tributario, artículo 137 (consolidated text), Artículo 137, parágrafo 1: equipo de computación 20,00%. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr005.html |
-| `depreciation_years.furniture` | 10 years | fact | Estatuto Tributario, artículo 137 (consolidated text), Artículo 137, parágrafo 1: muebles y enseres 10,00%. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr005.html |
-| `depreciation_years.machinery` | 10 years | fact | Estatuto Tributario, artículo 137 (consolidated text), Artículo 137, parágrafo 1: maquinaria, equipos 10,00%. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr005.html |
+| `minimum_wage_monthly` | 1.7509e+06 COP/month | fact | Decreto 1469 de 2025, salario mínimo legal mensual para 2026, Article 1. https://cancilleria.gov.co/normograma/compilacion/docs/decreto_1469_2025.htm |
+| `depreciation_years.computers` | 5 years | fact | Estatuto Tributario, artículo 137 (consolidated text), Article 137, paragraph 1: "Equipo de computación", 20%. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr005.html |
+| `depreciation_years.furniture` | 10 years | fact | Estatuto Tributario, artículo 137 (consolidated text), Article 137, paragraph 1: "Muebles y enseres", 10%. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr005.html |
+| `depreciation_years.machinery` | 10 years | fact | Estatuto Tributario, artículo 137 (consolidated text), Article 137, paragraph 1: "Maquinaria, equipos", 10%. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr005.html |
 | `terminal_growth` | 0.03 ratio | assumption | Equal to expected inflation: after the horizon the business grows with prices and not in volume. |
 <!-- END GENERATED: example-checks -->
 
@@ -223,7 +231,7 @@ The model above departs from it in these points:
 | Prices are flat, salaries rise with inflation | One inflation assumption for prices and costs | Consistency |
 | Distribution cost is revenue times an inflation spread | Asked as a share of revenue | It is a commercial term, not a macro variable |
 | Communication cost is 10% of working capital or of the initial outlay | Asked as a monthly budget | Same reason |
-| Other expenses are drawn between 1% and 5% of administrative payroll | Asked as monthly overheads | Rent and utilities are known, not random |
+| Other expenses are drawn between 1% and 5% of administrative payroll plus depreciation | Asked as monthly overheads | Rent and utilities are known, not random |
 | The tax rate of later years adds a random 0 to 5 points | The statutory rate, constant | The rate is law, not noise |
 | Segment sizes for the districts of one city | Asked, with its source | The engine is not a data platform |
 | No loan when there is nothing to finance is not handled | A non-positive initial outlay takes no loan | A negative loan has no meaning |

@@ -10,7 +10,7 @@ minimum_wage_monthly:
   unit: BRL/month
   kind: fact
   source: br_decreto_12797
-  locator: "Artigo 1"
+  locator: 'Article 1'
   as_of: 2026-01-01
 
 corporate_tax_rate:
@@ -28,7 +28,7 @@ expected_inflation:
   unit: ratio per year
   kind: fact
   source: br_cmn_5141
-  locator: "Meta de 3,00% com intervalo de tolerância de 1,50 p.p."
+  locator: 'Target of 3.00% with a tolerance of 1.50 percentage points either way'
   as_of: 2025-01-01
   note: "Continuous inflation target set by the Conselho Monetário Nacional."
 
@@ -37,7 +37,7 @@ latest_inflation:
   unit: ratio per year
   kind: fact
   source: br_ibge_ipca
-  locator: "Outubro de 2026"
+  locator: 'October 2026'
   as_of: 2026-10-31
 
 employer_cost_factor:
@@ -58,7 +58,7 @@ depreciation_years:
     unit: years
     kind: fact
     source: br_in_rfb_1700_anexo3
-    locator: "Edificações: 25 anos, 4%"
+    locator: 'Line "Edificações": 25 years, 4%'
     as_of: 2026-11-30
     note: "Read in a third-party copy of the annex; a later amendment (IN RFB 1881/2019) was not checked."
   machinery:
@@ -66,7 +66,7 @@ depreciation_years:
     unit: years
     kind: fact
     source: br_in_rfb_1700_anexo3
-    locator: "Capítulo 84, máquinas e aparelhos: 10 anos, 10% na maioria das posições"
+    locator: 'Chapter 84, machines and appliances: 10 years, 10% for most headings'
     as_of: 2026-11-30
     note: "Read in a third-party copy of the annex; the life varies by tariff heading."
   furniture:
@@ -74,7 +74,7 @@ depreciation_years:
     unit: years
     kind: fact
     source: br_in_rfb_1700_anexo3
-    locator: "Posição 9403, outros móveis para escritório: 10 anos, 10%"
+    locator: 'Heading 9403, "Outros móveis para escritório": 10 years, 10%'
     as_of: 2026-11-30
     note: "Read in a third-party copy of the annex."
   vehicles:
@@ -82,7 +82,7 @@ depreciation_years:
     unit: years
     kind: fact
     source: br_in_rfb_1700_anexo3
-    locator: "Posição 8703, automóveis de passageiros: 5 anos, 20%"
+    locator: 'Heading 8703, passenger cars: 5 years, 20%'
     as_of: 2026-11-30
     note: "Read in a third-party copy of the annex."
   computers:
@@ -90,7 +90,7 @@ depreciation_years:
     unit: years
     kind: fact
     source: br_in_rfb_1700_anexo3
-    locator: "Posição 8471, máquinas automáticas para processamento de dados: 5 anos, 20%"
+    locator: 'Heading 8471, "Máquinas automáticas para processamento de dados": 5 years, 20%'
     as_of: 2026-11-30
     note: "Read in a third-party copy of the annex."
 
@@ -99,7 +99,7 @@ small_business_lending_rate:
   unit: ratio per year
   kind: fact
   source: br_bcb_sgs_29975
-  locator: "Outubro de 2026"
+  locator: 'October 2026'
   as_of: 2026-10-01
   note: >-
     Average rate of earmarked credit programmes for micro, small and medium firms, which are cheaper than
@@ -112,7 +112,7 @@ survival:
     unit: share
     kind: fact
     source: br_ibge_demografia_empresas_2022
-    locator: "Tabela 12, empresas empregadoras nascidas em 2017"
+    locator: 'Table 12, employer firms born in 2017'
     as_of: 2022-12-31
     note: "Employer firms only: a firm counts as alive while it keeps salaried staff."
   2:
@@ -120,28 +120,28 @@ survival:
     unit: share
     kind: fact
     source: br_ibge_demografia_empresas_2022
-    locator: "Tabela 12, empresas empregadoras nascidas em 2017"
+    locator: 'Table 12, employer firms born in 2017'
     as_of: 2022-12-31
   3:
     value: 0.494
     unit: share
     kind: fact
     source: br_ibge_demografia_empresas_2022
-    locator: "Tabela 12, empresas empregadoras nascidas em 2017"
+    locator: 'Table 12, employer firms born in 2017'
     as_of: 2022-12-31
   4:
     value: 0.423
     unit: share
     kind: fact
     source: br_ibge_demografia_empresas_2022
-    locator: "Tabela 12, empresas empregadoras nascidas em 2017"
+    locator: 'Table 12, employer firms born in 2017'
     as_of: 2022-12-31
   5:
     value: 0.373
     unit: share
     kind: fact
     source: br_ibge_demografia_empresas_2022
-    locator: "Tabela 12, empresas empregadoras nascidas em 2017"
+    locator: 'Table 12, employer firms born in 2017'
     as_of: 2022-12-31
 
 sales_per_business:
@@ -150,7 +150,7 @@ sales_per_business:
     unit: BRL/year
     kind: fact
     source: br_ibge_pac_2023
-    locator: "Tabela 3 (TAB03B), total do comércio, até 19 pessoas: receita operacional líquida (B9) / número de empresas (L9)"
+    locator: 'Table 3 (sheet TAB03B), all commerce, row "Até 19 pessoas": net operating revenue (B9) over number of firms (L9)'
     as_of: 2023-12-31
     note: "Mean, not median: net operating revenue over the number of formal commercial firms with up to 19 people, 2023 reais."
 

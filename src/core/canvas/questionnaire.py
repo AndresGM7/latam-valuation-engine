@@ -50,6 +50,10 @@ from ..financiero import PlanInputs, WorkingCapitalPolicy
 from .country import ASSET_CLASSES, CountryPack
 from .workshop_2016 import WORKSHOP_2016_TABLES
 
+# Upper bounds keep the arithmetic finite; they are far above any real business.
+MAX_AMOUNT = 1e15
+MAX_COUNT = 10_000_000_000
+
 Area = Literal["production", "admin", "sales"]
 AssetClass = Literal["buildings", "machinery", "furniture", "vehicles", "computers"]
 AREAS: tuple[Area, ...] = ("production", "admin", "sales")
@@ -62,16 +66,24 @@ class _Model(BaseModel):
 class Market(_Model):
     """Customer segment and how much of it the business expects to win."""
 
-    segment_size: int = Field(..., gt=0, description="People, households or businesses in the target segment")
+    segment_size: int = Field(
+        ..., gt=0, le=MAX_COUNT, description="People, households or businesses in the target segment"
+    )
     segment_source: str = Field(..., min_length=3, description="Where the segment size comes from")
     penetration_year1_min: float = Field(..., ge=0, le=1, description="Lowest share of the segment buying in year 1")
     penetration_year1_max: float = Field(..., ge=0, le=1, description="Highest share of the segment buying in year 1")
     penetration_ceiling: float = Field(..., gt=0, le=1, description="Share of the segment never exceeded in the horizon")
-    yearly_growth_min: float = Field(..., gt=-1, description="Lowest yearly growth of customers after year 1")
-    yearly_growth_mode: float = Field(..., gt=-1, description="Most likely yearly growth of customers after year 1")
-    yearly_growth_max: float = Field(..., gt=-1, description="Highest yearly growth of customers after year 1")
-    purchases_per_customer_per_year: float = Field(1.0, gt=0, description="Units bought by one customer in a year")
-    capacity_units_per_year: float | None = Field(None, gt=0, description="Most units the business can deliver in a year")
+    yearly_growth_min: float = Field(..., gt=-1, le=10, description="Lowest yearly growth of customers after year 1")
+    yearly_growth_mode: float = Field(
+        ..., gt=-1, le=10, description="Most likely yearly growth of customers after year 1"
+    )
+    yearly_growth_max: float = Field(..., gt=-1, le=10, description="Highest yearly growth of customers after year 1")
+    purchases_per_customer_per_year: float = Field(
+        1.0, gt=0, le=1e6, description="Units bought by one customer in a year"
+    )
+    capacity_units_per_year: float | None = Field(
+        None, gt=0, le=MAX_AMOUNT, description="Most units the business can deliver in a year"
+    )
 
     @model_validator(mode="after")
     def _ordered(self) -> Market:
@@ -87,7 +99,7 @@ class Market(_Model):
 class Offer(_Model):
     """Value proposition in numbers: what one unit sells for and what it costs to deliver."""
 
-    price: float = Field(..., gt=0, description="Price of one unit in year 1, net of sales taxes")
+    price: float = Field(..., gt=0, le=MAX_AMOUNT, description="Price of one unit in year 1, net of sales taxes")
     price_uncertainty: float = Field(0.15, ge=0, lt=1, description="Half-width of the yearly price band (0.15 = +/-15%)")
     variable_cost_share: float = Field(..., ge=0, le=1, description="Variable cost of one unit as a share of its price")
 
@@ -98,9 +110,9 @@ class Asset(_Model):
     name: str = Field(..., min_length=1)
     asset_class: AssetClass
     area: Area = "production"
-    quantity: int = Field(..., ge=0)
-    unit_cost: float = Field(..., ge=0, description="Cost of one unit today")
-    useful_life_years: int | None = Field(None, gt=0, description="Overrides the country default for the class")
+    quantity: int = Field(..., ge=0, le=1_000_000)
+    unit_cost: float = Field(..., ge=0, le=MAX_AMOUNT, description="Cost of one unit today")
+    useful_life_years: int | None = Field(None, gt=0, le=100, description="Overrides the country default for the class")
 
     @property
     def cost(self) -> float:
@@ -112,16 +124,18 @@ class Role(_Model):
 
     title: str = Field(..., min_length=1)
     area: Area
-    headcount: int = Field(..., ge=0)
-    monthly_salary: float = Field(..., gt=0)
+    headcount: int = Field(..., ge=0, le=1_000_000)
+    monthly_salary: float = Field(..., gt=0, le=MAX_AMOUNT)
 
 
 class Overheads(_Model):
     """Recurring costs that do not depend on what is sold, and the cost of the channels."""
 
-    admin_monthly: float = Field(0.0, ge=0, description="Rent, utilities, accounting, software and similar, per month")
-    sales_monthly: float = Field(0.0, ge=0, description="Other selling costs per month")
-    marketing_monthly: float = Field(0.0, ge=0, description="Advertising and communication per month")
+    admin_monthly: float = Field(
+        0.0, ge=0, le=MAX_AMOUNT, description="Rent, utilities, accounting, software and similar, per month"
+    )
+    sales_monthly: float = Field(0.0, ge=0, le=MAX_AMOUNT, description="Other selling costs per month")
+    marketing_monthly: float = Field(0.0, ge=0, le=MAX_AMOUNT, description="Advertising and communication per month")
     distribution_cost_share: float = Field(
         0.0, ge=0, lt=1, description="Commissions, delivery and payment fees as a share of revenue"
     )

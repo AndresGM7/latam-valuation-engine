@@ -10,7 +10,7 @@ minimum_wage_monthly:
   unit: CLP/month
   kind: fact
   source: cl_dt_ingreso_minimo_2026
-  locator: "Ingreso Mínimo Mensual para trabajadores mayores de 18 años y de hasta 65 años"
+  locator: 'Minimum monthly income for workers older than 18 and up to 65'
   as_of: 2026-05-01
 
 corporate_tax_rate:
@@ -18,7 +18,7 @@ corporate_tax_rate:
   unit: ratio
   kind: fact
   source: cl_ley_21850
-  locator: "Artículo sexto transitorio, letra a): año comercial 2026"
+  locator: 'Sixth transitional article, letter a): commercial year 2026'
   as_of: 2026-10-17
   note: >-
     General first-category rate for commercial year 2026. The same law sets 25.5% for 2027, 24% for 2028
@@ -38,7 +38,7 @@ latest_inflation:
   unit: ratio per year
   kind: fact
   source: cl_ine_ipc_oct2026
-  locator: "variación a doce meses"
+  locator: 'Twelve-month change'
   as_of: 2026-10-31
 
 employer_cost_factor:
@@ -59,35 +59,35 @@ depreciation_years:
     unit: years
     kind: fact
     source: cl_sii_vida_util
-    locator: "Ítem 2: edificios, casas y otras construcciones con muros de ladrillos o de hormigón (vida útil normal 50)"
+    locator: 'Item 2, buildings with brick or concrete walls: normal life 50'
     as_of: 2026-11-30
   machinery:
     value: 15
     unit: years
     kind: fact
     source: cl_sii_vida_util
-    locator: "Ítem 15: maquinarias y equipos en general (vida útil normal 15)"
+    locator: 'Item 15, "Maquinarias y equipos en general": normal life 15'
     as_of: 2026-11-30
   furniture:
     value: 7
     unit: years
     kind: fact
     source: cl_sii_vida_util
-    locator: "Ítem 22: muebles y enseres (vida útil normal 7)"
+    locator: 'Item 22, "Muebles y enseres": normal life 7'
     as_of: 2026-11-30
   vehicles:
     value: 7
     unit: years
     kind: fact
     source: cl_sii_vida_util
-    locator: "Ítem 11: automóviles (vida útil normal 7)"
+    locator: 'Item 11, "Automóviles": normal life 7'
     as_of: 2026-11-30
   computers:
     value: 6
     unit: years
     kind: fact
     source: cl_sii_vida_util
-    locator: "Ítem 23: sistemas computacionales, computadores, periféricos y similares (vida útil normal 6)"
+    locator: 'Item 23, computer systems, computers and peripherals: normal life 6'
     as_of: 2026-11-30
 
 small_business_lending_rate:
@@ -95,7 +95,7 @@ small_business_lending_rate:
   unit: ratio per year
   kind: fact
   source: cl_cmf_interes_corriente_nov2026
-  locator: "Operaciones no reajustables en moneda nacional de 90 días o más, superiores a 200 UF e inferiores o iguales a 5.000 UF"
+  locator: 'Non-indexed operations in pesos of 90 days or more, above 200 UF and up to 5,000 UF'
   as_of: 2026-11-14
   note: >-
     Interés corriente for all credit operations of that size, not only business loans; it is replaced
@@ -107,7 +107,7 @@ survival:
     unit: share
     kind: fact
     source: cl_minecon_dinamica_2005_2014
-    locator: "Cuadro 6, fila Total: 100% menos la suma de los porcentajes que mueren hasta el año"
+    locator: 'Table 6, row "Total": 100% minus the shares that die up to that year'
     as_of: 2013-12-31
     note: "Firms in the tax records born in 2008 (formal firms). An old cohort: the source says early death rates vary strongly between cohorts."
   2:
@@ -115,28 +115,28 @@ survival:
     unit: share
     kind: fact
     source: cl_minecon_dinamica_2005_2014
-    locator: "Cuadro 6, fila Total: 100% menos la suma de los porcentajes que mueren hasta el año"
+    locator: 'Table 6, row "Total": 100% minus the shares that die up to that year'
     as_of: 2013-12-31
   3:
     value: 0.630
     unit: share
     kind: fact
     source: cl_minecon_dinamica_2005_2014
-    locator: "Cuadro 6, fila Total: 100% menos la suma de los porcentajes que mueren hasta el año"
+    locator: 'Table 6, row "Total": 100% minus the shares that die up to that year'
     as_of: 2013-12-31
   4:
     value: 0.558
     unit: share
     kind: fact
     source: cl_minecon_dinamica_2005_2014
-    locator: "Cuadro 6, fila Total: 100% menos la suma de los porcentajes que mueren hasta el año"
+    locator: 'Table 6, row "Total": 100% minus the shares that die up to that year'
     as_of: 2013-12-31
   5:
     value: 0.494
     unit: share
     kind: fact
     source: cl_minecon_dinamica_2005_2014
-    locator: "Cuadro 6, fila Total: 100% menos la suma de los porcentajes que mueren hasta el año"
+    locator: 'Table 6, row "Total": 100% minus the shares that die up to that year'
     as_of: 2013-12-31
 
 notes:

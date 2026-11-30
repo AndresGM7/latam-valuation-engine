@@ -481,12 +481,10 @@
     "currency": "COP",
     "metrics": {
       "net_present_value": 179664421.164063,
-      "equity_net_present_value": 152986815.48436,
+      "owners_net_present_value": 136884204.842485,
       "wacc": 0.254,
       "project_irr": 0.936057,
       "project_irr_status": "unique",
-      "investor_irr": 1.273403,
-      "investor_irr_status": "unique",
       "initial_outlay": 46528766.0,
       "debt": 23264383.0,
       "equity": 23264383.0,
@@ -498,7 +496,7 @@
       "break_even_units_year1": 17789.441723,
       "operating_margin_last_year": 0.164297,
       "terminal_value_share": 0.500325,
-      "survival_weighted_npv": 50193227.066275
+      "survival_weighted_npv": 28286650.710524
     },
     "simulation": {
       "iterations": 2000,
@@ -512,12 +510,13 @@
         "p95": 372096617.658462
       },
       "share_npv_positive": 0.7755,
-      "share_npv_positive_margin": 0.018287,
-      "share_equity_npv_positive": 0.765,
+      "share_npv_positive_interval": [
+        0.756695,
+        0.793249
+      ],
+      "share_owners_npv_positive": 0.7535,
       "project_irr_median": 1.048399,
-      "share_project_irr_unique": 0.9365,
-      "investor_irr_median": 1.45033,
-      "share_investor_irr_unique": 0.93
+      "share_project_irr_unique": 0.9365
     },
     "country_defaults": {
       "AR": {
@@ -587,13 +586,6 @@
         "latest_inflation": {
           "value": 0.331,
           "unit": "ratio per year",
-          "kind": "fact",
-          "source": "ar_bcra_variables",
-          "as_of": "2026-10-31"
-        },
-        "small_business_lending_rate": {
-          "value": 0.3078,
-          "unit": "ratio per year, nominal",
           "kind": "fact",
           "source": "ar_bcra_variables",
           "as_of": "2026-10-31"
@@ -906,7 +898,7 @@
           "as_of": "2026-10-31"
         },
         "small_business_lending_rate": {
-          "value": 0.2823,
+          "value": 0.2258,
           "unit": "ratio per year, effective",
           "kind": "fact",
           "source": "co_sfc_ibc_nov2026",

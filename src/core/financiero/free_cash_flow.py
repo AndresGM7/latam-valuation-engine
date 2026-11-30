@@ -250,7 +250,9 @@ def financial_plan(plan: PlanInputs, convention: CashFlowConvention = TEXTBOOK) 
         fcl[t] - interest[t - 1] + tax_saving[t - 1] - principal[t - 1] for t in range(1, n + 1)
     ]
 
-    wacc = simple_wacc(plan.debt_share, plan.loan_rate, plan.tax_rate[0], plan.cost_of_equity)
+    # The weight of debt is the share actually borrowed: none when there was nothing to finance.
+    debt_weight = plan.debt_share if debt > 0 else 0.0
+    wacc = simple_wacc(debt_weight, plan.loan_rate, plan.tax_rate[0], plan.cost_of_equity)
     if convention.recover_working_capital_at_end:
         # Going concern: instead of recovering working capital, fund its growth for the next year.
         going_concern_increment = plan.terminal_growth * wc.net_working_capital[-1]

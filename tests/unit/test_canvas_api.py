@@ -64,6 +64,14 @@ class TestPlanRoute:
         response = post({**EXAMPLE, "financing": financing}, iterations=0)
         assert response.status_code == 422 and "must exceed the growth rate" in response.json()["detail"]
 
+    def test_an_absurdly_large_answer_is_a_422_and_not_a_server_error(self):
+        market = {**EXAMPLE["market"], "segment_size": 10**400}
+        response = CLIENT.post(
+            "/api/v1/canvas/plan", content=json.dumps({**EXAMPLE, "market": market}),
+            headers={"Content-Type": "application/json"}, params={"iterations": 0},
+        )
+        assert response.status_code == 422
+
     @pytest.mark.parametrize("iterations", [-1, 10001])
     def test_iterations_outside_the_allowed_range_are_rejected(self, iterations):
         assert post(EXAMPLE, iterations=iterations).status_code == 422

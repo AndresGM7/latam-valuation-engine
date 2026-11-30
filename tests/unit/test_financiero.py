@@ -381,4 +381,6 @@ class TestCapitalExpenditureAfterYearZero:
         assert plan.working_capital.increments[0] < 0
         assert plan.debt == 0.0
         assert all(row.interest == 0.0 for row in plan.schedule)
+        # with no loan the cost of capital is the owners' required return, whatever debt share was asked
+        assert plan.wacc == pytest.approx(0.20)
 

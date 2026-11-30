@@ -10,7 +10,7 @@ minimum_wage_monthly:
   unit: MXN/month
   kind: fact
   source: mx_conasami_2026
-  locator: "Zona del Salario Mínimo General: $315.04 diarios"
+  locator: 'Row "Zona del Salario Mínimo General": MXN 315.04 a day'
   as_of: 2026-01-01
   note: "Published per day (MXN 315.04, general zone, not the northern border zone); multiplied by 30.4 days."
 
@@ -19,7 +19,7 @@ corporate_tax_rate:
   unit: ratio
   kind: fact
   source: mx_lisr_dof_2013
-  locator: "Artículo 9"
+  locator: 'Article 9'
   as_of: 2013-12-11
   note: >-
     Read in the decree as published in 2013; the consolidated text could not be reached to confirm that
@@ -31,7 +31,7 @@ expected_inflation:
   unit: ratio per year
   kind: fact
   source: mx_banxico_programa_monetario_2026
-  locator: "meta puntual de 3%, con un intervalo de variabilidad de más/menos un punto porcentual"
+  locator: 'Point target of 3%, with a band of one percentage point either way'
   as_of: 2026-01-01
   note: "Inflation target of the Banco de México."
 
@@ -40,7 +40,7 @@ latest_inflation:
   unit: ratio per year
   kind: fact
   source: mx_banxico_cp151
-  locator: "Inflación anual, octubre de 2026"
+  locator: 'Yearly inflation, October 2026'
   as_of: 2026-10-31
 
 employer_cost_factor:
@@ -62,7 +62,7 @@ depreciation_years:
     unit: years
     kind: fact
     source: mx_lisr_dof_2013
-    locator: "Artículo 34, fracción I, inciso b): 5%"
+    locator: 'Article 34, section I, letter b): 5%'
     as_of: 2013-12-11
     note: "Maximum yearly tax rate of 5%, expressed as a life."
   machinery:
@@ -70,7 +70,7 @@ depreciation_years:
     unit: years
     kind: fact
     source: mx_lisr_dof_2013
-    locator: "Artículo 35, fracción XIV: 10% en otras actividades no especificadas"
+    locator: 'Article 35, section XIV: 10% in activities not specified elsewhere'
     as_of: 2013-12-11
     note: "Residual rate; article 35 gives other rates by activity."
   furniture:
@@ -78,21 +78,21 @@ depreciation_years:
     unit: years
     kind: fact
     source: mx_lisr_dof_2013
-    locator: "Artículo 34, fracción III: 10% para mobiliario y equipo de oficina"
+    locator: 'Article 34, section III: 10% for office furniture and equipment'
     as_of: 2013-12-11
   vehicles:
     value: 4
     unit: years
     kind: fact
     source: mx_lisr_dof_2013
-    locator: "Artículo 34, fracción VI: 25% para automóviles, autobuses, camiones de carga"
+    locator: 'Article 34, section VI: 25% for cars, buses and lorries'
     as_of: 2013-12-11
   computers:
     value: 3.33
     unit: years
     kind: fact
     source: mx_lisr_dof_2013
-    locator: "Artículo 34, fracción VII: 30% para computadoras personales"
+    locator: 'Article 34, section VII: 30% for personal computers'
     as_of: 2013-12-11
     note: "Maximum yearly tax rate of 30%; the model rounds the life to 3 years."
 
@@ -101,7 +101,7 @@ small_business_lending_rate:
   unit: ratio per year
   kind: fact
   source: mx_banxico_informe_pymes_2025
-  locator: "tasa de interés promedio ponderado por saldo de los créditos a pymes"
+  locator: 'Balance-weighted average interest rate of loans to small and medium firms'
   as_of: 2025-12-31
   note: >-
     Balance-weighted average of loans to small and medium firms granted in 2025 by banks and regulated
@@ -113,7 +113,7 @@ survival:
     unit: share
     kind: fact
     source: mx_inegi_demografia_negocios_2021
-    locator: "Tabla demográfica 1989-2019: 1 - q(0), con q(0) = 0.3092"
+    locator: 'Demographic table 1989-2019: 1 - q(0), with q(0) = 0.3092'
     as_of: 2019-12-31
     note: "Establishments of the economic censuses, formal and informal with fixed premises."
   2:
@@ -121,28 +121,28 @@ survival:
     unit: share
     kind: fact
     source: mx_inegi_demografia_negocios_2021
-    locator: "Tabla demográfica 1989-2019: 1 - q(1), con q(1) = 0.5188"
+    locator: 'Demographic table 1989-2019: 1 - q(1), with q(1) = 0.5188'
     as_of: 2019-12-31
   3:
     value: 0.4261
     unit: share
     kind: fact
     source: mx_inegi_demografia_negocios_2021
-    locator: "Tabla demográfica 1989-2019: 1 - q(2), con q(2) = 0.5739"
+    locator: 'Demographic table 1989-2019: 1 - q(2), with q(2) = 0.5739'
     as_of: 2019-12-31
   4:
     value: 0.3871
     unit: share
     kind: fact
     source: mx_inegi_demografia_negocios_2021
-    locator: "Tabla demográfica 1989-2019: 1 - q(3), con q(3) = 0.6129"
+    locator: 'Demographic table 1989-2019: 1 - q(3), with q(3) = 0.6129'
     as_of: 2019-12-31
   5:
     value: 0.3568
     unit: share
     kind: fact
     source: mx_inegi_demografia_negocios_2021
-    locator: "Tabla demográfica 1989-2019: 1 - q(4), con q(4) = 0.6432"
+    locator: 'Demographic table 1989-2019: 1 - q(4), with q(4) = 0.6432'
     as_of: 2019-12-31
 
 sales_per_business:
@@ -151,7 +151,7 @@ sales_per_business:
     unit: MXN/year
     kind: fact
     source: mx_inegi_ce2024_oportunos
-    locator: "17.1% de 40 160 673 millones de pesos de ingresos, entre 95.5% de 5 451 113 unidades económicas"
+    locator: '17.1% of MXN 40,160,673 million of income, over 95.5% of 5,451,113 economic units'
     as_of: 2023-12-31
     note: >-
       Mean, not median, computed from rounded shares: income of units with up to 10 people over their

@@ -188,6 +188,36 @@ class TestIntermediateValues:
         assert all(ANSWERS["tax_rate"] <= r <= ANSWERS["tax_rate"] + 0.05 for r in DRAWS["tax_rate"][1:])
 
 
+class TestSamplerRefusesWhatTheWorkbookCannotCompute:
+    def test_a_range_of_demand_that_reaches_zero_is_rejected(self):
+        """Communication cost is scaled by demand over first-year demand: zero would divide by zero."""
+        from dataclasses import replace
+
+        answers = replace(WORKSHOP_ANSWERS, target_market=100, penetration_min=0.0, penetration_max=0.01)
+        assert draw_bounds(answers).demand == (0, 1)
+        with pytest.raises(ValueError, match="lowest possible demand is zero"):
+            sample_workshop_draws(answers, np.random.default_rng(1))
+
+    def test_bounds_of_other_expenses_with_no_whole_number_between_them_are_rejected(self):
+        from dataclasses import replace
+
+        answers = replace(
+            WORKSHOP_ANSWERS, staff={}, assets=[WorkshopAsset("computers", 15.0)], asset_shares=(0.0, 1.0, 0.0)
+        )
+        assert draw_bounds(answers).other_expenses == pytest.approx((0.05, 0.25))
+        with pytest.raises(ValueError, match="no whole number between the bounds"):
+            sample_workshop_draws(answers, np.random.default_rng(1))
+
+    def test_every_sampled_value_lies_inside_its_bounds(self):
+        bounds = draw_bounds(WORKSHOP_ANSWERS)
+        rng = np.random.default_rng(3)
+        for _ in range(200):
+            draws = sample_workshop_draws(WORKSHOP_ANSWERS, rng)
+            for value in (*draws.other_admin_expenses, *draws.other_sales_expenses):
+                assert bounds.other_expenses[0] <= value <= bounds.other_expenses[1]
+            assert all(bounds.demand[0] <= d <= bounds.demand[1] for d in draws.demand)
+
+
 CHAIN_INPUTS = {name: item["value"] for name, item in CHAIN["inputs"].items()}
 POLICY_FIELDS = {"receivable_days", "receivable_share", "inventory_days", "payable_days", "payable_share"}
 

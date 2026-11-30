@@ -71,7 +71,7 @@ company scenarios in `docs/cases/` are not validated against any analyst.
    third-party figures. See `docs/cases/`.
 7. **From the canvas to the numbers** — a questionnaire in the vocabulary
    of the business model canvas (segment, price, people, assets, channels,
-   payment terms) becomes a five-year plan in local currency: central
+   payment terms) becomes a plan of three to ten years in local currency: central
    case, simulated range, sensitivity table and checks against outside
    references. Country defaults for Argentina, Brazil, Chile, Colombia,
    Mexico and Peru carry their source and date. The share of the market a
