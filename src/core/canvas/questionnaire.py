@@ -57,9 +57,12 @@ from ..financiero import LossCarryforward, PlanInputs, WorkingCapitalPolicy
 from .country import ASSET_CLASSES, CountryPack
 from .workshop_2016 import WORKSHOP_2016_TABLES
 
-# Upper bounds keep the arithmetic finite; they are far above any real business.
+# Upper bounds keep the arithmetic finite and the work of one request small; they are far above any real
+# small business.
 MAX_AMOUNT = 1e15
 MAX_COUNT = 10_000_000_000
+MAX_ITEMS = 50
+MAX_TEXT = 500
 
 Area = Literal["production", "admin", "sales"]
 AssetClass = Literal["buildings", "machinery", "furniture", "vehicles", "computers"]
@@ -76,7 +79,9 @@ class Market(_Model):
     segment_size: int = Field(
         ..., gt=0, le=MAX_COUNT, description="People, households or businesses in the target segment"
     )
-    segment_source: str = Field(..., min_length=3, description="Where the segment size comes from")
+    segment_source: str = Field(
+        ..., min_length=3, max_length=MAX_TEXT, description="Where the segment size comes from"
+    )
     penetration_year1_min: float = Field(..., ge=0, le=1, description="Lowest share of the segment buying in year 1")
     penetration_year1_max: float = Field(..., ge=0, le=1, description="Highest share of the segment buying in year 1")
     penetration_ceiling: float = Field(..., gt=0, le=1, description="Share of the segment never exceeded in the horizon")
@@ -114,7 +119,7 @@ class Offer(_Model):
 class Asset(_Model):
     """A key resource the business has to own."""
 
-    name: str = Field(..., min_length=1)
+    name: str = Field(..., min_length=1, max_length=MAX_TEXT)
     asset_class: AssetClass
     area: Area = "production"
     quantity: int = Field(..., ge=0, le=1_000_000)
@@ -129,7 +134,7 @@ class Asset(_Model):
 class Role(_Model):
     """People the business has to pay. The salary is the gross monthly salary agreed with the employee."""
 
-    title: str = Field(..., min_length=1)
+    title: str = Field(..., min_length=1, max_length=MAX_TEXT)
     area: Area
     headcount: int = Field(..., ge=0, le=1_000_000)
     monthly_salary: float = Field(..., gt=0, le=MAX_AMOUNT)
@@ -196,7 +201,7 @@ class Financing(_Model):
 class Questionnaire(_Model):
     """Answers of one business. Money is in the currency of `country`, in today's prices."""
 
-    business_name: str = Field(..., min_length=1)
+    business_name: str = Field(..., min_length=1, max_length=MAX_TEXT)
     country: str = Field(..., min_length=2, max_length=2, description="ISO 3166-1 alpha-2 code with a country pack")
     horizon_years: int = Field(5, ge=3, le=10)
     first_year: int | None = Field(
@@ -205,14 +210,16 @@ class Questionnaire(_Model):
     )
     market: Market
     offer: Offer
-    assets: list[Asset] = []
-    staff: list[Role] = []
+    assets: list[Asset] = Field(default_factory=list, max_length=MAX_ITEMS)
+    staff: list[Role] = Field(default_factory=list, max_length=MAX_ITEMS)
     overheads: Overheads = Overheads()
     working_capital: WorkingCapitalTerms
     financing: Financing
-    industry: str | None = Field(None, description="Damodaran industry name, used only for reference checks")
+    industry: str | None = Field(
+        None, max_length=MAX_TEXT, description="Damodaran industry name, used only for reference checks"
+    )
     reference_sector: str | None = Field(
-        None, description="Key of the country's sales-per-business reference to compare first-year revenue with"
+        None, max_length=MAX_TEXT, description="Key of the country's sales-per-business reference to compare first-year revenue with"
     )
     inflation: float | None = Field(
         None, gt=-0.5, lt=5, description="One rate for every year, replacing the country's expected inflation path"

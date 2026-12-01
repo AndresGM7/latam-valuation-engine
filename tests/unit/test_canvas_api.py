@@ -72,9 +72,18 @@ class TestPlanRoute:
         )
         assert response.status_code == 422
 
-    @pytest.mark.parametrize("iterations", [-1, 10001])
+    @pytest.mark.parametrize("iterations", [-1, 5001])
     def test_iterations_outside_the_allowed_range_are_rejected(self, iterations):
         assert post(EXAMPLE, iterations=iterations).status_code == 422
+
+    @pytest.mark.parametrize("field", ["assets", "staff"])
+    def test_more_than_fifty_assets_or_roles_are_rejected(self, field):
+        body = {**EXAMPLE, field: [EXAMPLE[field][0]] * 51}
+        assert post(body, iterations=0).status_code == 422
+        assert post({**EXAMPLE, field: [EXAMPLE[field][0]] * 50}, iterations=0).status_code == 200
+
+    def test_an_overlong_text_is_rejected(self):
+        assert post({**EXAMPLE, "business_name": "x" * 501}, iterations=0).status_code == 422
 
     def test_error_details_do_not_expose_server_paths(self):
         for body in ({**EXAMPLE, "country": "UY"}, {**EXAMPLE, "reference_sector": "nope"}):

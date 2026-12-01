@@ -27,7 +27,8 @@ def _finite(value: object) -> bool:
 @router.post("/plan", summary="Evaluate a business-model questionnaire")
 def plan(
     questionnaire: Questionnaire,
-    iterations: int = Query(2000, ge=0, le=10000, description="Simulated cases; 0 skips the simulation"),
+    # About a millisecond per simulated case: the cap keeps one request to a few seconds.
+    iterations: int = Query(2000, ge=0, le=5000, description="Simulated cases; 0 skips the simulation"),
     seed: int = Query(0, ge=0, description="Seed of the simulation; the same seed gives the same result"),
 ) -> dict:
     """Turn the answers into a financial plan and report what it says.

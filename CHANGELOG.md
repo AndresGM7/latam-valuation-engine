@@ -57,7 +57,8 @@ marked "in development"; both are left as they were.
     `scripts/import_industry_margins.py` from Damodaran's industry files: a
     reference class for margins, never a default.
   - `POST /api/v1/canvas/plan`, `GET /api/v1/canvas/countries` and
-    `GET /api/v1/canvas/countries/{country}`.
+    `GET /api/v1/canvas/countries/{country}`. One request simulates at most 5,000
+  cases and accepts at most 50 assets, 50 roles and 500 characters per text.
   - `docs/questionnaire.md`, with the country table and a worked example
     written by `scripts/generate_docs.py`.
 - Financial chain: `PlanInputs.capex` (capital expenditure after year 0) and
