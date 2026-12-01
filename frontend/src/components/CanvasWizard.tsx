@@ -1,13 +1,12 @@
 /**
- * Main wizard orchestrator. Holds the current step, gates navigation
- * behind zod-validated state, and renders the Stepper + the active
- * step component.
+ * Main wizard orchestrator. Renders the Stepper and the step that the
+ * current route names.
  *
  * The wizard lives inside <WizardProvider> (see App.tsx) so each step
  * can read/write the same BusinessModel via useWizard().
  */
 
-import { useState, useCallback } from "react";
+import { useCallback } from "react";
 
 import { Stepper } from "./Stepper";
 import { WelcomeStep } from "./steps/WelcomeStep";
@@ -17,6 +16,7 @@ import { ChannelsStep } from "./steps/ChannelsStep";
 import { RevenueStreamsStep } from "./steps/RevenueStreamsStep";
 import { KeyBlocksStep } from "./steps/KeyBlocksStep";
 import { CostStructureStep } from "./steps/CostStructureStep";
+import { PlanStep } from "./steps/PlanStep";
 import { ExperimentsStep } from "./steps/ExperimentsStep";
 import { ReviewStep } from "./steps/ReviewStep";
 import { WIZARD_STEPS } from "./Stepper";
@@ -34,36 +34,21 @@ const STEP_COMPONENTS: Array<(p: StepProps) => React.JSX.Element> = [
   (p) => <RevenueStreamsStep {...p} />,
   (p) => <KeyBlocksStep {...p} />,
   (p) => <CostStructureStep {...p} />,
+  (p) => <PlanStep {...p} />,
   (p) => <ExperimentsStep {...p} />,
   (p) => <ReviewStep {...p} />,
 ];
 
 interface CanvasWizardProps {
-  initialStep?: number;
-  onStepChange?: (step: number) => void;
+  // The step comes from the URL (App.tsx), so links, Back and Forward stay in sync.
+  step: number;
+  onStepChange: (step: number) => void;
 }
 
-export function CanvasWizard({
-  initialStep = 1,
-  onStepChange,
-}: CanvasWizardProps) {
-  const [current, setCurrent] = useState<number>(initialStep);
-
-  const goNext = useCallback(() => {
-    setCurrent((c) => {
-      const next = Math.min(c + 1, STEP_COMPONENTS.length);
-      onStepChange?.(next);
-      return next;
-    });
-  }, [onStepChange]);
-
-  const goBack = useCallback(() => {
-    setCurrent((c) => {
-      const prev = Math.max(c - 1, 1);
-      onStepChange?.(prev);
-      return prev;
-    });
-  }, [onStepChange]);
+export function CanvasWizard({ step, onStepChange }: CanvasWizardProps) {
+  const current = Math.min(Math.max(step, 1), STEP_COMPONENTS.length);
+  const goNext = useCallback(() => onStepChange(Math.min(current + 1, STEP_COMPONENTS.length)), [current, onStepChange]);
+  const goBack = useCallback(() => onStepChange(Math.max(current - 1, 1)), [current, onStepChange]);
 
   const StepComponent = STEP_COMPONENTS[current - 1];
 

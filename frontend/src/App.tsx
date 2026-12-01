@@ -25,8 +25,9 @@ const STEP_PATH: Record<number, string> = {
   5: "/revenue",
   6: "/key-blocks",
   7: "/costs",
-  8: "/experiments",
-  9: "/review",
+  8: "/plan",
+  9: "/experiments",
+  10: "/review",
 };
 
 function WizardRoute() {
@@ -41,7 +42,7 @@ function WizardRoute() {
 
   return (
     <CanvasWizard
-      initialStep={current}
+      step={current}
       onStepChange={(step) => navigate(STEP_PATH[step] || "/welcome")}
     />
   );
@@ -96,6 +97,7 @@ export default function App() {
             <Route path="/revenue" element={<WizardRoute />} />
             <Route path="/key-blocks" element={<WizardRoute />} />
             <Route path="/costs" element={<WizardRoute />} />
+            <Route path="/plan" element={<WizardRoute />} />
             <Route path="/experiments" element={<WizardRoute />} />
             <Route path="/review" element={<WizardRoute />} />
             <Route path="/results" element={<ResultsStep />} />

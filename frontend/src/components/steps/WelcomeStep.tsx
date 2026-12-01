@@ -7,8 +7,9 @@
  *   - Bland & Osterwalder's "Testing Business Ideas" experiment library (2019)
  *   - The "3 Types of Fit" scoring (problem-solution, product-market, business-model)
  *
- * And that, at the end, the canvas is translated into a Monte Carlo DCF
- * valuation with country-specific WACC (Damodaran + EMBI).
+ * And that, before the review, a financial plan (step 8) turns the canvas
+ * into a projection with the country's own taxes, wages and expected
+ * inflation, evaluated by POST /api/v1/canvas/plan.
  */
 
 import { StepHeader, WizardFooter, Card, TextField, NumberField } from "../ui";
@@ -27,9 +28,9 @@ export function WelcomeStep({ goNext }: StepProps) {
     <div>
       <StepHeader
         step={1}
-        total={10}
+        total={11}
         title="Bienvenida al CANVAS Wizard"
-        subtitle="Una sesión estructurada de planeación financiera que traduce tu modelo de negocio en una valoración DCF Monte Carlo calibrada por país."
+        subtitle="Una sesión estructurada que traduce tu modelo de negocio en un plan financiero: caso central, rango simulado y chequeos contra referencias del país. Es una estimación con tus supuestos, no un avalúo."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
@@ -88,39 +89,17 @@ export function WelcomeStep({ goNext }: StepProps) {
                 })
               }
             >
-              <option value="CO">Colombia</option>
               <option value="AR">Argentina</option>
-              <option value="US">Estados Unidos (baseline)</option>
+              <option value="BR">Brasil</option>
+              <option value="CL">Chile</option>
+              <option value="CO">Colombia</option>
+              <option value="MX">México</option>
+              <option value="PE">Perú</option>
             </select>
             <p className="mt-1 text-xs text-navy-500">
-              Define el WACC país-específico (Damodaran + EMBI) que usará el motor.
+              Define la moneda, los impuestos, el salario mínimo, la inflación esperada y las referencias con que se compara tu plan.
             </p>
           </div>
-          <TextField
-            label="Industria"
-            value={state.industry}
-            onChange={(v) =>
-              dispatch({
-                type: "SET_IDENTITY",
-                payload: { ...state, industry: v },
-              })
-            }
-            placeholder="Ej. SaaS, F&B, Retail"
-          />
-          <NumberField
-            label="Beta unlevered (industria)"
-            value={state.beta_unlevered}
-            onChange={(v) =>
-              dispatch({
-                type: "SET_IDENTITY",
-                payload: { ...state, beta_unlevered: v },
-              })
-            }
-            min={0.1}
-            max={3}
-            step={0.05}
-            hint="Buscar en Damodaran por industria. Default: 1.0."
-          />
           <NumberField
             label="Horizonte de proyección (años)"
             value={state.horizon_years}
@@ -129,14 +108,14 @@ export function WelcomeStep({ goNext }: StepProps) {
                 type: "SET_IDENTITY",
                 payload: {
                   ...state,
-                  horizon_years: Math.max(1, Math.min(20, Math.round(v))),
+                  horizon_years: Math.max(3, Math.min(10, Math.round(v))),
                 },
               })
             }
-            min={1}
-            max={20}
+            min={3}
+            max={10}
             step={1}
-            hint="Típicamente 5 años para una PYME."
+            hint="De 3 a 10 años. Después del último año el motor supone que el negocio sigue creciendo con la inflación esperada."
           />
         </div>
       </Card>

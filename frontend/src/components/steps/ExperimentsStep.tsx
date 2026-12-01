@@ -68,8 +68,8 @@ export function ExperimentsStep({ goNext, goBack }: StepProps) {
   return (
     <div>
       <StepHeader
-        step={8}
-        total={10}
+        step={9}
+        total={11}
         title="Experimentos (Bland & Osterwalder)"
         subtitle="Antes de invertir, valida. Selecciona los experimentos que vas a correr para gathering evidence del encaje más débil."
       />

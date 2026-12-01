@@ -10,6 +10,7 @@ from src.core.canvas.analysis import evaluate
 from src.core.canvas.country import list_country_packs, load_country_pack
 from src.core.canvas.questionnaire import Questionnaire
 from src.core.valuation.cases import load_sources
+from src.core.valuation.industry_betas import list_industries
 
 router = APIRouter(prefix="/api/v1/canvas", tags=["canvas"])
 
@@ -48,6 +49,12 @@ def plan(
     if not _finite(result):
         raise HTTPException(status_code=422, detail="the answers give a result that is not a finite number")
     return result
+
+
+@router.get("/industries", summary="Industry names accepted by the reference checks")
+def industries() -> list[str]:
+    """Damodaran industry names: one of them in `industry` enables the market-return and margin checks."""
+    return list_industries()
 
 
 @router.get("/countries", summary="Countries with default parameters")

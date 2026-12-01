@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The canvas wizard has a financial-plan step (step 8 of 11) that asks the
+  questionnaire of `POST /api/v1/canvas/plan`: segment and its source,
+  penetration and growth ranges, price, assets, staff, overheads, payment
+  terms and financing. A button copies the canvas's two shares (variable cost
+  and channel cost); its money fields are in USD per year and are not copied
+  into a plan kept in local currency, per unit or per month.
+- The review step sends the plan to the engine; the results page shows the
+  central case year by year, the simulated range with its 95% interval, the
+  sensitivity of the net present value, the checks with their sources and the
+  country parameters used.
+- `GET /api/v1/canvas/industries`: the industry names that enable the
+  market-return and margin checks.
+- `frontend/scripts/check-plan.mjs`: sends the wizard's own request bodies,
+  including the edge values the form accepts, to a running API, and checks
+  that the form stops every value outside the engine's bounds; the Docker job
+  of the CI runs it.
+- Tests that the wizard's payment-term presets equal the workshop tables and
+  that the results page names every sensitivity driver.
+
+### Changed
+
+- The wizard offers the six countries with a country file (AR, BR, CL, CO,
+  MX, PE) and a horizon of 3 to 10 years. The unlevered-beta field is gone:
+  the industry chosen in the plan sets the beta of the reference check.
+- The wizard's step follows the URL, so the header link and the browser's
+  Back and Forward buttons no longer leave the stepper on another step.
+- The canvas steps no longer say their numbers feed the valuation: the plan
+  step asks for its own.
+- The results page no longer calls `/valuation/dcf`, `/valuation/wacc` and
+  `/macro`; the naive market-size estimate of the review step is removed.
+
 ## [0.3.0] - 2026-12-01
 
 Tag `v0.2.0` was published while the package metadata still read `0.1.0` and

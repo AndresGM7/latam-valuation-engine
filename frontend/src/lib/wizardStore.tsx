@@ -18,6 +18,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { EMPTY_PLAN, type CanvasSeed, type CountryCode, type PlanAnswers } from "./plan";
+
 // ---------- TYPES (mirror Python dataclasses) ----------
 
 export type JobType = "functional" | "social" | "emotional";
@@ -149,7 +151,7 @@ export interface FitScore {
 
 export interface BusinessModel {
   business_name: string;
-  country: "CO" | "AR" | "US";
+  country: CountryCode;
   industry: string;
   customer_segments: CustomerSegment[];
   value_propositions: ValueProposition[];
@@ -165,6 +167,8 @@ export interface BusinessModel {
   // wizard-managed fields
   beta_unlevered: number;
   horizon_years: number;
+  // answers of the financial-plan step (sent to POST /api/v1/canvas/plan)
+  plan: PlanAnswers;
 }
 
 // ---------- DEFAULTS ----------
@@ -246,6 +250,7 @@ export const INITIAL_BUSINESS_MODEL: BusinessModel = {
   experiments_run: [],
   beta_unlevered: 1.0,
   horizon_years: 5,
+  plan: EMPTY_PLAN,
 };
 
 // ---------- EXPERIMENT LIBRARY (subset; mirrors src/core/canvas/experiments.py) ----------
@@ -459,7 +464,8 @@ type Action =
   | { type: "SET_KEY_PARTNERS"; payload: KeyPartner[] }
   | { type: "SET_COST_STRUCTURE"; payload: CostStructure }
   | { type: "SET_EXPERIMENTS"; payload: string[] }
-  | { type: "SET_FIT_SCORES"; payload: FitScore[] };
+  | { type: "SET_FIT_SCORES"; payload: FitScore[] }
+  | { type: "SET_PLAN"; payload: PlanAnswers };
 
 function reducer(state: BusinessModel, action: Action): BusinessModel {
   switch (action.type) {
@@ -487,6 +493,8 @@ function reducer(state: BusinessModel, action: Action): BusinessModel {
       return { ...state, experiments_run: action.payload };
     case "SET_FIT_SCORES":
       return { ...state, fit_scores: action.payload };
+    case "SET_PLAN":
+      return { ...state, plan: action.payload };
     default:
       return state;
   }
@@ -555,6 +563,14 @@ export function projectCashFlows(model: BusinessModel): ProjectedYear[] {
     });
   }
   return out;
+}
+
+/** What the canvas already says that can seed the financial plan (see seedPlan in ./plan). */
+export function canvasSeed(model: BusinessModel): CanvasSeed {
+  return {
+    variable_cost_pct: model.cost_structure.variable_costs_pct_of_revenue,
+    channel_cost_pct: model.channels.reduce((s, c) => s + c.cost_pct_of_revenue, 0),
+  };
 }
 
 export function totalCapex(model: BusinessModel): number {

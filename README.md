@@ -136,7 +136,15 @@ curl -X POST "http://localhost:8000/api/v1/canvas/plan?iterations=2000&seed=0" \
 
 # Country defaults and their sources
 curl http://localhost:8000/api/v1/canvas/countries/co
+
+# Industry names that enable the market-return and margin checks
+curl http://localhost:8000/api/v1/canvas/industries
 ```
+
+The canvas wizard (`frontend/`, `npm run dev`) asks the same questions in
+step 8 and sends them to `POST /api/v1/canvas/plan`;
+`node frontend/scripts/check-plan.mjs http://localhost:8000` checks that the
+engine accepts the bodies the wizard builds.
 
 Interactive docs at `http://localhost:8000/docs`.
 
@@ -200,7 +208,7 @@ docs/
 - [x] PDF report generator (legacy v0.2 layout, superseded)
 - [x] Port of the workbook's loan table, income statement, working capital and free cash flow
 - [x] Port of the workbook's questionnaire, and a recommended model with sourced country defaults
-- [ ] Connect the canvas wizard (`frontend/`) to `POST /api/v1/canvas/plan`
+- [x] Connect the canvas wizard (`frontend/`) to `POST /api/v1/canvas/plan`
 - [ ] Stripe / Lemon Squeezy payment integration
 - [ ] Spanish + Portuguese localization
 

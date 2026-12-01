@@ -90,6 +90,12 @@ class TestPlanRoute:
             assert "/Users/" not in post(body, iterations=0).text and "data/countries" not in post(body, iterations=0).text
 
 
+class TestIndustryRoute:
+    def test_lists_the_industries_that_enable_the_reference_checks(self):
+        body = CLIENT.get("/api/v1/canvas/industries").json()
+        assert "Restaurant/Dining" in body and body == sorted(body) and len(body) > 50
+
+
 class TestCountryRoutes:
     def test_six_countries_are_listed_with_currency_and_review_date(self):
         body = CLIENT.get("/api/v1/canvas/countries").json()

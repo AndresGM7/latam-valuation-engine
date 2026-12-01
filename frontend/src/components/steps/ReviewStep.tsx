@@ -1,103 +1,66 @@
 /**
- * Step 9 — Review + submit.
+ * Step 10 — Review + submit.
  *
- * Shows the computed fit scores and a summary of the canvas, then sends
- * everything to the FastAPI backend (WACC + DCF) when the user clicks
- * "Calcular valoración". The backend response is forwarded to the
- * Results step via React Router state.
+ * Shows the fit scores of the canvas and a summary of the financial plan,
+ * then sends the questionnaire to POST /api/v1/canvas/plan when the user
+ * clicks "Calcular plan". The response is forwarded to the Results page via
+ * React Router state.
  */
 
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
-import {
-  Card,
-  ProgressBar,
-  StepHeader,
-  WizardFooter,
-  StatTile,
-} from "../ui";
-import {
-  useWizard,
-  computeAllFitScores,
-  projectCashFlows,
-  totalCapex,
-  totalOpex,
-} from "../../lib/wizardStore";
+import { Card, ProgressBar, StepHeader, WizardFooter, StatTile } from "../ui";
+import { useWizard, computeAllFitScores } from "../../lib/wizardStore";
+import { planProblems, toQuestionnaire } from "../../lib/plan";
 import type { StepProps } from "./WelcomeStep";
-import { api, type DCFResponse } from "../../api/client";
+import { api, describeApiError, type PlanEvaluation } from "../../api/client";
+
+const number = (v: number) => v.toLocaleString("es", { maximumFractionDigits: 2 });
 
 export function ReviewStep({ goBack }: StepProps) {
   const { state, dispatch } = useWizard();
   const navigate = useNavigate();
+  const plan = state.plan;
 
-  // Compute fit scores client-side (mirror of src/core/canvas/model.py)
+  // Fit scores are computed client-side (mirror of src/core/canvas/model.py)
   const fits = useMemo(() => computeAllFitScores(state), [state]);
-  // Sync into store so Results step + macros can read them
-  if (
-    JSON.stringify(state.fit_scores) !== JSON.stringify(fits) &&
-    fits.length > 0
-  ) {
-    dispatch({ type: "SET_FIT_SCORES", payload: fits });
-  }
+  useEffect(() => {
+    if (fits.length > 0 && JSON.stringify(state.fit_scores) !== JSON.stringify(fits)) {
+      dispatch({ type: "SET_FIT_SCORES", payload: fits });
+    }
+  }, [fits, state.fit_scores, dispatch]);
 
-  const projection = useMemo(() => projectCashFlows(state), [state]);
-  const yearOneRev = projection[0]?.revenue ?? 0;
-  const tam = yearOneRev * 100; // naive TAM multiplier
-  const sam = yearOneRev * 10;
-  const som = yearOneRev * 1;
+  const problems = useMemo(() => planProblems(plan), [plan]);
+  const questionnaire = useMemo(
+    () =>
+      toQuestionnaire(
+        { business_name: state.business_name, country: state.country, horizon_years: state.horizon_years, industry: state.industry },
+        plan,
+      ),
+    [state.business_name, state.country, state.horizon_years, state.industry, plan],
+  );
 
-  const dcfMutation = useMutation<DCFResponse, Error>({
-    mutationFn: async () => {
-      const flujos = projection.map((p) =>
-        Number((p.free_cash_flow / 1000).toFixed(2)),
-      );
-      if (flujos.every((f) => f === 0)) {
-        throw new Error(
-          "Tus flujos de caja son todos cero. Ajusta los streams de ingreso o los costos antes de enviar.",
-        );
-      }
-
-      // WACC first (so we have wacc_pct available) — but the backend
-      // already does this internally inside /dcf, so we just hit /dcf.
-      // We also call /wacc in parallel in the results page to get the
-      // full component breakdown.
-      return api.computeDcf({
-        country: state.country,
-        flujos_base: flujos,
-        inversion_inicial: Number((totalCapex(state) / 1000).toFixed(2)),
-        beta_unlevered: state.beta_unlevered,
-        debt_to_total_capital_pct: 30,
-        n_iterations: 5000,
-        growth_revenue_pesimista: -5,
-        growth_revenue_probable: 8,
-        growth_revenue_optimista: 20,
-        growth_costs_pesimista: 3,
-        growth_costs_probable: 5,
-        growth_costs_optimista: 10,
-        seed: 42,
-      });
-    },
-    onSuccess: (resp) => {
-      navigate("/results", { state: { dcf: resp, model: state } });
-    },
+  const mutation = useMutation<PlanEvaluation, Error>({
+    mutationFn: () => api.evaluatePlan(questionnaire, 2000, 0),
   });
+  // Callbacks given to mutate() do not run once the step is left, so a late answer cannot redirect.
+  const calculate = () =>
+    mutation.mutate(undefined, { onSuccess: (resp) => navigate("/results", { state: { plan: resp, model: state } }) });
+
+  const customersYear1 = [plan.penetration_min_pct, plan.penetration_max_pct].map((p) => (plan.segment_size * p) / 100);
 
   return (
     <div>
       <StepHeader
-        step={9}
-        total={10}
+        step={10}
+        total={11}
         title="Revisión y encaje"
-        subtitle="Resumen del CANVAS + score automático de los 3 tipos de fit. Al hacer clic en 'Calcular valoración', los flujos se envían al motor DCF Monte Carlo."
+        subtitle="Encaje de los tres tipos según tu Canvas y resumen de los supuestos del plan. Al calcular, el motor proyecta el caso central, simula 2.000 escenarios y compara el plan con referencias externas."
       />
 
-      <Card
-        title="Encaje (3 tipos)"
-        subtitle="Calculado a partir de jobs/pains/gains, channels, revenue streams y costos."
-        className="mb-6"
-      >
+      <Card title="Encaje (3 tipos)" subtitle="Calculado a partir de trabajos, dolores y ganancias, canales, fuentes de ingreso y costos." className="mb-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {fits.map((fit) => (
             <div key={fit.fit_type}>
@@ -121,21 +84,10 @@ export function ReviewStep({ goBack }: StepProps) {
                   {fit.confidence}
                 </span>
               </div>
-              <ProgressBar
-                value={fit.score}
-                tone={
-                  fit.score >= 70
-                    ? "accent"
-                    : fit.score >= 40
-                      ? "amber"
-                      : "red"
-                }
-              />
+              <ProgressBar value={fit.score} tone={fit.score >= 70 ? "accent" : fit.score >= 40 ? "amber" : "red"} />
               <ul className="mt-3 space-y-1 text-xs text-navy-600">
                 {fit.notes.slice(0, 4).map((n, i) => (
-                  <li key={i} className="leading-snug">
-                    — {n}
-                  </li>
+                  <li key={i} className="leading-snug">— {n}</li>
                 ))}
               </ul>
             </div>
@@ -144,100 +96,45 @@ export function ReviewStep({ goBack }: StepProps) {
       </Card>
 
       <Card
-        title="Resumen financiero (proyección determinística)"
-        subtitle="Cálculo local — el backend corre Monte Carlo con estos mismos flujos base."
+        title={`Plan de ${state.business_name || "(sin nombre)"}`}
+        subtitle={`País: ${state.country}. Horizonte: ${state.horizon_years} años. Industria de referencia: ${state.industry || "ninguna"}.`}
         className="mb-6"
       >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-          <StatTile
-            label="TAM (naive x100)"
-            value={`$${Math.round(tam).toLocaleString()}`}
-            hint="Total addressable market (supuesto)"
-          />
-          <StatTile
-            label="SAM (naive x10)"
-            value={`$${Math.round(sam).toLocaleString()}`}
-            hint="Serviceable addressable market"
-          />
-          <StatTile
-            label="SOM (año 1)"
-            value={`$${Math.round(som).toLocaleString()}`}
-            hint="Serviceable obtainable market"
-          />
-        </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <StatTile label="Segmento" value={number(plan.segment_size)} hint={plan.segment_source || "fuente sin indicar"} />
           <StatTile
-            label="CAPEX total"
-            value={`$${totalCapex(state).toLocaleString()}`}
+            label="Clientes del año 1"
+            value={`${number(customersYear1[0])} a ${number(customersYear1[1])}`}
+            hint={`Penetración ${number(plan.penetration_min_pct)} % a ${number(plan.penetration_max_pct)} %, techo ${number(plan.penetration_ceiling_pct)} %`}
           />
-          <StatTile
-            label="OPEX anual"
-            value={`$${totalOpex(state).toLocaleString()}`}
-          />
-          <StatTile
-            label="Revenue año 1"
-            value={`$${Math.round(yearOneRev).toLocaleString()}`}
-          />
+          <StatTile label="Precio por unidad" value={number(plan.price)} hint={`Costo variable ${number(plan.variable_cost_pct)} % del precio`} />
+          <StatTile label="Activos" value={plan.assets.length} hint="clases y cantidades en el paso anterior" />
+          <StatTile label="Cargos" value={plan.staff.length} hint="salario mensual más cargas del país" />
+          <StatTile label="Deuda" value={`${number(plan.debt_pct)} %`} hint={`Tasa ${number(plan.loan_rate_pct)} % e.a., retorno exigido ${number(plan.required_return_pct)} %`} />
         </div>
       </Card>
 
-      <Card
-        title={`Listo para valoración DCF — ${state.business_name || "(sin nombre)"}`}
-        subtitle={`País: ${state.country}. Beta: ${state.beta_unlevered}. Horizonte: ${state.horizon_years}y.`}
-        className="mb-6"
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs uppercase text-navy-500 tracking-wider border-b border-navy-100">
-                <th className="py-2">Año</th>
-                <th className="py-2">Revenue</th>
-                <th className="py-2">Costos</th>
-                <th className="py-2">FCF</th>
-              </tr>
-            </thead>
-            <tbody>
-              {projection.map((p) => (
-                <tr key={p.year} className="border-b border-navy-50">
-                  <td className="py-2 font-mono">Y{p.year}</td>
-                  <td className="py-2 font-mono">
-                    ${Math.round(p.revenue).toLocaleString()}
-                  </td>
-                  <td className="py-2 font-mono">
-                    ${Math.round(p.costs).toLocaleString()}
-                  </td>
-                  <td
-                    className={`py-2 font-mono ${
-                      p.free_cash_flow < 0 ? "text-red-600" : "text-accent-700"
-                    }`}
-                  >
-                    ${Math.round(p.free_cash_flow).toLocaleString()}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {problems.length > 0 && (
+        <div className="card p-4 mb-6 border-amber-200 bg-amber-50/40">
+          <p className="text-sm font-semibold text-amber-800 mb-2">Completa el plan financiero antes de calcular:</p>
+          <ul className="text-sm text-amber-800 space-y-1">
+            {problems.map((p) => <li key={p}>— {p}</li>)}
+          </ul>
         </div>
-      </Card>
+      )}
 
-      {dcfMutation.isError && (
+      {mutation.isError && (
         <div className="card p-4 mb-6 border-red-200 bg-red-50/40">
-          <p className="text-sm text-red-700">
-            Error: {dcfMutation.error.message}
-          </p>
-          <p className="text-xs text-red-600 mt-1">
-            Verifica que el backend esté corriendo en http://localhost:8000.
-          </p>
+          <p className="text-sm text-red-700">El motor rechazó el plan: {describeApiError(mutation.error)}</p>
+          <p className="text-xs text-red-600 mt-1">Si dice que no hay conexión, verifica que el backend esté corriendo en {api.baseUrl}.</p>
         </div>
       )}
 
       <WizardFooter
         onBack={goBack}
-        onNext={() => dcfMutation.mutate()}
-        nextLabel={
-          dcfMutation.isPending ? "Calculando..." : "Calcular valoración"
-        }
-        nextDisabled={dcfMutation.isPending}
+        onNext={calculate}
+        nextLabel={mutation.isPending ? "Calculando..." : "Calcular plan"}
+        nextDisabled={mutation.isPending || problems.length > 0}
       />
     </div>
   );

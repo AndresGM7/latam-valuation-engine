@@ -64,6 +64,17 @@ jobs:
       - name: Build Docker image
         run: docker build -t latam-valuation-engine:test .
 
+      - name: Set up Node.js for the wizard contract check
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install the wizard's dependencies
+        working-directory: frontend
+        run: npm ci
+
       - name: Smoke test
         run: |
           # Run container in background and capture its ID
@@ -92,4 +103,8 @@ jobs:
           echo "--- canvas endpoint test ---"
           curl -f http://localhost:8000/api/v1/canvas/countries/co \
             || (echo "canvas endpoint failed"; docker stop test-api; exit 1)
+          # The wizard's own request bodies, built by frontend/src/lib/plan.ts
+          echo "--- wizard contract check ---"
+          node frontend/scripts/check-plan.mjs http://localhost:8000 \
+            || (echo "wizard contract check failed"; docker stop test-api; exit 1)
           docker stop test-api

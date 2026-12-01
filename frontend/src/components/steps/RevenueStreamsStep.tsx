@@ -2,7 +2,7 @@
  * Step 5 — Revenue Streams.
  *
  * Each stream has ARPU, year-1 volume and a growth rate.
- * These are the inputs to the DCF (see BusinessModel.to_financial_inputs).
+ * They describe the canvas; the financial plan (step 8) asks for its own numbers.
  */
 
 import { Controller, useFieldArray, useForm } from "react-hook-form";
@@ -72,9 +72,9 @@ export function RevenueStreamsStep({ goNext, goBack }: StepProps) {
     <form onSubmit={onSubmit}>
       <StepHeader
         step={5}
-        total={10}
+        total={11}
         title="Fuentes de ingreso"
-        subtitle="Cada stream: precio anual (ARPU), volumen año 1 y crecimiento esperado. Estos números alimentan directamente el DCF."
+        subtitle="Cada stream: precio anual (ARPU), volumen año 1 y crecimiento esperado. Describen tu modelo; el plan financiero del paso 8 pide sus propios números en moneda local."
       />
 
       {arr.fields.map((field, idx) => {

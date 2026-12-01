@@ -1,6 +1,6 @@
 /**
  * Step 6 — Key Resources + Activities + Partners (the three blocks of
- * the BMC that drive the cost side of the DCF).
+ * the BMC that describe the cost side of the model).
  */
 
 import { Controller, useFieldArray, useForm } from "react-hook-form";
@@ -80,9 +80,9 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
     <form onSubmit={onSubmit}>
       <StepHeader
         step={6}
-        total={10}
+        total={11}
         title="Recursos, actividades y socios clave"
-        subtitle="Los 3 bloques del lado del producto en el BMC. Los costos aquí son los opex/capex que alimentan el DCF."
+        subtitle="Los 3 bloques del lado del producto en el BMC. Los costos aquí describen tu modelo; el plan financiero del paso 8 pide activos, cargos y gastos en moneda local."
       />
 
       {/* KEY RESOURCES */}

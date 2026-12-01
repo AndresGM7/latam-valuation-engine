@@ -1,5 +1,5 @@
 /**
- * Top-of-page stepper for the 10-step wizard.
+ * Top-of-page stepper for the 11-step wizard.
  * Shows: pending / active / completed states with a connecting rail.
  */
 
@@ -19,9 +19,10 @@ export const WIZARD_STEPS: StepMeta[] = [
   { id: 5, label: "Fuentes de ingreso", short: "Ingresos" },
   { id: 6, label: "Recursos, actividades, socios", short: "Recursos" },
   { id: 7, label: "Estructura de costos", short: "Costos" },
-  { id: 8, label: "Experimentos", short: "Experimentos" },
-  { id: 9, label: "Revisión y encaje", short: "Revisión" },
-  { id: 10, label: "Resultados DCF", short: "Resultados" },
+  { id: 8, label: "Plan financiero", short: "Plan" },
+  { id: 9, label: "Experimentos", short: "Experimentos" },
+  { id: 10, label: "Revisión y encaje", short: "Revisión" },
+  { id: 11, label: "Resultados del plan", short: "Resultados" },
 ];
 
 export function Stepper({ current }: { current: number }) {

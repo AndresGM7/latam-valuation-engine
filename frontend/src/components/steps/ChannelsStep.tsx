@@ -2,7 +2,7 @@
  * Step 4 — Channels.
  *
  * Add 1+ channels across the 5 phases (awareness / evaluation / purchase /
- * delivery / after-sales). cost_pct_of_revenue feeds the DCF.
+ * delivery / after-sales). The plan step can copy the sum of cost_pct_of_revenue.
  */
 
 import { Controller, useFieldArray, useForm } from "react-hook-form";
@@ -73,7 +73,7 @@ export function ChannelsStep({ goNext, goBack }: StepProps) {
     <form onSubmit={onSubmit}>
       <StepHeader
         step={4}
-        total={10}
+        total={11}
         title="Canales"
         subtitle="¿Cómo llega tu propuesta de valor al cliente? Cubre las 5 fases: awareness → evaluation → purchase → delivery → after-sales."
       />
@@ -143,7 +143,7 @@ export function ChannelsStep({ goNext, goBack }: StepProps) {
                     max={100}
                     step={0.5}
                     suffix="%"
-                    hint="Para análisis de sensibilidad del DCF."
+                    hint="El plan financiero puede copiar la suma como distribución y comisiones."
                   />
                 )}
               />

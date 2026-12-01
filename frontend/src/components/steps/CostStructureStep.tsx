@@ -46,7 +46,7 @@ export function CostStructureStep({ goNext, goBack }: StepProps) {
     <form onSubmit={onSubmit}>
       <StepHeader
         step={7}
-        total={10}
+        total={11}
         title="Estructura de costos"
         subtitle="Costos fijos + costos variables como % del ingreso. Más el opex/capex que ya capturaste en recursos / actividades / socios."
       />

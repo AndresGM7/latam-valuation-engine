@@ -102,7 +102,7 @@ export function CustomerSegmentsStep({ goNext, goBack }: StepProps) {
     <form onSubmit={onSubmit}>
       <StepHeader
         step={2}
-        total={10}
+        total={11}
         title="Segmentos de cliente"
         subtitle="Hasta 3 segmentos (Seth Godin: smallest viable audience). Para cada uno, identifica los trabajos que intentan hacer, sus pains y sus gains."
       />

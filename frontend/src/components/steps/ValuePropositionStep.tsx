@@ -89,7 +89,7 @@ export function ValuePropositionStep({ goNext, goBack }: StepProps) {
     <form onSubmit={onSubmit}>
       <StepHeader
         step={3}
-        total={10}
+        total={11}
         title="Propuesta de valor"
         subtitle="El encaje entre lo que tu cliente intenta lograr (jobs / pains / gains) y lo que tu producto hace al respecto (products / pain relievers / gain creators)."
       />

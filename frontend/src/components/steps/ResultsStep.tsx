@@ -1,395 +1,244 @@
 /**
- * Step 10 — Results.
+ * Step 11 — Results of POST /api/v1/canvas/plan.
  *
- * Shows the DCF response from the backend:
- *   - WACC breakdown
- *   - VPN mean / p05 / p50 / p95
- *   - Prob(VPN>0), Prob(TIR>WACC)
- *   - Sensitivity tornado chart (Recharts)
- *   - 3 fit scores
- *
- * Optionally fetches /valuation/macro/{country} for context.
+ *   - disclaimer: an estimate built on the user's assumptions, not an appraisal
+ *   - central case year by year and its key figures
+ *   - simulated range of the net present value
+ *   - one-at-a-time sensitivity (tornado chart)
+ *   - checks against outside references, each with its source
+ *   - ledger of the country parameters used
+ *   - the three fit scores of the canvas
  */
 
-import { useQuery } from "@tanstack/react-query";
-import { useLocation, Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useMemo } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  LabelList,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-import { api } from "../../api/client";
 import { Card, ProgressBar, StatTile } from "../ui";
-import { computeAllFitScores, totalCapex } from "../../lib/wizardStore";
-import type { BusinessModel } from "../../lib/wizardStore";
-import type { DCFResponse } from "../../api/client";
+import { computeAllFitScores, type BusinessModel } from "../../lib/wizardStore";
+import type { PlanEvaluation } from "../../api/client";
 
 interface LocationState {
-  dcf: DCFResponse;
+  plan: PlanEvaluation;
   model: BusinessModel;
+}
+
+const money = (v: number) => Math.round(v).toLocaleString("es");
+const pct = (v: number | null | undefined, digits = 1) =>
+  v === null || v === undefined ? "—" : `${(v * 100).toLocaleString("es", { maximumFractionDigits: digits })} %`;
+
+const LEDGER_LABELS: Record<string, string> = {
+  expected_inflation: "Inflación de largo plazo",
+  corporate_tax_rate: "Impuesto de renta",
+  employer_cost_factor: "Factor de costo del empleador",
+  minimum_wage_monthly: "Salario mínimo mensual",
+  terminal_growth: "Crecimiento después del horizonte",
+  tax_loss_carryforward: "Compensación de pérdidas fiscales",
+};
+
+// Driver names as src/core/canvas/analysis.py writes them.
+const DRIVER_LABELS: Record<string, string> = {
+  "first-year penetration": "Penetración del año 1",
+  "yearly growth of customers": "Crecimiento de clientes",
+  price: "Precio",
+  "variable cost share": "Costo variable",
+  payroll: "Nómina",
+  "required return of the owners": "Retorno exigido por los dueños",
+};
+const driverLabel = (name: string) => DRIVER_LABELS[name] ?? name;
+
+function ledgerLabel(name: string): string {
+  if (LEDGER_LABELS[name]) return LEDGER_LABELS[name];
+  const [group, key] = name.split(".");
+  if (group === "expected_inflation_path") return `Inflación esperada ${key}`;
+  if (group === "corporate_tax_schedule") return `Impuesto de renta ${key}`;
+  if (group === "depreciation_years") return `Vida útil: ${key}`;
+  return name;
 }
 
 export function ResultsStep() {
   const location = useLocation();
   const state = location.state as LocationState | null;
-
-  const fits = useMemo(
-    () => (state ? computeAllFitScores(state.model) : []),
-    [state],
-  );
-
-  const macro = useQuery({
-    queryKey: ["macro", state?.model.country],
-    queryFn: () => api.getMacro(state!.model.country),
-    enabled: Boolean(state),
-    retry: 0,
-  });
-
-  // DCFResponse from the backend only carries the rolled-up WACC%.
-  // Fetch /wacc in parallel for the full component breakdown.
-  const wacc = useQuery({
-    queryKey: ["wacc", state?.model.country, state?.model.beta_unlevered],
-    queryFn: () =>
-      api.computeWacc({
-        country: state!.model.country,
-        beta_unlevered: state!.model.beta_unlevered,
-        debt_to_total_capital_pct: 30,
-      }),
-    enabled: Boolean(state),
-    retry: 0,
-  });
+  const fits = useMemo(() => (state ? computeAllFitScores(state.model) : []), [state]);
 
   if (!state) {
     return (
       <div className="card p-6 text-center">
-        <p className="text-navy-600">
-          No hay resultados todavía. Vuelve al paso 9 para calcular la
-          valoración.
-        </p>
-        <Link to="/review" className="btn-primary mt-4">
-          Ir al paso de revisión
-        </Link>
+        <p className="text-navy-600">No hay resultados todavía. Vuelve a la revisión para calcular el plan.</p>
+        <Link to="/review" className="btn-primary mt-4">Ir a la revisión</Link>
       </div>
     );
   }
 
-  const { dcf, model } = state;
-
-  // Sensitivity tornado: pivot ±x on each input and recompute the
-  // simplified VPN = sum(FCF_t / (1+wacc)^t) - inversion_inicial.
-  const baseFlows = dcf.flujos_base;
-  const baseWacc = dcf.wacc_pct / 100;
-  const baseInv = dcf.flujos_base[0] !== undefined ? 0 : 0;
-
-  const computeVpn = (flows: number[], wacc: number, inv: number) => {
-    let vpn = -inv;
-    for (let t = 0; t < flows.length; t++) {
-      vpn += flows[t] / Math.pow(1 + wacc, t + 1);
-    }
-    return vpn;
-  };
-
-  const baseVpn = computeVpn(baseFlows, baseWacc, baseInv);
-
-  const tornado = useMemo(() => {
-    const waccUp = computeVpn(baseFlows, baseWacc + 0.02, baseInv) - baseVpn;
-    const waccDn = computeVpn(baseFlows, baseWacc - 0.02, baseInv) - baseVpn;
-    const revUp =
-      computeVpn(baseFlows.map((f) => f * 1.1), baseWacc, baseInv) - baseVpn;
-    const revDn =
-      computeVpn(baseFlows.map((f) => f * 0.9), baseWacc, baseInv) - baseVpn;
-    const costUp =
-      computeVpn(
-        baseFlows.map((f) => f - baseFlows[0] * 0.1),
-        baseWacc,
-        baseInv,
-      ) - baseVpn;
-    const costDn =
-      computeVpn(
-        baseFlows.map((f) => f + baseFlows[0] * 0.1),
-        baseWacc,
-        baseInv,
-      ) - baseVpn;
-
-    return [
-      {
-        variable: "WACC +200 bps",
-        delta: Number(waccUp.toFixed(2)),
-      },
-      {
-        variable: "WACC -200 bps",
-        delta: Number(waccDn.toFixed(2)),
-      },
-      {
-        variable: "Revenue +10%",
-        delta: Number(revUp.toFixed(2)),
-      },
-      {
-        variable: "Revenue -10%",
-        delta: Number(revDn.toFixed(2)),
-      },
-      {
-        variable: "Costos +10%",
-        delta: Number(costUp.toFixed(2)),
-      },
-      {
-        variable: "Costos -10%",
-        delta: Number(costDn.toFixed(2)),
-      },
-    ].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
-  }, [baseFlows, baseWacc, baseVpn, baseInv]);
+  const { plan } = state;
+  const m = plan.metrics;
+  const sim = plan.simulation;
+  const cur = plan.currency;
+  const years = plan.yearly.revenue.map((_, i) => i + 1);
+  const central = m.net_present_value;
+  const tornado = plan.sensitivity.map((row) => ({
+    driver: driverLabel(row.driver),
+    bajo: row.npv_low - central,
+    alto: row.npv_high - central,
+    label: `${row.low} / ${row.high}`,
+  }));
+  const notices = plan.checks.filter((c) => c.level === "notice");
+  const context = plan.checks.filter((c) => c.level === "context");
 
   return (
-    <div>
-      <div className="mb-8">
-        <div className="text-xs font-mono uppercase tracking-wider text-navy-500 mb-2">
-          Paso 10 de 10
-        </div>
-        <h1 className="section-title">
-          Resultados de valoración — {model.business_name}
-        </h1>
-        <p className="section-subtitle max-w-2xl">
-          DCF Monte Carlo ({dcf.n_iterations.toLocaleString()} iteraciones) con
-          WACC país-específico ({model.country}).
+    <div className="space-y-6">
+      <div className="card p-4 border-amber-200 bg-amber-50/40">
+        <p className="text-sm text-amber-900">
+          Estimación indicativa construida con los supuestos que diste. No es un avalúo ni una opinión de valor, y no sirve
+          para fines judiciales, tributarios, contables ni de garantía.
+        </p>
+        <p className="text-xs text-amber-800 mt-1">{plan.disclaimer}</p>
+      </div>
+
+      <div>
+        <h1 className="section-title">Plan de {plan.business_name}</h1>
+        <p className="section-subtitle">
+          {plan.country} · {cur} nominales · año 1 = {plan.assumptions.first_year} · costo de capital {pct(m.wacc, 2)}
         </p>
       </div>
 
-      {/* Top stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatTile
-          label="VPN mean"
-          value={`$${dcf.vpn_mean.toLocaleString(undefined, { maximumFractionDigits: 0 })}`}
-          hint={`p05/p50/p95: $${dcf.vpn_p05.toFixed(0)} / $${dcf.vpn_p50.toFixed(0)} / $${dcf.vpn_p95.toFixed(0)}`}
-          tone={dcf.vpn_mean >= 0 ? "accent" : "navy"}
-        />
-        <StatTile
-          label="WACC"
-          value={`${dcf.wacc_pct.toFixed(2)}%`}
-          hint={`Ke: ${dcf.cost_of_equity_pct.toFixed(2)}%`}
-        />
-        <StatTile
-          label="P(VPN > 0)"
-          value={`${(dcf.prob_vpn_positivo * 100).toFixed(1)}%`}
-          hint={`P(TIR > WACC): ${(dcf.prob_tir_supera_wacc * 100).toFixed(1)}%`}
-        />
-        <StatTile
-          label="TIR proyecto (mean)"
-          value={dcf.tir_proyecto_mean === null ? "n/a" : `${(dcf.tir_proyecto_mean * 100).toFixed(2)}%`}
-          hint={`Sin TIR única: ${(dcf.tir_share_without_unique_root * 100).toFixed(1)}% de las muestras`}
-        />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <StatTile label="Valor presente neto" value={`${money(central)} ${cur}`} tone={central >= 0 ? "accent" : "navy"} hint="Caso central, al costo de capital" />
+        <StatTile label="Para los dueños" value={`${money(m.owners_net_present_value)} ${cur}`} hint="Lo que ponen y reciben, a su retorno exigido" />
+        <StatTile label="Mayor faltante de caja" value={`${money(m.peak_funding_need)} ${cur}`} hint={m.payback_year ? `El flujo de caja libre acumulado deja de ser negativo en el año ${m.payback_year}` : "El flujo de caja libre acumulado sigue negativo al final del horizonte"} />
+        <StatTile label="Unidades para cubrir costos fijos" value={m.break_even_units_year1 === null ? "sin margen" : Math.ceil(m.break_even_units_year1).toLocaleString("es")} hint={`El caso central vende ${money(m.units_year1)} en el año 1 (${m.units_per_day_year1.toLocaleString("es", { maximumFractionDigits: 1 })} por día)`} />
+        <StatTile label="Peso del valor después del horizonte" value={pct(m.terminal_value_share, 0)} hint="Parte del valor presente de los flujos positivos que llega después del último año: depende de que el negocio siga" />
+        <StatTile label="Ponderado por supervivencia" value={m.survival_weighted_npv === null ? "sin dato del país" : `${money(m.survival_weighted_npv)} ${cur}`} hint="Cada año pesa por la parte de empresas nuevas que siguen abiertas" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <Card
-          title="WACC breakdown"
-          subtitle="Componentes país-específicos (de /api/v1/valuation/wacc)"
-        >
-          {wacc.isLoading && (
-            <p className="text-sm text-navy-500">Cargando WACC…</p>
-          )}
-          {wacc.data && (
-            <table className="w-full text-sm">
-              <tbody>
-                {Object.entries({
-                  WACC: `${wacc.data.wacc_pct.toFixed(2)}%`,
-                  "Cost of equity (Ke)": `${wacc.data.cost_of_equity_pct.toFixed(2)}%`,
-                  "Cost of debt (after tax)": `${wacc.data.cost_of_debt_after_tax_pct.toFixed(2)}%`,
-                  "CRP aplicado": `${wacc.data.country_risk_premium_applied_pct.toFixed(2)}%`,
-                  ...Object.fromEntries(
-                    Object.entries(wacc.data.components).map(([k, v]) => [
-                      k,
-                      typeof v === "number" ? v.toFixed(3) : String(v),
-                    ]),
-                  ),
-                }).map(([k, v]) => (
-                  <tr key={k} className="border-b border-navy-50 last:border-0">
-                    <td className="py-1.5 text-navy-600">{k}</td>
-                    <td className="py-1.5 font-mono text-right text-navy-900">
-                      {v}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-          {wacc.isError && (
-            <p className="text-xs text-red-600">
-              No se pudo cargar el desglose de WACC. Mostrando sólo los
-              valores de /dcf.
-            </p>
-          )}
-        </Card>
-
-        <Card
-          title="DCF projection"
-          subtitle={`Flujos base (${dcf.flujos_base.length} años)`}
-        >
+      <Card title="Caso central, año por año" subtitle={`Montos en ${cur} nominales. El año 0 es la inversión inicial.`}>
+        <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs uppercase text-navy-500 tracking-wider border-b border-navy-100">
-                <th className="py-2">Año</th>
-                <th className="py-2 text-right">FCF base</th>
+                <th className="py-2">Línea</th>
+                <th className="py-2 text-right">Año 0</th>
+                {years.map((y) => <th key={y} className="py-2 text-right">Año {y}</th>)}
               </tr>
             </thead>
-            <tbody>
-              {dcf.flujos_base.map((f, idx) => (
-                <tr key={idx} className="border-b border-navy-50 last:border-0">
-                  <td className="py-1.5 font-mono">Y{idx + 1}</td>
-                  <td
-                    className={`py-1.5 font-mono text-right ${
-                      f < 0 ? "text-red-600" : "text-navy-900"
-                    }`}
-                  >
-                    ${f.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                  </td>
+            <tbody className="font-mono">
+              {[
+                ["Unidades vendidas", [null, ...plan.yearly.units]],
+                ["Ingresos", [null, ...plan.yearly.revenue]],
+                ["Utilidad operativa", [null, ...plan.yearly.operating_profit]],
+                ["Inversión en activos", plan.yearly.capital_expenditure],
+                ["Flujo de caja libre", plan.yearly.free_cash_flow],
+              ].map(([label, values]) => (
+                <tr key={label as string} className="border-b border-navy-50">
+                  <td className="py-2 font-sans">{label as string}</td>
+                  {(values as (number | null)[]).map((v, i) => (
+                    <td key={i} className={`py-2 text-right ${v !== null && v < 0 ? "text-red-600" : ""}`}>{v === null ? "" : money(v)}</td>
+                  ))}
                 </tr>
               ))}
-              <tr className="border-t border-navy-200 font-medium">
-                <td className="py-2 text-navy-700">CAPEX (inversion inicial)</td>
-                <td className="py-2 font-mono text-right">
-                  ${totalCapex(model).toLocaleString()}
-                </td>
-              </tr>
             </tbody>
           </table>
-        </Card>
-      </div>
-
-      {/* Tornado chart */}
-      <Card
-        title="Sensitivity tornado"
-        subtitle="Impacto en VPN ante ±x en cada variable (cliente)."
-        className="mb-6"
-      >
-        <div style={{ width: "100%", height: 320 }}>
-          <ResponsiveContainer>
-            <BarChart
-              layout="vertical"
-              data={tornado}
-              margin={{ top: 16, right: 24, left: 96, bottom: 8 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e4e7eb" />
-              <XAxis type="number" stroke="#7b8794" fontSize={11} />
-              <YAxis
-                type="category"
-                dataKey="variable"
-                stroke="#7b8794"
-                fontSize={11}
-                width={92}
-              />
-              <Tooltip
-                contentStyle={{
-                  fontSize: 12,
-                  border: "1px solid #cbd2d9",
-                  borderRadius: 4,
-                }}
-                formatter={(v: number) => `$${v.toLocaleString()}`}
-              />
-              <Bar dataKey="delta" radius={[0, 4, 4, 0]}>
-                {tornado.map((entry, idx) => (
-                  <Cell
-                    key={idx}
-                    fill={entry.delta >= 0 ? "#10b981" : "#1f2933"}
-                  />
-                ))}
-                <LabelList
-                  dataKey="delta"
-                  position="right"
-                  formatter={(v: number) =>
-                    `${v >= 0 ? "+" : ""}${v.toFixed(0)}`
-                  }
-                  fontSize={10}
-                  fill="#1f2933"
-                />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
         </div>
       </Card>
 
-      {/* Fit scores */}
-      <Card title="Encaje (3 tipos)" className="mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {fits.map((fit) => (
-            <div key={fit.fit_type}>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-semibold text-navy-800">
-                  {fit.fit_type === "problem_solution"
-                    ? "Problema-Solución"
-                    : fit.fit_type === "product_market"
-                      ? "Producto-Mercado"
-                      : "Modelo de Negocio"}
+      {sim && (
+        <Card title="Rango simulado" subtitle={`Valor presente neto en ${cur}, en ${sim.iterations.toLocaleString("es")} escenarios con penetración, crecimiento, precio y plazos de pago al azar dentro de los rangos que diste.`}>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+            {(["p5", "p25", "p50", "p75", "p95"] as const).map((k) => (
+              <StatTile key={k} label={k === "p50" ? "Mediana" : `Percentil ${k.slice(1)}`} value={money(sim.npv_percentiles[k])} />
+            ))}
+          </div>
+          <ProgressBar
+            value={sim.share_npv_positive * 100}
+            label={`Escenarios con valor presente neto positivo: ${pct(sim.share_npv_positive)} (intervalo de confianza de 95 % de esa proporción, por el número de escenarios: ${pct(sim.share_npv_positive_interval[0])} a ${pct(sim.share_npv_positive_interval[1])})`}
+            tone={sim.share_npv_positive >= 0.7 ? "accent" : sim.share_npv_positive >= 0.4 ? "amber" : "red"}
+          />
+          <p className="text-xs text-navy-500 mt-3">
+            En {pct(sim.share_owners_npv_positive)} de los escenarios los dueños ganan más que el retorno que exigen.
+          </p>
+        </Card>
+      )}
+
+      {tornado.length > 0 && (
+        <Card title="Qué mueve el resultado" subtitle={`Cambio del valor presente neto (${cur}) respecto del caso central cuando una variable toma su valor bajo o su valor alto y el resto queda en el centro. Subir un costo baja el valor: el color indica el valor de la variable, no si el cambio es bueno o malo.`}>
+          <div style={{ width: "100%", height: 60 + tornado.length * 44 }}>
+            <ResponsiveContainer>
+              <BarChart data={tornado} layout="vertical" stackOffset="sign" margin={{ left: 40, right: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                <XAxis type="number" tickFormatter={(v: number) => money(v)} />
+                <YAxis type="category" dataKey="driver" width={190} />
+                <Tooltip formatter={(v: number) => `${money(v)} ${cur}`} />
+                <ReferenceLine x={0} stroke="#0f172a" />
+                <Bar dataKey="bajo" name="Valor bajo de la variable" fill="#64748b" stackId="s" />
+                <Bar dataKey="alto" name="Valor alto de la variable" fill="#d97706" stackId="s" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <ul className="mt-2 text-xs text-navy-500 space-y-1">
+            {plan.sensitivity.map((row) => (
+              <li key={row.driver}>{driverLabel(row.driver)}: {row.low} → {money(row.npv_low)} {cur}; {row.high} → {money(row.npv_high)} {cur}</li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      <Card title="Chequeos del plan" subtitle="No aprueban ni reprueban el plan: muestran dónde se aparta de referencias externas o de su propia coherencia. El motor los redacta en inglés; los que usan una referencia externa citan su fuente.">
+        <div className="space-y-4">
+          {[...notices, ...context].map((c) => (
+            <div key={c.code} className={`card p-4 ${c.level === "notice" ? "border-amber-200 bg-amber-50/40" : ""}`}>
+              <div className="flex items-center gap-2 mb-1">
+                <span className={`badge ${c.level === "notice" ? "bg-amber-50 text-amber-700" : "badge-navy"}`}>
+                  {c.level === "notice" ? "atención" : "contexto"}
                 </span>
-                <span className="badge-navy">{fit.confidence}</span>
               </div>
-              <ProgressBar
-                value={fit.score}
-                tone={
-                  fit.score >= 70
-                    ? "accent"
-                    : fit.score >= 40
-                      ? "amber"
-                      : "red"
-                }
-              />
-              <ul className="mt-3 space-y-1 text-xs text-navy-600">
-                {fit.notes.slice(0, 3).map((n, i) => (
-                  <li key={i}>— {n}</li>
-                ))}
-              </ul>
+              <p className="text-sm text-navy-800">{c.message}</p>
+              {c.reference && <p className="text-xs text-navy-500 mt-2 break-words">Fuente: {c.reference}</p>}
             </div>
           ))}
         </div>
       </Card>
 
-      {/* Macro context */}
-      {macro.data && (
-        <Card
-          title={`Macro snapshot (${macro.data.country})`}
-          subtitle={macro.data.source}
-          className="mb-6"
-        >
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <StatTile
-              label="Inflación YoY"
-              value={`${macro.data.inflation_yoy_pct.toFixed(1)}%`}
-            />
-            <StatTile
-              label="EMBI spread"
-              value={`${macro.data.embi_spread_bps.toFixed(0)} bps`}
-            />
-            <StatTile
-              label="CRP"
-              value={`${macro.data.country_risk_premium_pct.toFixed(2)}%`}
-            />
-            <StatTile
-              label="GDP growth"
-              value={`${macro.data.gdp_growth_yoy_pct.toFixed(1)}%`}
-            />
-          </div>
-        </Card>
-      )}
-      {macro.isError && (
-        <p className="text-xs text-navy-400 italic mb-6">
-          No se pudo cargar el macro snapshot (endpoint opcional).
-        </p>
-      )}
+      <Card title="Supuestos del país usados" subtitle="Cada valor es un dato con fuente o un supuesto con su razón. Los que cambiaste en el plan aparecen como propios.">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs uppercase text-navy-500 tracking-wider border-b border-navy-100">
+                <th className="py-2">Parámetro</th>
+                <th className="py-2">Valor</th>
+                <th className="py-2">Tipo</th>
+                <th className="py-2">Fuente o razón</th>
+              </tr>
+            </thead>
+            <tbody>
+              {plan.ledger.map((row) => (
+                <tr key={row.name} className="border-b border-navy-50 align-top">
+                  <td className="py-2 pr-3">{ledgerLabel(row.name)}</td>
+                  <td className="py-2 pr-3 font-mono whitespace-nowrap">{row.value.toLocaleString("es", { maximumFractionDigits: 4 })} <span className="text-navy-400">{row.unit}</span></td>
+                  <td className="py-2 pr-3">{row.kind === "fact" ? "dato" : row.kind === "override" ? "propio" : "supuesto"}</td>
+                  <td className="py-2 text-xs text-navy-600 break-words">{row.source ?? row.note ?? ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
 
-      <div className="flex gap-3 justify-end">
-        <Link to="/review" className="btn-secondary">
-          Volver a revisión
-        </Link>
-        <Link to="/welcome" className="btn-primary">
-          Reiniciar wizard
-        </Link>
+      <Card title="Encaje del Canvas (3 tipos)">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {fits.map((fit) => (
+            <ProgressBar
+              key={fit.fit_type}
+              value={fit.score}
+              label={fit.fit_type === "problem_solution" ? "Problema-Solución" : fit.fit_type === "product_market" ? "Producto-Mercado" : "Modelo de Negocio"}
+              tone={fit.score >= 70 ? "accent" : fit.score >= 40 ? "amber" : "red"}
+            />
+          ))}
+        </div>
+      </Card>
+
+      <div className="flex justify-between">
+        <Link to="/plan" className="btn-ghost">Ajustar el plan</Link>
+        <Link to="/review" className="btn-secondary">Volver a la revisión</Link>
       </div>
     </div>
   );
