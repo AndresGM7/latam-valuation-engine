@@ -160,7 +160,7 @@ if (process.argv[2] === "--print" || !process.argv[2]) {
 const base = process.argv[2].replace(/\/$/, "");
 const metricKeys = [
   "net_present_value", "owners_net_present_value", "wacc", "peak_funding_need", "payback_year", "break_even_units_year1",
-  "units_year1", "units_per_day_year1", "terminal_value_share", "survival_weighted_npv",
+  "units_year1", "units_per_day_year1", "payroll_year1", "terminal_value_share", "survival_weighted_npv",
 ];
 const simulationKeys = ["iterations", "npv_percentiles", "share_npv_positive", "share_npv_positive_interval", "share_owners_npv_positive"];
 const required = ["disclaimer", "currency", "assumptions", "yearly", "metrics", "simulation", "sensitivity", "checks", "ledger"];

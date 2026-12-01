@@ -56,8 +56,8 @@ export default function App() {
 
   return (
     <WizardProvider>
-      <div className="min-h-screen bg-navy-50/40">
-        <header className="bg-white border-b border-navy-100">
+      <div className="min-h-screen bg-navy-50/40 print:min-h-0">
+        <header className="bg-white border-b border-navy-100 print:hidden">
           <div className="max-w-6xl mx-auto px-4 md:px-8 py-4 flex items-center justify-between">
             <Link to="/welcome" className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-md bg-navy-900 text-white flex items-center justify-center font-semibold">
@@ -87,7 +87,7 @@ export default function App() {
             </nav>
           </div>
         </header>
-        <main className="max-w-6xl mx-auto px-4 md:px-8 py-8">
+        <main className="max-w-6xl mx-auto px-4 md:px-8 py-8 print:p-0 print:max-w-none">
           <Routes>
             <Route path="/" element={<Navigate to="/welcome" replace />} />
             <Route path="/welcome" element={<WizardRoute />} />
@@ -104,7 +104,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/welcome" replace />} />
           </Routes>
         </main>
-        <footer className="border-t border-navy-100 bg-white">
+        <footer className="border-t border-navy-100 bg-white print:hidden">
           <div className="max-w-6xl mx-auto px-4 md:px-8 py-4 text-xs text-navy-500 flex items-center justify-between">
             <span>
               Built for entrepreneurs in Latam. Methodology: Osterwalder + Bland.

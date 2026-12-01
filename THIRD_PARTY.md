@@ -13,6 +13,7 @@ could be located; it does not mean the material is free to reuse.
 | Item | Owner | Licence / evidence | Notes |
 |------|-------|--------------------|-------|
 | `docs/source/29703_1_Lienzo_del_modelo_de_negocio.pdf` (Business Model Canvas, Spanish edition) | Business Model Foundry AG (Strategyzer) | Creative Commons Attribution-ShareAlike 3.0 Unported. The notice is printed on the file itself: "Esta obra está sujeta a la licencia Reconocimiento-CompartirIgual 3.0 Unported de Creative Commons" (<https://creativecommons.org/licenses/by-sa/3.0/>). | Redistributed unmodified under CC BY-SA 3.0, **not** under MIT. |
+| Canvas board of the results page (`frontend/src/components/CanvasBoard.tsx`): the nine-block arrangement and the block names, adapted from the canvas above and annotated with the plan's figures | Business Model Foundry AG (Strategyzer) | Same licence, CC BY-SA 3.0 Unported. Adapted, not copied: the board is redrawn by the project's code and carries the financial annotations. | The adapted board as rendered (on screen and in print) is shared under CC BY-SA 3.0 and credits Business Model Foundry AG with a link to the licence; the code that draws it is MIT. No other Strategyzer material is reproduced. |
 
 ## Used as cited facts (values reproduced with attribution, files not redistributed)
 

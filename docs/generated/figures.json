@@ -491,6 +491,11 @@
       "peak_funding_need": 46528766.0,
       "payback_year": 2,
       "units_year1": 19609.8,
+      "payroll_year1": {
+        "production": 55893089.772,
+        "admin": 55864200.0,
+        "sales": 27946544.886
+      },
       "units_per_day_year1": 54.471667,
       "unit_margin_year1": 11760.0,
       "break_even_units_year1": 17789.441723,

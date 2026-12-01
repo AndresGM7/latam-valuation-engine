@@ -21,6 +21,7 @@ appraisal and the output says so (`DISCLAIMER`).
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
 from functools import cache
@@ -43,6 +44,7 @@ from .questionnaire import (
     Financing,
     Offer,
     Questionnaire,
+    annual_payroll,
     central_draws,
     plan_inputs,
     resolve_assumptions,
@@ -116,7 +118,7 @@ class Evaluation:
     units: list[float]
     inputs: PlanInputs
     plan: FinancialPlan
-    metrics: dict[str, float | int | str | None]
+    metrics: dict[str, float | int | str | dict[str, float] | None]
     simulation: dict | None
     sensitivity: list[Sensitivity]
     checks: list[Check]
@@ -212,7 +214,9 @@ def _fixed_costs_year1(q: Questionnaire, inputs: PlanInputs, plan: FinancialPlan
     return contribution - plan.statement.operating_profit[0]
 
 
-def _metrics(q: Questionnaire, pack: CountryPack, units: list[float], inputs: PlanInputs, plan: FinancialPlan) -> dict:
+def _metrics(
+    q: Questionnaire, pack: CountryPack, a: Assumptions, units: list[float], inputs: PlanInputs, plan: FinancialPlan
+) -> dict:
     flows = plan.cash_flow.free_cash_flow
     n = q.horizon_years
     running, lowest, payback = 0.0, 0.0, None
@@ -240,6 +244,8 @@ def _metrics(q: Questionnaire, pack: CountryPack, units: list[float], inputs: Pl
         "peak_funding_need": -lowest,
         "payback_year": payback,
         "units_year1": units[0],
+        # Year-1 cost of the staff by area, employer charges included (the figure the plan uses).
+        "payroll_year1": annual_payroll(q, a),
         "units_per_day_year1": units[0] / DAYS_IN_YEAR,
         "unit_margin_year1": unit_margin,
         "break_even_units_year1": break_even,
@@ -438,13 +444,13 @@ def _checks(
     elif break_even > ceiling_units:
         checks.append(Check(
             "break_even_above_ceiling", "notice",
-            f"Covering the first-year fixed costs takes {break_even:,.0f} units, more than the {ceiling_units:,.0f} "
+            f"Covering the first-year fixed costs takes {math.ceil(break_even):,} units, more than the {ceiling_units:,.0f} "
             "the business can sell at its penetration ceiling and capacity.",
         ))
     else:
         checks.append(Check(
             "break_even", "context",
-            f"Covering the first-year fixed costs takes {break_even:,.0f} units; the central case sells "
+            f"Covering the first-year fixed costs takes {math.ceil(break_even):,} units; the central case sells "
             f"{units[0]:,.0f} in year 1 ({metrics['units_per_day_year1']:,.1f} per day over {DAYS_IN_YEAR} days).",
         ))
 
@@ -578,7 +584,7 @@ def evaluate(
     inputs = plan_inputs(q, pack, draws)
     plan = financial_plan(inputs)
     units = units_sold(q, draws)
-    metrics = _metrics(q, pack, units, inputs, plan)
+    metrics = _metrics(q, pack, a, units, inputs, plan)
     simulation = None
     if iterations > 0:
         simulation = simulate(lambda rng: plan_inputs(q, pack, sample_draws(q, rng)), iterations, seed).summary()

@@ -157,6 +157,7 @@ export interface PlanMetrics {
   peak_funding_need: number;
   payback_year: number | null;
   units_year1: number;
+  payroll_year1: Record<"production" | "admin" | "sales", number>;
   units_per_day_year1: number;
   unit_margin_year1: number;
   break_even_units_year1: number | null;

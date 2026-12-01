@@ -19,14 +19,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   central case year by year, the simulated range with its 95% interval, the
   sensitivity of the net present value, the checks with their sources and the
   country parameters used.
+- A canvas board at the top of the results page: the nine blocks of the
+  canvas, each with up to four names the entrepreneur wrote (Cost structure
+  follows from the others) and the figures of the plan placed as the table
+  in `docs/questionnaire.md` says, the checks drawn on the block they
+  concern, and the plan's key figures above. "Imprimir lienzo" prints the
+  board on a landscape sheet with the disclaimer and the CC BY-SA 3.0
+  attribution of the canvas layout, and the checks with their sources on the
+  next sheet. In the tested examples the board took one sheet, and two when
+  every block had six long names.
+- The break-even check rounds the units up, as the board does.
+- `metrics.payroll_year1` in the plan evaluation: the year-1 cost of the
+  staff by area, employer charges included.
 - `GET /api/v1/canvas/industries`: the industry names that enable the
   market-return and margin checks.
 - `frontend/scripts/check-plan.mjs`: sends the wizard's own request bodies,
   including the edge values the form accepts, to a running API, and checks
   that the form stops every value outside the engine's bounds; the Docker job
   of the CI runs it.
-- Tests that the wizard's payment-term presets equal the workshop tables and
-  that the results page names every sensitivity driver.
+- Tests that the wizard's payment-term presets equal the workshop tables, that
+  the results page names every sensitivity driver and that the canvas board
+  places and names every check the engine can emit.
 
 ### Changed
 

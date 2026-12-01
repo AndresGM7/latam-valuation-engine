@@ -13,7 +13,12 @@ from src.core.canvas.analysis import (
     market_required_return,
     survival_weighted_npv,
 )
-from src.core.canvas.questionnaire import Role, WorkingCapitalTerms, resolve_assumptions
+from src.core.canvas.questionnaire import (
+    Role,
+    WorkingCapitalTerms,
+    annual_payroll,
+    resolve_assumptions,
+)
 from src.core.canvas.simulation import owners_net_present_value, wilson_interval
 from src.core.financiero import PlanInputs, WorkingCapitalPolicy, financial_plan
 from src.core.valuation.wacc import DEFAULTS_2026, Country
@@ -41,6 +46,12 @@ class TestMetrics:
         assert BASE.metrics["unit_margin_year1"] == pytest.approx(27.5)
         assert BASE.metrics["break_even_units_year1"] == pytest.approx(83_200.0 / 27.5)
         assert BASE.metrics["units_per_day_year1"] == pytest.approx(4000.0 / 360)
+
+    def test_payroll_by_area_is_the_payroll_the_plan_charges(self):
+        payroll = BASE.metrics["payroll_year1"]
+        assert set(payroll) == {"production", "admin", "sales"}
+        assert sum(payroll.values()) == pytest.approx(72_000.0)
+        assert payroll == annual_payroll(Q, resolve_assumptions(Q, PACK))
 
     def test_payback_and_peak_funding_need_follow_the_cumulative_cash_flow(self):
         flows = BASE.plan.cash_flow.free_cash_flow

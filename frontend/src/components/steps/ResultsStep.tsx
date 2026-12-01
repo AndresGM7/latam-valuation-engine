@@ -15,6 +15,8 @@ import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { Card, ProgressBar, StatTile } from "../ui";
+import { CanvasBoard } from "../CanvasBoard";
+import { decimalComma, formatNumber, money } from "../../lib/format";
 import { computeAllFitScores, type BusinessModel } from "../../lib/wizardStore";
 import type { PlanEvaluation } from "../../api/client";
 
@@ -23,9 +25,8 @@ interface LocationState {
   model: BusinessModel;
 }
 
-const money = (v: number) => Math.round(v).toLocaleString("es");
 const pct = (v: number | null | undefined, digits = 1) =>
-  v === null || v === undefined ? "—" : `${(v * 100).toLocaleString("es", { maximumFractionDigits: digits })} %`;
+  v === null || v === undefined ? "—" : `${formatNumber(v * 100, digits)} %`;
 
 const LEDGER_LABELS: Record<string, string> = {
   expected_inflation: "Inflación de largo plazo",
@@ -80,14 +81,14 @@ export function ResultsStep() {
     driver: driverLabel(row.driver),
     bajo: row.npv_low - central,
     alto: row.npv_high - central,
-    label: `${row.low} / ${row.high}`,
+    label: `${decimalComma(row.low)} / ${decimalComma(row.high)}`,
   }));
   const notices = plan.checks.filter((c) => c.level === "notice");
   const context = plan.checks.filter((c) => c.level === "context");
 
   return (
     <div className="space-y-6">
-      <div className="card p-4 border-amber-200 bg-amber-50/40">
+      <div className="card p-4 border-amber-200 bg-amber-50/40 print:hidden">
         <p className="text-sm text-amber-900">
           Estimación indicativa construida con los supuestos que diste. No es un avalúo ni una opinión de valor, y no sirve
           para fines judiciales, tributarios, contables ni de garantía.
@@ -95,6 +96,9 @@ export function ResultsStep() {
         <p className="text-xs text-amber-800 mt-1">{plan.disclaimer}</p>
       </div>
 
+      <CanvasBoard plan={plan} model={state.model} fits={fits} />
+
+      <div className="print:hidden space-y-6">
       <div>
         <h1 className="section-title">Plan de {plan.business_name}</h1>
         <p className="section-subtitle">
@@ -106,7 +110,7 @@ export function ResultsStep() {
         <StatTile label="Valor presente neto" value={`${money(central)} ${cur}`} tone={central >= 0 ? "accent" : "navy"} hint="Caso central, al costo de capital" />
         <StatTile label="Para los dueños" value={`${money(m.owners_net_present_value)} ${cur}`} hint="Lo que ponen y reciben, a su retorno exigido" />
         <StatTile label="Mayor faltante de caja" value={`${money(m.peak_funding_need)} ${cur}`} hint={m.payback_year ? `El flujo de caja libre acumulado deja de ser negativo en el año ${m.payback_year}` : "El flujo de caja libre acumulado sigue negativo al final del horizonte"} />
-        <StatTile label="Unidades para cubrir costos fijos" value={m.break_even_units_year1 === null ? "sin margen" : Math.ceil(m.break_even_units_year1).toLocaleString("es")} hint={`El caso central vende ${money(m.units_year1)} en el año 1 (${m.units_per_day_year1.toLocaleString("es", { maximumFractionDigits: 1 })} por día)`} />
+        <StatTile label="Unidades para cubrir costos fijos" value={m.break_even_units_year1 === null ? "sin margen" : money(Math.ceil(m.break_even_units_year1))} hint={`El caso central vende ${money(m.units_year1)} en el año 1 (${formatNumber(m.units_per_day_year1, 1)} por día)`} />
         <StatTile label="Peso del valor después del horizonte" value={pct(m.terminal_value_share, 0)} hint="Parte del valor presente de los flujos positivos que llega después del último año: depende de que el negocio siga" />
         <StatTile label="Ponderado por supervivencia" value={m.survival_weighted_npv === null ? "sin dato del país" : `${money(m.survival_weighted_npv)} ${cur}`} hint="Cada año pesa por la parte de empresas nuevas que siguen abiertas" />
       </div>
@@ -142,11 +146,24 @@ export function ResultsStep() {
       </Card>
 
       {sim && (
-        <Card title="Rango simulado" subtitle={`Valor presente neto en ${cur}, en ${sim.iterations.toLocaleString("es")} escenarios con penetración, crecimiento, precio y plazos de pago al azar dentro de los rangos que diste.`}>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
-            {(["p5", "p25", "p50", "p75", "p95"] as const).map((k) => (
-              <StatTile key={k} label={k === "p50" ? "Mediana" : `Percentil ${k.slice(1)}`} value={money(sim.npv_percentiles[k])} />
-            ))}
+        <Card title="Rango simulado" subtitle={`Valor presente neto en ${cur}, en ${money(sim.iterations)} escenarios con penetración, crecimiento, precio y plazos de pago al azar dentro de los rangos que diste.`}>
+          <div className="overflow-x-auto mb-4">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-xs uppercase text-navy-500 tracking-wider border-b border-navy-100">
+                  {(["p5", "p25", "p50", "p75", "p95"] as const).map((k) => (
+                    <th key={k} className="py-2 px-2 text-right">{k === "p50" ? "Mediana" : `Percentil ${k.slice(1)}`}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="font-mono">
+                <tr>
+                  {(["p5", "p25", "p50", "p75", "p95"] as const).map((k) => (
+                    <td key={k} className="py-2 px-2 text-right whitespace-nowrap">{money(sim.npv_percentiles[k])}</td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
           </div>
           <ProgressBar
             value={sim.share_npv_positive * 100}
@@ -161,7 +178,8 @@ export function ResultsStep() {
 
       {tornado.length > 0 && (
         <Card title="Qué mueve el resultado" subtitle={`Cambio del valor presente neto (${cur}) respecto del caso central cuando una variable toma su valor bajo o su valor alto y el resto queda en el centro. Subir un costo baja el valor: el color indica el valor de la variable, no si el cambio es bueno o malo.`}>
-          <div style={{ width: "100%", height: 60 + tornado.length * 44 }}>
+          <div className="overflow-x-auto">
+          <div style={{ minWidth: 560, height: 60 + tornado.length * 44 }}>
             <ResponsiveContainer>
               <BarChart data={tornado} layout="vertical" stackOffset="sign" margin={{ left: 40, right: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" horizontal={false} />
@@ -174,9 +192,10 @@ export function ResultsStep() {
               </BarChart>
             </ResponsiveContainer>
           </div>
+          </div>
           <ul className="mt-2 text-xs text-navy-500 space-y-1">
             {plan.sensitivity.map((row) => (
-              <li key={row.driver}>{driverLabel(row.driver)}: {row.low} → {money(row.npv_low)} {cur}; {row.high} → {money(row.npv_high)} {cur}</li>
+              <li key={row.driver}>{driverLabel(row.driver)}: {decimalComma(row.low)} → {money(row.npv_low)} {cur}; {decimalComma(row.high)} → {money(row.npv_high)} {cur}</li>
             ))}
           </ul>
         </Card>
@@ -185,7 +204,7 @@ export function ResultsStep() {
       <Card title="Chequeos del plan" subtitle="No aprueban ni reprueban el plan: muestran dónde se aparta de referencias externas o de su propia coherencia. El motor los redacta en inglés; los que usan una referencia externa citan su fuente.">
         <div className="space-y-4">
           {[...notices, ...context].map((c) => (
-            <div key={c.code} className={`card p-4 ${c.level === "notice" ? "border-amber-200 bg-amber-50/40" : ""}`}>
+            <div key={c.code} id={`check-${c.code}`} className={`card p-4 ${c.level === "notice" ? "border-amber-200 bg-amber-50/40" : ""}`}>
               <div className="flex items-center gap-2 mb-1">
                 <span className={`badge ${c.level === "notice" ? "bg-amber-50 text-amber-700" : "badge-navy"}`}>
                   {c.level === "notice" ? "atención" : "contexto"}
@@ -213,7 +232,7 @@ export function ResultsStep() {
               {plan.ledger.map((row) => (
                 <tr key={row.name} className="border-b border-navy-50 align-top">
                   <td className="py-2 pr-3">{ledgerLabel(row.name)}</td>
-                  <td className="py-2 pr-3 font-mono whitespace-nowrap">{row.value.toLocaleString("es", { maximumFractionDigits: 4 })} <span className="text-navy-400">{row.unit}</span></td>
+                  <td className="py-2 pr-3 font-mono whitespace-nowrap">{formatNumber(row.value, 4)} <span className="text-navy-400">{row.unit}</span></td>
                   <td className="py-2 pr-3">{row.kind === "fact" ? "dato" : row.kind === "override" ? "propio" : "supuesto"}</td>
                   <td className="py-2 text-xs text-navy-600 break-words">{row.source ?? row.note ?? ""}</td>
                 </tr>
@@ -239,6 +258,7 @@ export function ResultsStep() {
       <div className="flex justify-between">
         <Link to="/plan" className="btn-ghost">Ajustar el plan</Link>
         <Link to="/review" className="btn-secondary">Volver a la revisión</Link>
+      </div>
       </div>
     </div>
   );
