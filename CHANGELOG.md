@@ -7,9 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Target version: 0.3.0. The package metadata now reads `0.3.0.dev0`. Tag `v0.2.0`
-was published while the metadata still read `0.1.0` and its entry below is
-marked "in development"; both are left as they were.
+## [0.3.0] - 2026-12-01
+
+Tag `v0.2.0` was published while the package metadata still read `0.1.0` and
+its entry below is marked "in development"; both are left as they were.
 
 ### Added
 - `frontend/src/lib/wizardStore.tsx`, the state of the canvas wizard, which
