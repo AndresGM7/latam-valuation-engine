@@ -86,9 +86,8 @@ invented):
 | GET    | `/api/v1/canvas/industries`            | Step 8 (reference industry) |
 | POST   | `/api/v1/canvas/plan`                  | Step 10 (calculate) |
 
-The TypeScript client lives in `src/api/client.ts` and is the single
-source of truth for the request/response shapes. It still exports
-helpers for the older valuation routes, which the wizard does not call.
+The response shapes live in `src/api/client.ts`; the request body of
+`POST /api/v1/canvas/plan` is built by `toQuestionnaire` in `src/lib/plan.ts`.
 
 ---
 

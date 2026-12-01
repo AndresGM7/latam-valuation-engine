@@ -165,6 +165,12 @@ export function DemandCard() {
         <NumberField label="Crecimiento anual de clientes: más probable" value={plan.growth_mode_pct} min={-99} step={1} onChange={(v) => set({ growth_mode_pct: v })} suffix="%" />
         <NumberField label="Crecimiento anual de clientes: máximo" value={plan.growth_max_pct} min={-99} step={1} onChange={(v) => set({ growth_max_pct: v })} suffix="%" />
       </div>
+      {plan.penetration_max_pct === 0 && (
+        <p className="mt-4 text-xs text-amber-700">
+          Con una penetración del año 1 de 0 % el plan no vende ese año. Sirve para un año de preparación; si no es lo que
+          quieres, indica la parte del mercado que esperas ganar.
+        </p>
+      )}
     </Card>
   );
 }

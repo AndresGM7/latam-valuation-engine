@@ -68,6 +68,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the whole price (for example 95% and 5%) into a floating-point margin of
   2.8e-17 per unit and a break-even of trillions of units: the plan reports no
   margin per unit, as it does above 100%.
+- The calendar year of year 1 can be any year from 2000 to 2100 (the selector
+  offered the current year and the five after it); only a four-digit year is
+  stored. A year-1 penetration of 0% shows a notice: the plan sells nothing
+  that year.
+- Renaming a customer segment renames it in the value propositions that
+  target it, following each segment by a key, so reordering, adding or
+  removing segments does not move a target; a removed segment leaves them.
+- The results page shows the stepper on step 11, and the hint of the
+  terminal-value share names its denominator (all flows from year 1).
+- CI runs `actions/checkout@v5`, `actions/setup-python@v6` and
+  `actions/setup-node@v5`, which run on Node 24.
 
 ### Removed
 
@@ -80,7 +91,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `CustomerSegment`), `BusinessModel.to_financial_inputs()`, its
   `total_*` properties and `compute_business_model_fit`. In the wizard:
   the financial-plan step (`/plan` now opens the cost-structure step) and
-  its "copy the canvas shares" button.
+  its "copy the canvas shares" button. The wizard's unused
+  `beta_unlevered` field and the API client's helpers for
+  `/valuation/wacc`, `/valuation/dcf` and `/valuation/macro/{country}`, which
+  nothing called.
 - The results page no longer calls `/valuation/dcf`, `/valuation/wacc` and
   `/macro`; the naive market-size estimate of the review step is removed.
 

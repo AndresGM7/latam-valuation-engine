@@ -8,7 +8,7 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { api } from "../../api/client";
 import { money, formatNumber } from "../../lib/format";
@@ -18,14 +18,14 @@ import { usePlan } from "../planFields";
 import { Card, NumberField, StepHeader, WizardFooter } from "../ui";
 import type { StepProps } from "./WelcomeStep";
 
-const THIS_YEAR = new Date().getFullYear();
-const FIRST_YEARS = Array.from({ length: 6 }, (_, i) => THIS_YEAR + i);
-
 export function CostStructureStep({ goNext, goBack }: StepProps) {
   const { state, dispatch } = useWizard();
   const { plan, set, currency } = usePlan();
   const industries = useQuery({ queryKey: ["canvas-industries"], queryFn: api.listIndustries, retry: 0 });
   const problems = useMemo(() => planProblems(plan), [plan]);
+  // The year is stored only once it has four digits, so "20" on the way to "2028" never reaches the plan.
+  const [yearText, setYearText] = useState(plan.first_year ? String(plan.first_year) : "");
+  const yearIncomplete = yearText !== "" && !/^\d{4}$/.test(yearText);
 
   const contribution = plan.price * (1 - plan.variable_cost_pct / 100 - plan.distribution_cost_pct / 100);
   const payroll = plan.staff.reduce((s, r) => s + r.headcount * r.monthly_salary, 0);
@@ -89,19 +89,24 @@ export function CostStructureStep({ goNext, goBack }: StepProps) {
           </div>
           <div>
             <label className="label">Año calendario del año 1</label>
-            <select
+            <input
+              type="text"
+              inputMode="numeric"
               className="input"
-              value={plan.first_year ?? ""}
-              onChange={(e) => set({ first_year: e.target.value ? Number(e.target.value) : null })}
-            >
-              <option value="">Por defecto: el año siguiente a la revisión de los datos del país</option>
-              {FIRST_YEARS.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-            <p className="mt-1 text-xs text-navy-500">Ordena la inflación esperada y los impuestos por año.</p>
+              placeholder="Vacío: el año siguiente a la revisión de los datos del país"
+              value={yearText}
+              onChange={(e) => {
+                const text = e.target.value.trim();
+                setYearText(text);
+                if (text === "") set({ first_year: null });
+                else if (/^\d{4}$/.test(text)) set({ first_year: Number(text) });
+              }}
+            />
+            <p className={`mt-1 text-xs ${yearIncomplete ? "text-red-600" : "text-navy-500"}`}>
+              {yearIncomplete
+                ? `Escribe un año de cuatro cifras; mientras tanto el plan usa ${plan.first_year ?? "el año por defecto"}.`
+                : "De 2000 a 2100. Ordena la inflación esperada y los impuestos por año."}
+            </p>
           </div>
         </div>
       </Card>

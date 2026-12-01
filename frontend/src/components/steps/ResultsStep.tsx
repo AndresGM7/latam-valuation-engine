@@ -16,6 +16,7 @@ import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Toolt
 
 import { Card, ProgressBar, StatTile } from "../ui";
 import { CanvasBoard } from "../CanvasBoard";
+import { Stepper } from "../Stepper";
 import { decimalComma, formatNumber, money } from "../../lib/format";
 import { checkMessage } from "../../lib/checkMessages";
 import { BUSINESS_FIT_PARTS, type ScoreTile } from "../../lib/fit";
@@ -97,6 +98,9 @@ export function ResultsStep() {
 
   return (
     <div className="space-y-6">
+      <div className="print:hidden">
+        <Stepper current={11} />
+      </div>
       <div className="card p-4 border-amber-200 bg-amber-50/40 print:hidden">
         <p className="text-sm text-amber-900">
           Estimación indicativa construida con los supuestos que diste. No es un avalúo ni una opinión de valor, y no sirve
@@ -120,7 +124,7 @@ export function ResultsStep() {
         <StatTile label="Para los dueños" value={`${money(m.owners_net_present_value)} ${cur}`} hint="Lo que ponen y reciben, a su retorno exigido" />
         <StatTile label="Mayor faltante de caja" value={`${money(m.peak_funding_need)} ${cur}`} hint={m.payback_year ? `El flujo de caja libre acumulado deja de ser negativo en el año ${m.payback_year}` : "El flujo de caja libre acumulado sigue negativo al final del horizonte"} />
         <StatTile label="Unidades para cubrir costos fijos" value={m.break_even_units_year1 === null ? "sin margen" : money(Math.ceil(m.break_even_units_year1))} hint={`El caso central vende ${money(m.units_year1)} en el año 1 (${formatNumber(m.units_per_day_year1, 1)} por día)`} />
-        <StatTile label="Peso del valor después del horizonte" value={pct(m.terminal_value_share, 0)} hint="Parte del valor presente de los flujos positivos que llega después del último año: depende de que el negocio siga" />
+        <StatTile label="Peso del valor después del horizonte" value={pct(m.terminal_value_share, 0)} hint="Valor presente de lo que llega después del último año, sobre el de todos los flujos desde el año 1: depende de que el negocio siga" />
         <StatTile label="Ponderado por supervivencia" value={m.survival_weighted_npv === null ? "sin dato del país" : `${money(m.survival_weighted_npv)} ${cur}`} hint="Cada año pesa por la parte de empresas nuevas que siguen abiertas" />
       </div>
 

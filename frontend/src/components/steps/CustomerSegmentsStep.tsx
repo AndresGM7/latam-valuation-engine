@@ -25,6 +25,7 @@ import { useWizard } from "../../lib/wizardStore";
 import type { StepProps } from "./WelcomeStep";
 
 const segmentSchema = z.object({
+  key: z.string(),
   name: z.string().min(1, "Nombre requerido"),
   description: z.string().default(""),
   segment_type: z.enum([
@@ -68,6 +69,7 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
+const newKey = () => `seg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 const emptyJob = { description: "", job_type: "functional" as const, importance: 3, satisfaction: 3 };
 const emptyPain = { description: "", severity: 3, frequency: 3 };
 const emptyGain = { description: "", relevance: 3, gain_type: "expected" as const };
@@ -80,9 +82,10 @@ export function CustomerSegmentsStep({ goNext, goBack }: StepProps) {
     defaultValues: {
       segments:
         state.customer_segments.length > 0
-          ? (state.customer_segments as unknown as FormData["segments"])
+          ? (state.customer_segments.map((s) => ({ ...s, key: s.key || newKey() })) as unknown as FormData["segments"])
           : [
               {
+                key: newKey(),
                 name: "",
                 description: "",
                 segment_type: "niche" as const,
@@ -101,6 +104,20 @@ export function CustomerSegmentsStep({ goNext, goBack }: StepProps) {
 
   const onSubmit = handleSubmit((data) => {
     dispatch({ type: "SET_CUSTOMER_SEGMENTS", payload: data.segments });
+    // The value propositions name their target segments: follow each segment by its key, so a rename
+    // carries over while a reorder, an addition or a removal does not move a target; drop names that no longer exist.
+    const after = data.segments.map((s) => s.name);
+    const newName = new Map(data.segments.map((s) => [s.key, s.name]));
+    const renamed = new Map(
+      state.customer_segments.filter((s) => s.key && newName.has(s.key)).map((s) => [s.name, newName.get(s.key) as string]),
+    );
+    dispatch({
+      type: "SET_VALUE_PROPOSITIONS",
+      payload: state.value_propositions.map((vp) => ({
+        ...vp,
+        target_segment_names: [...new Set(vp.target_segment_names.map((n) => renamed.get(n) ?? n))].filter((n) => after.includes(n)),
+      })),
+    });
     goNext();
   });
 
@@ -130,6 +147,7 @@ export function CustomerSegmentsStep({ goNext, goBack }: StepProps) {
             type="button"
             onClick={() =>
               segmentArr.append({
+                key: newKey(),
                 name: "",
                 description: "",
                 segment_type: "niche",

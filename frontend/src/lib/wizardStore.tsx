@@ -92,6 +92,8 @@ export interface CustomerGain {
 }
 
 export interface CustomerSegment {
+  // Stable identity of the segment in the wizard, so a rename can be told from a replacement.
+  key: string;
   name: string;
   description: string;
   segment_type: SegmentType;
@@ -162,7 +164,6 @@ export interface BusinessModel {
   key_partners: KeyPartner[];
   experiments_run: string[];
   // wizard-managed fields
-  beta_unlevered: number;
   horizon_years: number;
   // every number of the plan, asked in the step of its block (sent to POST /api/v1/canvas/plan)
   plan: PlanAnswers;
@@ -171,6 +172,7 @@ export interface BusinessModel {
 // ---------- DEFAULTS ----------
 
 export const EMPTY_SEGMENT: CustomerSegment = {
+  key: "",
   name: "",
   description: "",
   segment_type: "niche",
@@ -231,7 +233,6 @@ export const INITIAL_BUSINESS_MODEL: BusinessModel = {
   key_activities: [],
   key_partners: [],
   experiments_run: [],
-  beta_unlevered: 1.0,
   horizon_years: 5,
   plan: EMPTY_PLAN,
 };
@@ -437,7 +438,7 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
 
 type Action =
   | { type: "RESET" }
-  | { type: "SET_IDENTITY"; payload: Pick<BusinessModel, "business_name" | "country" | "industry" | "beta_unlevered" | "horizon_years"> }
+  | { type: "SET_IDENTITY"; payload: Pick<BusinessModel, "business_name" | "country" | "industry" | "horizon_years"> }
   | { type: "SET_CUSTOMER_SEGMENTS"; payload: CustomerSegment[] }
   | { type: "SET_VALUE_PROPOSITIONS"; payload: ValueProposition[] }
   | { type: "SET_CHANNELS"; payload: Channel[] }
