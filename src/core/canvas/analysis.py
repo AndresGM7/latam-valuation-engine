@@ -460,6 +460,7 @@ def _checks(
             {
                 "required_return": q.financing.required_return, "market_return": rate,
                 "average_inflation": a.average_inflation, "industry": q.industry if q.industry in INDUSTRY_BETAS else "",
+                "unlevered_beta": INDUSTRY_BETAS[q.industry].unlevered_beta if q.industry in INDUSTRY_BETAS else 1.0,
             },
         ))
 

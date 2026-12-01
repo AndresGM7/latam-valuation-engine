@@ -53,7 +53,9 @@ export const CHECK_MESSAGES: Record<string, (v: Values, c: Context) => string> =
     `El retorno que exiges como dueño (${pct(v.required_return)}) está ${
       c.level === "notice" ? "por debajo del" : "en o por encima del"
     } costo del capital propio de un inversionista diversificado en ${c.country} (${pct(v.market_return)} en ${c.currency}, ${
-      v.industry ? `con la beta desapalancada de «${v.industry}»` : "con una beta desapalancada de 1,00 porque no se eligió industria"
+      v.industry
+        ? `con la beta desapalancada de ${formatNumber(n(v.unlevered_beta), 2)} de «${v.industry}»`
+        : `con una beta desapalancada de ${formatNumber(n(v.unlevered_beta), 2)} porque no se eligió industria`
     } y una inflación esperada promedio de ${pct(v.average_inflation)}). Un dueño con su patrimonio concentrado en el negocio suele exigir más.`,
   loan_rate_vs_published_rate: (v, c) =>
     `La tasa del préstamo (${pct(v.loan_rate)}) está ${

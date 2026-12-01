@@ -121,6 +121,8 @@ const edgePlan = {
   assets: [{ name: "Unused", asset_class: "buildings", area: "sales", quantity: 0, unit_cost: 0 }],
   staff: [{ title: "Vacant", area: "sales", headcount: 0, monthly_salary: 1 }],
 };
+// The repository's example sets a reference sector and an industry, which reach the checks the samples above do not.
+const example = JSON.parse(readFileSync(join(here, "../../examples/questionnaire_lunch_shop_co.json"), "utf8"));
 samples.push({
   label: "edge values, Argentina",
   body: toQuestionnaire({ business_name: "x".repeat(600), country: "AR", horizon_years: 1, industry: "" }, edgePlan),
@@ -128,6 +130,7 @@ samples.push({
 });
 
 for (const s of samples) {
+  if (!s.plan) continue;
   const problems = planProblems(s.plan);
   if (problems.length) throw new Error(`${s.label}: the form itself rejects the sample: ${problems.join(" ")}`);
 }
@@ -168,6 +171,13 @@ if (process.argv[2] === "--print" || !process.argv[2]) {
 }
 
 const base = process.argv[2].replace(/\/$/, "");
+samples.push({ label: "repository example, Colombia, with reference sector", body: example, plan: null });
+
+// Every figure the engine prints in English must reach the Spanish text (12,345.6 there is 12.345,6 here).
+const englishNumbers = (t) => (t.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((x) => Number(x.replace(/,/g, "")));
+const spanishNumbers = (t) => (t.match(/\d[\d.]*(?:,\d+)?/g) ?? []).map((x) => Number(x.replace(/\./g, "").replace(",", ".")));
+// Python and JavaScript may round a midpoint differently: one unit of the last shown digit apart is the same figure.
+const sameFigure = (a, b) => Math.abs(a - b) <= 0.11 || (Math.abs(a) >= 100 && Math.abs(a - b) <= 1);
 const metricKeys = [
   "net_present_value", "owners_net_present_value", "wacc", "peak_funding_need", "payback_year", "break_even_units_year1",
   "units_year1", "units_per_day_year1", "payroll_year1", "terminal_value_share", "survival_weighted_npv",
@@ -205,9 +215,12 @@ for (const s of samples) {
   }
   for (const c of data.checks ?? []) {
     const text = checkMessage(c, data.currency, data.country);
-    if (/undefined|NaN/.test(text) || text === c.message) missing.push(`Spanish message of ${c.code}: ${text.slice(0, 120)}`);
+    const lost = englishNumbers(c.message).filter((x) => !spanishNumbers(text).some((y) => sameFigure(x, y)));
+    if (/undefined|NaN|—/.test(text) || text === c.message || lost.length) {
+      missing.push(`Spanish message of ${c.code} (figures of the English text not found: ${lost.join(", ")}): ${text.slice(0, 160)}`);
+    }
   }
-  if (s.plan.capacity_units_per_year > 0 && !("capacity_units_per_year" in s.body.market)) missing.push("body market.capacity_units_per_year");
+  if (s.plan && s.plan.capacity_units_per_year > 0 && !("capacity_units_per_year" in s.body.market)) missing.push("body market.capacity_units_per_year");
   if (missing.length) {
     console.error(`FAIL ${s.label}: answer lacks ${missing.join(", ")}`);
     failed = true;
