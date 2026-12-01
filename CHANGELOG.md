@@ -17,8 +17,8 @@ marked "in development"; both are left as they were.
   indexed; Argentina 5 years, indexed; Chile no limit, indexed; Peru 4 years
   (system a, the default); Brazil no limit, 30% of each year's profit.
 - Expected inflation by calendar year in the country files, from the official
-  survey of forecasters of each country (median), with a long-run rate after the
-  last surveyed year. The questionnaire states the calendar year of year 1
+  survey of forecasters of each country (the median where the source identifies
+  it), with a long-run rate after the last surveyed year. The questionnaire states the calendar year of year 1
   (`first_year`); without it, the plan starts the year after the country data was
   reviewed, and the output says so.
 - Case results give the value per depositary share (`value_per_ads`). Ecopetrol:

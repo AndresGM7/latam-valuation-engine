@@ -46,7 +46,9 @@ are never replaced, and the value is overstated. `PlanInputs.terminal_capex`
 states the yearly reinvestment assumed from year n + 1 on, in year-n money. The
 perpetuity then grows from the flow of year n with that reinvestment in place
 of what year n actually spends, which can be lumpy; year n itself keeps what it
-spends.
+spends. Likewise, when losses brought forward lower the taxes of year n, the
+perpetuity grows from that flow with the taxes at the full rate: the saving
+belongs to year n, and losses still unused after it are ignored.
 
 Investor cash flow: project flow - interest - principal + tax saving from
 interest. Under `TEXTBOOK` the saving is the tax actually avoided: operating
@@ -278,6 +280,10 @@ def financial_plan(plan: PlanInputs, convention: CashFlowConvention = TEXTBOOK) 
     if plan.terminal_capex is not None:
         # Steady state: later years reinvest `terminal_capex`, whatever year n happened to spend.
         terminal_base += cash_flow.capital_expenditure[-1] - plan.terminal_capex
+    if plan.loss_carryforward is not None and convention.taxes == "operating":
+        # Losses brought forward lower the taxes of year n only; the years after pay the full rate.
+        full_taxes = max(statement.operating_profit[-1], 0.0) * plan.tax_rate[-1]
+        terminal_base -= full_taxes - cash_flow.taxes[-1]
     perpetuity = perpetuity_value(terminal_base, plan.terminal_growth, wacc)
     project_flows = [*fcl[:-1], last_project + perpetuity]
     investor_flows = [*investor[:-1], last_investor + perpetuity]

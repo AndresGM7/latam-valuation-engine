@@ -500,23 +500,23 @@
     },
     "simulation": {
       "iterations": 2000,
-      "npv_mean": 164483156.625325,
-      "npv_std": 168038295.63935,
+      "npv_mean": 162198126.031686,
+      "npv_std": 170660252.144688,
       "npv_percentiles": {
-        "p5": -148641311.237512,
-        "p25": 31805078.810974,
+        "p5": -148669906.736143,
+        "p25": 28724381.026314,
         "p50": 201985035.016006,
         "p75": 311391116.0501,
         "p95": 372457359.804312
       },
-      "share_npv_positive": 0.8045,
+      "share_npv_positive": 0.781,
       "share_npv_positive_interval": [
-        0.786542,
-        0.82129
+        0.762345,
+        0.798577
       ],
-      "share_owners_npv_positive": 0.77,
-      "project_irr_median": 1.047501,
-      "share_project_irr_unique": 0.938
+      "share_owners_npv_positive": 0.7645,
+      "project_irr_median": 1.048308,
+      "share_project_irr_unique": 0.937
     },
     "country_defaults": {
       "AR": {

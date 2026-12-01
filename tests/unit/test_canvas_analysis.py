@@ -421,6 +421,25 @@ class TestLedger:
                       if "inflation" in e.name}
         assert overridden == {"expected_inflation": "override"}
 
+    def test_the_long_run_rate_is_listed_only_when_the_plan_uses_it(self):
+        """Path to 2030, plan of 2026-2029 with its own terminal growth: the long-run rate is never used."""
+        pack = make_pack(
+            expected_inflation=assumed(0.04, "ratio"),
+            expected_inflation_path={y: assumed(0.06, "ratio") for y in range(2026, 2031)},
+        )
+        path_years = {f"expected_inflation_path.{y}" for y in range(2026, 2030)}
+        rows = {e.name for e in evaluate(make_questionnaire(first_year=2026, terminal_growth=0.03), pack,
+                                         iterations=0).ledger if "inflation" in e.name}
+        assert rows == path_years
+        # the same plan without its own terminal growth takes the growth from 2030, still on the path
+        rows = {e.name for e in evaluate(make_questionnaire(first_year=2026), pack, iterations=0).ledger
+                if "inflation" in e.name}
+        assert rows == path_years
+        # starting in 2027, growth after the horizon comes from 2031, past the path: the long-run rate is used
+        rows = {e.name for e in evaluate(make_questionnaire(first_year=2027), pack, iterations=0).ledger
+                if "inflation" in e.name}
+        assert "expected_inflation" in rows
+
     def test_the_tax_loss_rule_is_listed_with_its_terms(self):
         from src.core.canvas.country import TaxLossRule
 

@@ -97,6 +97,24 @@ class TestInTheChain:
         result = financial_plan(plan([50.0, 300.0], loss_carryforward=indexed, inflation=[0.0, 0.20]))
         assert result.statement.taxes == pytest.approx([0.0, (200.0 - 60.0) * 0.30])
 
+    def test_the_perpetuity_pays_the_full_tax_rate_after_the_losses_of_year_n(self):
+        """Operating profit -100, 40, 60 and 60 for ever; no growth; 30% tax; owners require 20%.
+
+        Year 3 still offsets 60 of the year-1 loss and pays no tax, but every later year pays 18:
+        the perpetuity is (60 - 18) / 0.20 = 210, not 60 / 0.20 = 300.
+        """
+        revenue = [0.0, 140.0, 160.0]
+        result = financial_plan(plan(revenue, loss_carryforward=LossCarryforward(years=4)))
+        assert result.statement.operating_profit == pytest.approx([-100.0, 40.0, 60.0])
+        assert result.cash_flow.taxes == pytest.approx([0.0, 0.0, 0.0, 0.0])
+        assert result.perpetuity == pytest.approx(210.0)
+        assert result.project_flows_with_perpetuity[-1] == pytest.approx(60.0 + 210.0)
+
+    def test_without_losses_in_year_n_the_perpetuity_is_unchanged(self):
+        with_rule = financial_plan(plan([300.0, 300.0], loss_carryforward=UNLIMITED))
+        without = financial_plan(plan([300.0, 300.0]))
+        assert with_rule.perpetuity == pytest.approx(without.perpetuity)
+
     def test_the_rule_raises_value_when_early_years_lose_money(self):
         without = financial_plan(plan([50.0, 300.0, 300.0]))
         with_rule = financial_plan(replace(plan([50.0, 300.0, 300.0]), loss_carryforward=UNLIMITED))

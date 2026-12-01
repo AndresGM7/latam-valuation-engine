@@ -522,7 +522,11 @@ def _ledger(q: Questionnaire, pack: CountryPack, a: Assumptions) -> list[LedgerE
         # The long-run value also sets the growth after the horizon, so it is listed even when the path covers
         # every projected year.
         rows += [entry(name, datum, datum.value, False) for name, datum in used(pack.inflation_datum)]
-        if all(name != "expected_inflation" for name, _ in used(pack.inflation_datum)):
+        long_run_sets_growth = (
+            q.terminal_growth is None
+            and pack.inflation_datum(a.first_year + q.horizon_years)[0] == "expected_inflation"
+        )
+        if long_run_sets_growth and all(name != "expected_inflation" for name, _ in used(pack.inflation_datum)):
             rows.append(entry("expected_inflation", pack.expected_inflation, pack.expected_inflation.value, False))
     if q.tax_rate is not None:
         rows.append(entry("corporate_tax_rate", pack.corporate_tax_rate, q.tax_rate, True))

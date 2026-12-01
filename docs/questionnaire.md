@@ -125,9 +125,11 @@ How to read these defaults:
   only a share of each year's profit can be offset (Brazil, 30%), and whether
   the loss grows with inflation (Mexico, Argentina, Chile). Peru lets the
   taxpayer choose a second system; the one applied by default is used.
-- **Expected inflation** is the median of the official survey of professional
-  forecasters of each country for the years it covers (the central bank's
-  survey; Brazil's Focus), not the central bank's target, which several of
+- **Expected inflation** is the expectation of the official survey of
+  professional forecasters of each country for the years it covers (the
+  central bank's survey; Brazil's Focus): the median where the source says so
+  (Argentina, Brazil, Mexico); Chile's and Peru's tables do not say which
+  statistic they show. It is not the central bank's target, which several of
   these countries are above today. After the last year a survey covers, the
   file uses a long-run horizon the survey itself publishes (Mexico, five to
   eight years ahead; Chile, 35 months) or else holds the last value the market
@@ -190,14 +192,14 @@ Amounts in COP, nominal. Engine output for the answers in `examples/questionnair
 
 | Net present value | |
 |---|---:|
-| 5th percentile | -148,641,311 |
-| 25th percentile | 31,805,079 |
+| 5th percentile | -148,669,907 |
+| 25th percentile | 28,724,381 |
 | Median | 201,985,035 |
 | 75th percentile | 311,391,116 |
 | 95th percentile | 372,457,360 |
-| Mean | 164,483,157 |
-| Share of cases with a positive value | 80.5% (95% interval 78.7% to 82.1%) |
-| Share of cases in which the owners earn more than their required return | 77.0% |
+| Mean | 162,198,126 |
+| Share of cases with a positive value | 78.1% (95% interval 76.2% to 79.9%) |
+| Share of cases in which the owners earn more than their required return | 76.4% |
 
 | Driver, one at a time | Low | High | Net present value at low | at high |
 |---|---:|---:|---:|---:|
