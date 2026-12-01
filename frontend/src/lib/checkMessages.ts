@@ -28,6 +28,8 @@ const COUNTRY_NAMES: Record<string, string> = {
 
 const n = (x: number | string | undefined) => Number(x);
 const pct = (x: number | string | undefined, digits = 1) => `${formatNumber(n(x) * 100, digits)} %`;
+// Always two decimals, as the engine prints it (1,00, not 1).
+const beta = (x: number | string | undefined) => n(x).toFixed(2).replace(".", ",");
 
 export const CHECK_MESSAGES: Record<string, (v: Values, c: Context) => string> = {
   salary_below_minimum_wage: (v, c) =>
@@ -54,8 +56,8 @@ export const CHECK_MESSAGES: Record<string, (v: Values, c: Context) => string> =
       c.level === "notice" ? "por debajo del" : "en o por encima del"
     } costo del capital propio de un inversionista diversificado en ${c.country} (${pct(v.market_return)} en ${c.currency}, ${
       v.industry
-        ? `con la beta desapalancada de ${formatNumber(n(v.unlevered_beta), 2)} de «${v.industry}»`
-        : `con una beta desapalancada de ${formatNumber(n(v.unlevered_beta), 2)} porque no se eligió industria`
+        ? `con la beta desapalancada de ${beta(v.unlevered_beta)} de «${v.industry}»`
+        : `con una beta desapalancada de ${beta(v.unlevered_beta)} porque no se eligió industria`
     } y una inflación esperada promedio de ${pct(v.average_inflation)}). Un dueño con su patrimonio concentrado en el negocio suele exigir más.`,
   loan_rate_vs_published_rate: (v, c) =>
     `La tasa del préstamo (${pct(v.loan_rate)}) está ${
