@@ -12,13 +12,18 @@ currency unit. The statement is:
     taxes             = profit before tax * tax rate, or 0 when the profit is not positive
     net income        = profit before tax - taxes
 
-As in the workbook, a loss creates no tax credit and is not carried forward.
+As in the workbook, by default a loss creates no tax credit and is not carried
+forward. With a `LossCarryforward` rule, the taxes of a profitable year are
+computed on the profit left after deducting earlier losses
+(`tax_losses.taxable_profit_after_losses`).
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, fields
+
+from .tax_losses import LossCarryforward, taxable_profit_after_losses
 
 
 @dataclass(frozen=True)
@@ -78,7 +83,11 @@ class IncomeStatement:
     net_income: list[float]
 
 
-def income_statement(inputs: IncomeStatementInputs) -> IncomeStatement:
+def income_statement(
+    inputs: IncomeStatementInputs,
+    carryforward: LossCarryforward | None = None,
+    inflation: Sequence[float] | None = None,
+) -> IncomeStatement:
     gross, admin, sales, operating, before_tax, taxes, net = [], [], [], [], [], [], []
     for t in range(inputs.years):
         g = (
@@ -97,12 +106,17 @@ def income_statement(inputs: IncomeStatementInputs) -> IncomeStatement:
         )
         op = g - a - s
         pbt = op - inputs.interest[t]
-        tax = pbt * inputs.tax_rate[t] if pbt > 0 else 0.0
         gross.append(g)
         admin.append(a)
         sales.append(s)
         operating.append(op)
         before_tax.append(pbt)
+    if carryforward is None:
+        taxable = [max(pbt, 0.0) for pbt in before_tax]
+    else:
+        taxable = taxable_profit_after_losses(before_tax, carryforward, inflation)
+    for pbt, base, rate in zip(before_tax, taxable, inputs.tax_rate, strict=True):
+        tax = base * rate
         taxes.append(tax)
         net.append(pbt - tax)
     return IncomeStatement(

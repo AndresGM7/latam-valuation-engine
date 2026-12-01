@@ -28,7 +28,9 @@ Translation, for years t = 1..n (n = 5 in the workbook):
     tax rate_1   = the stated rate;  tax rate_t = stated rate + uniform(0, 5 points)  for t >= 2
     days         receivable, payable and inventory days: one integer draw each, used for every year
 
-What the workbook does and a reader may not expect (kept here, changed in `questionnaire.py`):
+What the workbook does and a reader may not expect (kept here, changed in `questionnaire.py`).
+The workbook's author confirmed on 2026-11-30 that points 1 to 5 are errors of
+the workbook, not design choices:
 
 1. The salary table is monthly, and the income statement takes one month's
    payroll as the expense of the year.

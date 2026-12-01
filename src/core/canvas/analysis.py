@@ -186,7 +186,7 @@ def market_required_return(
     asked for in the questionnaire unless another is given, such as zero when no
     loan is taken) and the plan's tax rate, times the country's total equity
     risk premium (Damodaran), in US dollars, restated in local currency with the
-    inflation differential. An owner with most of their wealth in one
+    inflation differential (average expected inflation over the projected years). An owner with most of their wealth in one
     business usually requires more. None when the country has no premium on file.
     """
     try:
@@ -201,7 +201,7 @@ def market_required_return(
     debt = q.financing.debt_share if debt_share is None else debt_share
     levered = relever_beta(beta, debt / (1.0 - debt), a.tax_rate * 100.0)
     usd = defaults.risk_free_rate_pct + levered * defaults.equity_risk_premium_pct
-    local = convert_rate_between_currencies(usd, USD_EXPECTED_INFLATION * 100.0, a.inflation * 100.0)
+    local = convert_rate_between_currencies(usd, USD_EXPECTED_INFLATION * 100.0, a.average_inflation * 100.0)
     basis = f"unlevered beta {beta:.2f} of '{q.industry}'" if known else "an unlevered beta of 1.00 (no industry given)"
     return local / 100.0, basis
 
@@ -364,22 +364,27 @@ def _checks(
         ))
 
     latest = pack.latest_inflation
-    if latest is not None and abs(latest.value - a.inflation) > 0.005:
+    rates = a.inflation_rates
+    if latest is not None and abs(latest.value - rates[0]) > 0.005:
+        path = (
+            f"{rates[0]:.1%} a year" if max(rates) - min(rates) < 1e-9
+            else f"{rates[0]:.1%} in {a.first_year} and {rates[-1]:.1%} in {a.first_year + q.horizon_years - 1}"
+        )
         checks.append(Check(
             "inflation_assumed_vs_latest", "context",
-            f"Prices and costs are indexed at {a.inflation:.1%} a year. The latest twelve-month inflation in "
-            f"{pack.name} is {latest.value:.1%}.",
+            f"Prices and costs are indexed at {path}. The latest twelve-month inflation in {pack.name} is "
+            f"{latest.value:.1%}.",
             _reference(latest),
         ))
 
-    schedule = pack.corporate_tax_schedule
-    if schedule and q.first_year is None and q.tax_rate is None:
-        listed = ", ".join(f"{d.value:.1%} from {year}" for year, d in sorted(schedule.items()))
+    dated = bool(pack.corporate_tax_schedule) or bool(pack.expected_inflation_path)
+    if q.first_year is None and dated:
         checks.append(Check(
-            "tax_schedule_not_applied", "context",
-            f"{pack.name} has published a general tax rate that changes over the coming years ({listed}). The plan "
-            f"uses {a.tax_rate:.1%} for every year; state `first_year` to apply the schedule.",
-            _reference(schedule[min(schedule)]),
+            "first_year_assumed", "context",
+            f"The calendar year of year 1 was not stated, so it is taken as {a.first_year}, the year after the "
+            f"data for {pack.name} was reviewed ({pack.reviewed}). Expected inflation"
+            + (" and the legislated tax rates" if pack.corporate_tax_schedule else "")
+            + " follow that calendar; state `first_year` if the plan starts in another year.",
         ))
 
     market = market_required_return(q, a, q.financing.debt_share if metrics["debt"] > 0 else 0.0)
@@ -390,8 +395,8 @@ def _checks(
         checks.append(Check(
             "required_return_vs_market", level,
             f"The owners' required return ({q.financing.required_return:.1%}) is {verb} the cost of equity of a "
-            f"diversified investor in {pack.name} ({rate:.1%} in {money}, from {basis} and {a.inflation:.1%} "
-            "expected inflation). An owner whose wealth is concentrated in the business usually requires more.",
+            f"diversified investor in {pack.name} ({rate:.1%} in {money}, from {basis} and {a.average_inflation:.1%} "
+            "average expected inflation). An owner whose wealth is concentrated in the business usually requires more.",
             "Damodaran country risk premiums and industry betas, January 2026 edition (see THIRD_PARTY.md).",
         ))
 
@@ -500,24 +505,38 @@ def _ledger(q: Questionnaire, pack: CountryPack, a: Assumptions) -> list[LedgerE
             datum.note,
         )
 
-    rows = [entry("expected_inflation", pack.expected_inflation, a.inflation, q.inflation is not None)]
-    schedule = pack.corporate_tax_schedule
+    years = range(a.first_year, a.first_year + q.horizon_years)
+
+    def used(lookup) -> list[tuple[str, Datum]]:
+        """Each entry a calendar lookup returns for the projected years, once, in calendar order."""
+        seen: dict[str, Datum] = {}
+        for year in years:
+            name, datum = lookup(year)
+            seen.setdefault(name, datum)
+        return list(seen.items())
+
+    rows: list[LedgerEntry] = []
+    if q.inflation is not None:
+        rows.append(entry("expected_inflation", pack.expected_inflation, q.inflation, True))
+    else:
+        # The long-run value also sets the growth after the horizon, so it is listed even when the path covers
+        # every projected year.
+        rows += [entry(name, datum, datum.value, False) for name, datum in used(pack.inflation_datum)]
+        if all(name != "expected_inflation" for name, _ in used(pack.inflation_datum)):
+            rows.append(entry("expected_inflation", pack.expected_inflation, pack.expected_inflation.value, False))
     if q.tax_rate is not None:
         rows.append(entry("corporate_tax_rate", pack.corporate_tax_rate, q.tax_rate, True))
-    elif q.first_year is None or not schedule:
-        rows.append(entry("corporate_tax_rate", pack.corporate_tax_rate, pack.corporate_tax_rate.value, False))
     else:
-        # Each projected year takes the latest scheduled rate not after it, or the general rate before the schedule.
-        applied = [
-            max((y for y in schedule if y <= year), default=None)
-            for year in range(q.first_year, q.first_year + q.horizon_years)
-        ]
-        if None in applied:
-            rows.append(entry("corporate_tax_rate", pack.corporate_tax_rate, pack.corporate_tax_rate.value, False))
-        rows += [
-            entry(f"corporate_tax_schedule.{y}", schedule[y], schedule[y].value, False)
-            for y in sorted({y for y in applied if y is not None})
-        ]
+        rows += [entry(name, datum, datum.value, False) for name, datum in used(pack.tax_rate_datum)]
+    rule = pack.tax_loss_carryforward
+    if rule is not None:
+        source = load_sources()[rule.source] if rule.source else None
+        rows.append(LedgerEntry(
+            "tax_loss_carryforward", float(rule.years or 0), f"years (0 = no limit); {rule.describe()}", rule.kind,
+            f"{source.title}, {rule.locator}. {source.url}" if source else None,
+            str(rule.as_of) if rule.as_of else None,
+            rule.note,
+        ))
     rows += [
         entry("employer_cost_factor", pack.employer_cost_factor, a.employer_cost_factor, q.employer_cost_factor is not None),
         entry("minimum_wage_monthly", pack.minimum_wage_monthly, pack.minimum_wage_monthly.value, False),
@@ -529,7 +548,7 @@ def _ledger(q: Questionnaire, pack: CountryPack, a: Assumptions) -> list[LedgerE
         "terminal_growth", a.terminal_growth, "ratio", "override" if q.terminal_growth is not None else "assumption",
         None, None,
         "Set in the questionnaire." if q.terminal_growth is not None
-        else "Equal to expected inflation: after the horizon the business grows with prices and not in volume.",
+        else "Equal to the expected inflation after the horizon: the business then grows with prices and not in volume.",
     ))
     return rows
 

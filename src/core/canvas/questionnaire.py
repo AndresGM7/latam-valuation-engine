@@ -8,9 +8,12 @@ gets paid) and turns that into the yearly lines of the financial chain in
 recommends, and it differs from the workbook where the workbook is not
 defensible. The differences are listed in `docs/methodology.md`.
 
-Everything is nominal and in the local currency. Years t = 1..n:
+Everything is nominal and in the local currency. Years t = 1..n, where year t
+falls in calendar year first_year + t - 1 and inflation_t is the expected
+inflation of that calendar year:
 
-    index_t      = (1 + inflation)^(t - 1)                    year 1 is in the prices stated
+    index_1      = 1                                          year 1 is in the prices stated
+    index_t      = index_(t-1) x (1 + inflation_t)
     customers_1  = segment x penetration_1
     customers_t  = min(customers_(t-1) x (1 + growth_t), segment x ceiling)
     units_t      = min(customers_t x purchases per customer, capacity)
@@ -22,9 +25,12 @@ Everything is nominal and in the local currency. Years t = 1..n:
     distribution = revenue_t x distribution cost share
 
 Assets are bought in year 0 at quantity x unit cost, depreciated on a straight
-line over their life and replaced, at a cost indexed to inflation, in the year
+line over their life and replaced, at their cost times index_t, in the year t
 their life ends. The perpetuity assumes a yearly reinvestment equal to the
-replacement cost of all assets spread over their lives.
+replacement cost of all assets in year-n prices spread over their lives.
+
+Taxes follow the country's rule for carrying losses forward, when its file has
+one: the losses of early years reduce the taxes of later profitable years.
 
 What is uncertain is drawn at random in a simulation (`Draws`): the first-year
 penetration (uniform between the stated bounds, once per iteration), the yearly
@@ -47,7 +53,7 @@ from typing import Literal
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ..financiero import PlanInputs, WorkingCapitalPolicy
+from ..financiero import LossCarryforward, PlanInputs, WorkingCapitalPolicy
 from .country import ASSET_CLASSES, CountryPack
 from .workshop_2016 import WORKSHOP_2016_TABLES
 
@@ -194,7 +200,8 @@ class Questionnaire(_Model):
     country: str = Field(..., min_length=2, max_length=2, description="ISO 3166-1 alpha-2 code with a country pack")
     horizon_years: int = Field(5, ge=3, le=10)
     first_year: int | None = Field(
-        None, ge=2000, le=2100, description="Calendar year of year 1; applies a country's published tax schedule"
+        None, ge=2000, le=2100,
+        description="Calendar year of year 1; default: the year after the country data was reviewed",
     )
     market: Market
     offer: Offer
@@ -207,11 +214,14 @@ class Questionnaire(_Model):
     reference_sector: str | None = Field(
         None, description="Key of the country's sales-per-business reference to compare first-year revenue with"
     )
-    inflation: float | None = Field(None, gt=-0.5, lt=5, description="Overrides the country's expected inflation")
+    inflation: float | None = Field(
+        None, gt=-0.5, lt=5, description="One rate for every year, replacing the country's expected inflation path"
+    )
     tax_rate: float | None = Field(None, ge=0, lt=1, description="Overrides the country's corporate tax rate")
     employer_cost_factor: float | None = Field(None, ge=1, lt=3, description="Overrides the country's factor")
     terminal_growth: float | None = Field(
-        None, gt=-0.5, lt=5, description="Growth after the horizon; default: inflation (no real growth)"
+        None, gt=-0.5, lt=5,
+        description="Growth after the horizon; default: the expected inflation after the horizon (no real growth)",
     )
 
 
@@ -219,31 +229,53 @@ class Questionnaire(_Model):
 class Assumptions:
     """The country parameters actually used, after the questionnaire's overrides."""
 
-    inflation: float
+    first_year: int
+    inflation_rates: list[float]
     tax_rates: list[float]
     employer_cost_factor: float
     terminal_growth: float
     useful_life: dict[str, int]
+    loss_carryforward: LossCarryforward | None
 
     @property
     def tax_rate(self) -> float:
         """Rate of year 1, the one the cost of capital uses."""
         return self.tax_rates[0]
 
+    @property
+    def average_inflation(self) -> float:
+        """Geometric mean of the expected inflation over the projected years."""
+        product = math.prod(1.0 + r for r in self.inflation_rates)
+        return product ** (1.0 / len(self.inflation_rates)) - 1.0
+
+    def price_index(self) -> list[float]:
+        """index_1 = 1 and index_t = index_(t-1) x (1 + inflation_t)."""
+        index = [1.0]
+        for rate in self.inflation_rates[1:]:
+            index.append(index[-1] * (1.0 + rate))
+        return index
+
 
 def resolve_assumptions(q: Questionnaire, pack: CountryPack) -> Assumptions:
-    inflation = pack.expected_inflation.value if q.inflation is None else q.inflation
+    n = q.horizon_years
+    first_year = pack.default_first_year if q.first_year is None else q.first_year
+    if q.inflation is None:
+        inflation_rates = pack.inflation_rates(first_year, n)
+        after_horizon = pack.inflation_datum(first_year + n)[1].value
+    else:
+        inflation_rates, after_horizon = [q.inflation] * n, q.inflation
+    rule = pack.tax_loss_carryforward
     return Assumptions(
-        inflation=inflation,
-        tax_rates=(
-            pack.tax_rates(q.first_year, q.horizon_years) if q.tax_rate is None else [q.tax_rate] * q.horizon_years
-        ),
+        first_year=first_year,
+        inflation_rates=inflation_rates,
+        tax_rates=pack.tax_rates(first_year, n) if q.tax_rate is None else [q.tax_rate] * n,
         employer_cost_factor=(
             pack.employer_cost_factor.value if q.employer_cost_factor is None else q.employer_cost_factor
         ),
-        terminal_growth=inflation if q.terminal_growth is None else q.terminal_growth,
+        terminal_growth=after_horizon if q.terminal_growth is None else q.terminal_growth,
         # Whole years, rounded up: a life from a tax ceiling must not deduct more than the ceiling allows.
         useful_life={c: math.ceil(pack.depreciation_years[c].value - 1e-9) for c in ASSET_CLASSES},
+        loss_carryforward=None if rule is None else rule.rule(),
     )
 
 
@@ -326,16 +358,17 @@ def asset_schedule(q: Questionnaire, a: Assumptions) -> AssetSchedule:
     depreciation = {area: [0.0] * n for area in AREAS}
     replacements = [0.0] * n
     terminal = 0.0
+    index = a.price_index()
     for asset in q.assets:
         life = asset.useful_life_years or a.useful_life[asset.asset_class]
         basis = asset.cost
         for year in range(1, n + 1):
             depreciation[asset.area][year - 1] += basis / life
             if year % life == 0:
-                # The life ends this year: buy the replacement at today's cost indexed `year` years.
-                basis = asset.cost * (1.0 + a.inflation) ** year
+                # The life ends this year: buy the replacement at the prices of this year.
+                basis = asset.cost * index[year - 1]
                 replacements[year - 1] += basis
-        terminal += asset.cost * (1.0 + a.inflation) ** n / life
+        terminal += asset.cost * index[-1] / life
     return AssetSchedule(
         initial_capex=float(sum(asset.cost for asset in q.assets)),
         depreciation=depreciation,
@@ -358,7 +391,7 @@ def plan_inputs(q: Questionnaire, pack: CountryPack, draws: Draws) -> PlanInputs
     if len(draws.growth) != n - 1 or len(draws.price_factor) != n:
         raise ValueError(f"draws need {n - 1} growth rates and {n} price factors")
     a = resolve_assumptions(q, pack)
-    index = [(1.0 + a.inflation) ** t for t in range(n)]
+    index = a.price_index()
 
     units = units_sold(q, draws)
     price = [q.offer.price * i * f for i, f in zip(index, draws.price_factor, strict=True)]
@@ -398,4 +431,6 @@ def plan_inputs(q: Questionnaire, pack: CountryPack, draws: Draws) -> PlanInputs
         terminal_growth=a.terminal_growth,
         capex=assets.replacements,
         terminal_capex=assets.terminal_capex,
+        loss_carryforward=a.loss_carryforward,
+        inflation=list(a.inflation_rates),
     )

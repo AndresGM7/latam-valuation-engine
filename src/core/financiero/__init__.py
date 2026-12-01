@@ -20,6 +20,7 @@ from .free_cash_flow import (
     simple_wacc,
 )
 from .income_statement import IncomeStatement, IncomeStatementInputs, income_statement
+from .tax_losses import LossCarryforward, taxable_profit_after_losses
 from .working_capital import WorkingCapital, WorkingCapitalPolicy, working_capital
 
 __all__ = [
@@ -29,4 +30,5 @@ __all__ = [
     "CashFlowConvention", "TEXTBOOK", "WORKBOOK_2016",
     "FreeCashFlow", "free_cash_flow", "perpetuity_value", "simple_wacc",
     "PlanInputs", "FinancialPlan", "financial_plan",
+    "LossCarryforward", "taxable_profit_after_losses",
 ]

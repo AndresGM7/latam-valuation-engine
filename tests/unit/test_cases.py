@@ -269,11 +269,8 @@ class TestShippedCaseFiles:
             for name, datum in group.items()
             if datum.status == "pending"
         }
-        assert pending == {
-            ("ecopetrol_fy2023", "context", "ordinary_shares_per_ads"),
-            ("ypf_fy2023", "inputs", "price_per_share"),
-        }
-        assert load_case("ypf_fy2023").accepted_pending_inputs == ["price_per_share"]
+        assert pending == set()
+        assert load_case("ypf_fy2023").accepted_pending_inputs == []
         assert load_case("ecopetrol_fy2023").accepted_pending_inputs == []
 
     def test_required_input_names_are_stable(self):

@@ -143,10 +143,12 @@ been located. They are carried in the case file as `unverified_reference`,
 cannot enter a calculation and are not used as evidence of anything.
 
 <!-- BEGIN GENERATED: references -->
-| Figure quoted in release v0.2 | Value | Why it is unverified |
-|---|---:|---|
-| Sell-side target price, average | 76.50 MXN per share | Average of two figures described in v0.2 as 'Banorte 78.00' and 'GBM 75.00', 'estimated from consensus reports' for 2024-Q1. No report has been located. |
-| Sell-side WACC | 11.5% | Described in v0.2 as the 'typical sell-side WACC for MX retail'. No source. |
+| Figure quoted in release v0.2 | Value | Model output in the same unit | Why it is unverified |
+|---|---:|---:|---|
+| Sell-side target price, average | 76.50 MXN per share |  | Average of two figures described in v0.2 as 'Banorte 78.00' and 'GBM 75.00', 'estimated from consensus reports' for 2024-Q1. No report has been located. |
+| Sell-side WACC | 11.5% |  | Described in v0.2 as the 'typical sell-side WACC for MX retail'. No source. |
+
+These figures are not used in any calculation and are not evidence of accuracy: the reports behind them have not been located. The column in the middle only puts the model's output in the same unit.
 <!-- END GENERATED: references -->
 
 ## Changes from the v0.2 version of this document

@@ -93,8 +93,8 @@ def test_six_latin_american_packs_are_shipped():
 class TestTaxSchedule:
     PACK = make_pack(corporate_tax_schedule={2027: assumed(0.25, "ratio"), 2029: assumed(0.20, "ratio")})
 
-    def test_without_a_first_year_the_general_rate_applies_to_every_year(self):
-        assert self.PACK.tax_rates(None, 3) == [0.30, 0.30, 0.30]
+    def test_a_plan_without_a_first_year_starts_the_year_after_the_review(self):
+        assert self.PACK.default_first_year == 2027
 
     def test_without_a_schedule_the_general_rate_applies_whatever_the_first_year(self):
         assert make_pack().tax_rates(2027, 2) == [0.30, 0.30]
@@ -113,7 +113,7 @@ class TestShippedSpecifics:
         chile = load_country_pack("CL")
         assert chile.tax_rates(2026, 5) == [0.27, 0.255, 0.24, 0.23, 0.23]
         assert chile.tax_rates(2030, 3) == [0.23, 0.23, 0.23]
-        assert chile.tax_rates(None, 3) == [0.27, 0.27, 0.27]
+        assert chile.tax_rates(chile.default_first_year, 3) == [0.255, 0.24, 0.23]
 
     def test_a_loan_rate_reference_exists_only_where_the_source_states_an_effective_annual_rate(self):
         offered = {code for code in SHIPPED if load_country_pack(code).small_business_lending_rate is not None}

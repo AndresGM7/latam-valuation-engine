@@ -28,16 +28,32 @@ class TestUnits:
         price_usd = 2_340.0 / 3_822.05  # BVC close in COP at the TRM of the same day
         assert RESULT.market_cap == pytest.approx(shares_m * price_usd)
 
-    def test_ads_price_corroborates_the_20_to_1_ratio(self):
-        """ADS price x exchange rate / ordinary price should be close to 20.
+    def test_ads_ratio_is_read_on_a_filing_and_corroborated_by_prices(self):
+        """One ADS = 20 ordinary shares (Form 20-F cover). Prices should imply about the same.
 
         The band is 19 to 21: the two markets close at different times and the
         ADS trades at a small premium or discount to the local share.
         """
+        ratio = CASE.context["shares_per_ads"]
+        assert (ratio.value, ratio.kind, ratio.status) == (20, "fact", "verified")
         ads_usd = CASE.context["ads_price_usd"].value
         implied = ads_usd * CASE.value("fx_cop_per_usd_2023_12_29") / CASE.inputs["price_per_share"].value
         assert 19.0 < implied < 21.0
-        assert CASE.context["ordinary_shares_per_ads"].status == "pending"
+
+    def test_value_per_ads_is_twenty_ordinary_shares(self):
+        """Equity over the number of ADS the ordinary shares make up: 41,116.69 M / 20 = 2,055.83 M."""
+        ads_m = 41_116.69469 / 20
+        assert RESULT.value_per_ads == pytest.approx(RESULT.equity_value_to_shareholders / ads_m, rel=1e-12)
+        assert RESULT.value_per_ads == pytest.approx(20 * RESULT.value_per_share, rel=1e-12)
+
+    def test_references_in_usd_per_ads_are_compared_with_the_value_per_ads(self):
+        """A target per ADS must never be set against the value per ordinary share (20 times smaller)."""
+        target = CASE.references["sellside_target_price"]
+        assert "per ADS" in target.unit and target.kind == "unverified_reference"
+        assert CASE.context["broker_target_ubs"].unit == "USD per ADS"
+        gap_same_unit = RESULT.value_per_ads / target.value - 1
+        gap_wrong_unit = RESULT.value_per_share / target.value - 1
+        assert -0.5 < gap_same_unit < 0.5 and gap_wrong_unit < -0.9
 
     def test_flow_and_stock_items_use_their_own_exchange_rate(self):
         assert CASE.value("revenue_base") == pytest.approx(143_189_602 / 4_325.0501)
@@ -105,6 +121,7 @@ class TestRegressionPins:
     def test_headline_outputs(self):
         assert RESULT.wacc.wacc_pct == pytest.approx(9.15, abs=0.005)
         assert RESULT.value_per_share == pytest.approx(0.698, abs=0.0005)
+        assert RESULT.value_per_ads == pytest.approx(13.96, abs=0.01)
         assert RESULT.terminal_value_share_of_ev == pytest.approx(0.748, abs=0.0005)
 
 

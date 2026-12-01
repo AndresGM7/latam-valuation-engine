@@ -50,7 +50,8 @@ calculation.
 | Purchases of property, plant and equipment, FY2023 | 9,349,885 COP millions |  | Ecopetrol S.A., Form 20-F for fiscal year 2023 (XBRL company facts) | ifrs-full:PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities, 2023 |
 | Purchases of exploration and evaluation assets, FY2023 | 13,964,435 COP millions |  | Ecopetrol S.A., Form 20-F for fiscal year 2023 (XBRL company facts) | ifrs-full:PurchaseOfExplorationAndEvaluationAssets, 2023 |
 | ADS price | 11.92 USD per ADS |  | Daily closing prices (chart API) | EC, close of 2023-12-29 (NYSE) |
-| Ordinary shares per ADS (pending verification) | 20 ordinary shares per ADS |  | Ecopetrol S.A., Form 20-F for fiscal year 2023 (XBRL company facts) | cover page of the Form 20-F (not opened: the SEC archive rejected the automated request) |
+| Shares per ADS | 20 ordinary shares per ADS |  | Ecopetrol S.A., Form 20-F for fiscal year 2021, copy published by the company | Cover page: American Depository Shares, each representing 20 common shares |
+| UBS price target in force on the price date | 12 USD per ADS |  | UBS Research Disclosures, Ecopetrol: history of price targets | Price target set on 2023-08-25 (Neutral), in force until 2024-08-30 |
 <!-- END GENERATED: facts -->
 
 ## Scenario assumptions
@@ -101,11 +102,12 @@ print(round(r.wacc.wacc_pct, 2), round(r.value_per_share, 3))"
 | Non-controlling interests (book value) | USD 6,422 M |
 | Equity value to shareholders | USD 28,686 M |
 | **Value per share (model output)** | **USD 0.698** |
+| **Value per ADS (20 x value per share)** | **USD 13.95** |
 | Terminal value as a share of enterprise value | 74.8% |
 <!-- END GENERATED: output -->
 
 <!-- BEGIN GENERATED: notes -->
-- At 20 ordinary shares per ADS the output is about USD 13.95 per ADS, against an ADS close of USD 11.92 on the price date. The ratio is marked as pending in the case file; the two prices and the exchange rate imply 19.5.
+- One ADS is 20 ordinary shares, so the output is USD 13.95 per ADS, against an ADS close of USD 11.92 on the price date. The two prices and the exchange rate imply 19.5 shares per ADS.
 - Minority interests are deducted at book value: USD 0.156 per share. Their fair value has not been estimated.
 - The terminal growth rate (2.5%) is below the risk-free rate (3.88%).
 - For comparison, the market price per share on the price date was USD 0.612. That is a fact from the table of facts, not an output of the model.
@@ -139,8 +141,10 @@ has been located for them. They are carried in the case file as
 evidence of anything.
 
 <!-- BEGIN GENERATED: references -->
-| Figure quoted in release v0.2 | Value | Why it is unverified |
-|---|---:|---|
-| Sell-side target price | 15 USD, share unit not stated | Attributed in v0.2 to 'Bancolombia Equity Research, Dec 2023'. The report has not been located; publicly reported Bancolombia targets for Ecopetrol are in COP per ordinary share. |
-| Sell-side WACC | 12.5% | Attributed in v0.2 to the same report. The components listed with it in v0.2 (Ke 11.5%, Kd 11.0%, tax 35%, D/V 25%) give 10.41%, not 12.5%. |
+| Figure quoted in release v0.2 | Value | Model output in the same unit | Why it is unverified |
+|---|---:|---:|---|
+| Sell-side target price | 15 USD per ADS (unit inferred) | USD 13.95 per ADS (-7.0%) | Attributed in v0.2 to 'Bancolombia Equity Research, Dec 2023'. Neither the report nor any public mention of a USD 15.00 target by Bancolombia was found; Bancolombia's public targets for Ecopetrol are in COP per ordinary share (for example COP 3,490 in April 2022, La República). The unit is inferred: per ordinary share, USD 15.00 would be 25 times the market price of USD 0.61, so if the figure is genuine it is per ADS, or a COP target converted to one. |
+| Sell-side WACC | 12.5% |  | Attributed in v0.2 to the same report. The components listed with it in v0.2 (Ke 11.5%, Kd 11.0%, tax 35%, D/V 25%) give 10.41%, not 12.5%. |
+
+These figures are not used in any calculation and are not evidence of accuracy: the reports behind them have not been located. The column in the middle only puts the model's output in the same unit.
 <!-- END GENERATED: references -->

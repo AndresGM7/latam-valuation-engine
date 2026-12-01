@@ -222,3 +222,12 @@ the horizon: the perpetuity grows from the flow of year n with that
 reinvestment in place of whatever year n spent, while year n itself keeps what
 it spent. Without it, a perpetuity keeps the tax saving of assets that are
 never replaced.
+
+`PlanInputs.loss_carryforward` applies a rule for carrying tax losses forward
+(`core.financiero.tax_losses`): the years a loss can be used, the share of a
+year's profit it may offset, and whether it grows with inflation
+(`PlanInputs.inflation`). Losses are used oldest first. The statement carries
+forward its losses after interest, and the operating taxes of the free cash
+flow carry forward the operating losses, so the tax saving from interest is
+still the difference between the two. Without a rule the chain is the
+workbook's: a loss creates no tax credit.

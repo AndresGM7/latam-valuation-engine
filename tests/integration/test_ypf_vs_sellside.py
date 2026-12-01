@@ -84,9 +84,17 @@ class TestRegressionPins:
 
 
 class TestPendingAndUnverified:
-    def test_share_price_unit_is_flagged_as_pending_and_explicitly_accepted(self):
-        assert CASE.inputs["price_per_share"].status == "pending"
-        assert CASE.accepted_pending_inputs == ["price_per_share"]
+    def test_one_ads_is_one_class_d_share_so_the_ads_price_prices_every_share(self):
+        ratio = CASE.context["shares_per_ads"]
+        assert (ratio.value, ratio.kind, ratio.status) == (1, "fact", "verified")
+        assert CASE.inputs["price_per_share"].status == "verified"
+        assert CASE.accepted_pending_inputs == []
+        assert RESULT.market_cap == pytest.approx(393.312793 * 17.19)
+        assert RESULT.value_per_ads == RESULT.value_per_share
+
+    def test_references_are_in_usd_per_ads(self):
+        assert "per ADS" in CASE.references["sellside_target_price"].unit
+        assert CASE.context["broker_target_ubs"].value == 18.00
 
     def test_sellside_figures_are_flagged_and_unused(self):
         assert {d.kind for d in CASE.references.values()} == {"unverified_reference"}

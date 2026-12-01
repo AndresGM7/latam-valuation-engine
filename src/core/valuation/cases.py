@@ -221,6 +221,8 @@ class CaseResult:
     value_per_share: float
     price_per_share: float
     terminal_value_share_of_ev: float
+    shares_per_ads: float | None = None
+    value_per_ads: float | None = None
 
 
 @lru_cache(maxsize=1)
@@ -355,6 +357,9 @@ def evaluate_case(case: Case) -> CaseResult:
     )
     minorities = case.value("non_controlling_interests") if "non_controlling_interests" in case.inputs else 0.0
     equity_to_shareholders = dcf.equity_value - minorities
+    value_per_share = equity_to_shareholders / case.value("shares_outstanding_m")
+    # A company listed through depositary shares is compared in that unit: shares per ADS x value per share.
+    ratio = case.context["shares_per_ads"].value if "shares_per_ads" in case.context else None
     return CaseResult(
         case_id=case.case_id,
         market_cap=market_cap,
@@ -365,9 +370,11 @@ def evaluate_case(case: Case) -> CaseResult:
         dcf=dcf,
         non_controlling_interests=minorities,
         equity_value_to_shareholders=equity_to_shareholders,
-        value_per_share=equity_to_shareholders / case.value("shares_outstanding_m"),
+        value_per_share=value_per_share,
         price_per_share=case.value("price_per_share"),
         terminal_value_share_of_ev=dcf.terminal_value_pv / dcf.enterprise_value,
+        shares_per_ads=ratio,
+        value_per_ads=None if ratio is None else value_per_share * ratio,
         **projection,
     )
 

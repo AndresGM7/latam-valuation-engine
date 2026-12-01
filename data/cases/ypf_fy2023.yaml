@@ -13,9 +13,8 @@ information_as_of: 2024-04-25
 currency: USD
 unit: "USD millions"
 price_basis: nominal
-share_unit: "share (one ADS assumed to represent one share)"
+share_unit: "Class D share (one ADS represents one share)"
 wacc_path: B
-accepted_pending_inputs: [price_per_share]
 
 inputs:
   revenue_base:
@@ -62,8 +61,7 @@ inputs:
     source: yahoo_finance_chart
     locator: "YPF, close of 2023-12-29 (NYSE)"
     as_of: 2023-12-29
-    status: pending
-    note: "Applied to all shares on the assumption that one ADS represents one share. That ratio has not been read on the Form 20-F cover page (the SEC archive rejected the automated request)."
+    note: "Applied to all shares: one ADS represents one Class D share (see shares_per_ads in the context)."
 
   revenue_growth_pct:
     value: 8.0
@@ -139,6 +137,22 @@ inputs:
     note: "Cost of debt = risk-free rate + this spread. It prices the sovereign's credit risk, not YPF's own."
 
 context:
+  shares_per_ads:
+    value: 1
+    unit: "Class D shares per ADS"
+    kind: fact
+    source: ypf_20f_fy2023_copy
+    locator: "Cover page: American Depositary Shares, each representing one Class D share, par value 10 pesos per share"
+    as_of: 2024-04-25
+    note: "Read in a copy of the 2023 Form 20-F hosted by a third party; the 2021 Form 20-F published by the company says the same."
+  broker_target_ubs:
+    value: 18.00
+    unit: "USD per ADS"
+    kind: fact
+    source: ubs_disclosures_ypf
+    locator: "Price target set on 2023-12-04 (Neutral), in force on the price date"
+    as_of: 2023-12-04
+    note: "A broker's opinion in force on the price date, quoted for comparison. It is not a measure of the model's accuracy."
   operating_result_fy2023:
     value: -1248
     unit: "USD millions"
@@ -192,9 +206,12 @@ context:
 references:
   sellside_target_price:
     value: 35.00
-    unit: "USD, share unit not stated"
+    unit: "USD per ADS (unit inferred)"
     kind: unverified_reference
-    note: "Described in v0.2 as an 'average of Balanz, Goldman, Banco Comafi', dated '2024-Q1'. No report has been located."
+    note: >-
+      Described in v0.2 as an 'average of Balanz, Goldman, Banco Comafi', dated '2024-Q1'. No report or public
+      mention has been located. One ADS is one share, so a USD target is per ADS. The one broker history that
+      could be read (UBS) had USD 18.00 in force on the price date and did not pass USD 35 until December 2024.
   sellside_wacc_pct:
     value: 27.8
     unit: "%"

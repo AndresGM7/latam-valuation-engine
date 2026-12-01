@@ -37,7 +37,10 @@ expected_inflation:
   as_of: 2026-01-01
   note: >-
     Inflation target of the Banco de la República for 2026, as quoted in a government decree: the bank's
-    own site blocks automated reading. Twelve-month inflation is well above it (see latest_inflation).
+    own site blocks automated reading. Twelve-month inflation is well above it (see latest_inflation). The
+    other country files use the official survey of forecasters for the coming years; Colombia's survey could
+    not be read (the bank's pages require a sign-in or a captcha), so the target is used for every year and
+    the near years are probably understated. Override it in the questionnaire if you have the survey.
 
 latest_inflation:
   value: 0.063
@@ -97,6 +100,14 @@ depreciation_years:
     source: co_et_art137
     locator: 'Article 137, paragraph 1: "Equipo de computación", 20%'
     as_of: 2026-11-30
+
+tax_loss_carryforward:
+  years: 12
+  kind: fact
+  source: co_et_art147
+  locator: 'Article 147, first paragraph: losses offset against ordinary net income of the twelve following tax periods'
+  as_of: 2026-11-30
+  note: "No cap on the share of a year's profit and no indexation in the text. Losses of years before 2017 follow other rules (article 290); a new business has none."
 
 small_business_lending_rate:
   value: 0.2258

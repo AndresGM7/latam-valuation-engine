@@ -17,7 +17,9 @@ Two conventions are available:
 `TEXTBOOK` (default)
     Taxes are the operating taxes (operating profit x tax rate, zero on a loss),
     so the flow does not depend on financing. Working capital is recovered in
-    the last year.
+    the last year. With `PlanInputs.loss_carryforward`, the operating losses of
+    early years reduce the operating taxes of later years, and the statement
+    does the same with its own losses after interest.
 
 `WORKBOOK_2016`
     Reproduces the original workbook exactly. It differs from the textbook in
@@ -48,9 +50,10 @@ spends.
 
 Investor cash flow: project flow - interest - principal + tax saving from
 interest. Under `TEXTBOOK` the saving is the tax actually avoided: operating
-taxes minus the taxes of the statement. It is zero when the operating profit
-is not positive, and smaller than interest x rate when interest exceeds the
-operating profit. Under `WORKBOOK_2016` it is interest x tax rate, as in the
+taxes minus the taxes of the statement. Without loss carry-forward it is zero
+when the operating profit is not positive, and smaller than interest x rate
+when interest exceeds the operating profit; with carry-forward, interest that
+deepens a loss saves tax in the later year that absorbs it. Under `WORKBOOK_2016` it is interest x tax rate, as in the
 workbook.
 """
 
@@ -63,6 +66,7 @@ from typing import Literal
 from ..valuation.irr import IRRResult, internal_rate_of_return, net_present_value
 from .credit import CreditRow, amortization_schedule
 from .income_statement import IncomeStatement, IncomeStatementInputs, income_statement
+from .tax_losses import LossCarryforward, taxable_profit_after_losses
 from .working_capital import WorkingCapital, WorkingCapitalPolicy, working_capital
 
 
@@ -101,6 +105,8 @@ def free_cash_flow(
     convention: CashFlowConvention = TEXTBOOK,
     loan_principal: Sequence[float] | None = None,
     later_capex: Sequence[float] | None = None,
+    carryforward: LossCarryforward | None = None,
+    inflation: Sequence[float] | None = None,
 ) -> FreeCashFlow:
     n = inputs.years
     if later_capex is not None and len(later_capex) != n:
@@ -111,6 +117,11 @@ def free_cash_flow(
         raise ValueError("this convention needs the loan principal repaid in each year")
 
     depreciation = inputs.depreciation
+    if carryforward is None:
+        operating_base = [max(op, 0.0) for op in statement.operating_profit]
+    else:
+        # The unlevered firm carries forward its own operating losses.
+        operating_base = taxable_profit_after_losses(statement.operating_profit, carryforward, inflation)
     ebitda, taxes = [0.0], [0.0]
     for t in range(n):
         value = statement.operating_profit[t] + depreciation[t]
@@ -120,7 +131,7 @@ def free_cash_flow(
         if convention.taxes == "after_interest":
             taxes.append(statement.taxes[t])
         else:
-            taxes.append(max(statement.operating_profit[t], 0.0) * inputs.tax_rate[t])
+            taxes.append(operating_base[t] * inputs.tax_rate[t])
 
     increments = list(wc.increments)
     if not convention.recover_working_capital_at_end:
@@ -180,6 +191,8 @@ class PlanInputs:
     terminal_growth: float
     capex: Sequence[float] | None = None
     terminal_capex: float | None = None
+    loss_carryforward: LossCarryforward | None = None
+    inflation: Sequence[float] | None = None
 
 
 @dataclass(frozen=True)
@@ -234,10 +247,10 @@ def financial_plan(plan: PlanInputs, convention: CashFlowConvention = TEXTBOOK) 
         interest=interest,
         tax_rate=plan.tax_rate,
     )
-    statement = income_statement(inputs)
+    statement = income_statement(inputs, plan.loss_carryforward, plan.inflation)
     cash_flow = free_cash_flow(
         inputs, statement, wc, plan.initial_capex, convention=convention, loan_principal=principal,
-        later_capex=plan.capex,
+        later_capex=plan.capex, carryforward=plan.loss_carryforward, inflation=plan.inflation,
     )
     fcl = cash_flow.free_cash_flow
 

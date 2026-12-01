@@ -475,3 +475,109 @@ br_ibge_pac_2023:
   published: "2025"
   retrieved: 2026-11-30
   redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+ar_bcra_rem_2026_10:
+  title: "Relevamiento de Expectativas de Mercado (REM), October 2026, results tables"
+  publisher: "Banco Central de la República Argentina"
+  url: "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-tablas-2026-10.xlsx"
+  identifier: "Survey of 28-30 October 2026, 45 participants; report https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-2026-10.pdf"
+  published: "2026-11-05"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+co_et_art147:
+  title: "Estatuto Tributario, artículo 147 (consolidated text)"
+  publisher: "Secretaría General del Senado de la República de Colombia"
+  url: "http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr006.html"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+cl_sii_lir:
+  title: "Ley sobre Impuesto a la Renta, compiled text updated to Ley 21.210"
+  publisher: "Servicio de Impuestos Internos (SII)"
+  url: "https://www.sii.cl/normativa_legislacion/leyimpuestoalarenta.pdf"
+  published: "2020-10-21"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+pe_lir_art50:
+  title: "Ley del Impuesto a la Renta (Texto Único Ordenado), capítulo VI, artículo 50"
+  publisher: "SUNAT"
+  url: "https://www.sunat.gob.pe/legislacion/renta/ley/capvi.pdf"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+br_lei_9065:
+  title: "Lei 9.065 de 20 de junho de 1995, artigos 15 e 16"
+  publisher: "Presidência da República do Brasil"
+  url: "https://www.planalto.gov.br/ccivil_03/leis/l9065.htm"
+  identifier: "Receita Federal, Perguntas e Respostas Pessoa Jurídica 2025: no time limit for offsetting tax losses"
+  published: "1995-06-20"
+  retrieved: 2026-11-30
+  redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
+
+br_bcb_focus_2026_11_27:
+  title: "Focus survey of market expectations, IPCA by calendar year (ExpectativasMercadoAnuais)"
+  publisher: "Banco Central do Brasil, Olinda open-data API"
+  url: "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$filter=Indicador%20eq%20'IPCA'%20and%20Data%20eq%20'2026-11-27'%20and%20baseCalculo%20eq%200&$format=json"
+  identifier: "Data 2026-11-27, baseCalculo 0; median of 118 to 147 respondents depending on the year"
+  published: "2026-11-27"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+mx_banxico_encuesta_2026_10:
+  title: "Encuesta sobre las Expectativas de los Especialistas en Economía del Sector Privado: octubre de 2026"
+  publisher: "Banco de México"
+  url: "https://www.banxico.org.mx/publicaciones-y-prensa/encuestas-sobre-las-expectativas-de-los-especialis/%7BD4B6ED49-140C-AE4A-7D64-3CA5B1974667%7D.pdf"
+  published: "2026-11-03"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+cl_bcch_eee_2026_11:
+  title: "Encuesta de Expectativas Económicas, expectativas de inflación (cuadro EXE_BCCH_01)"
+  publisher: "Banco Central de Chile, Base de Datos Estadísticos"
+  url: "https://si3.bcentral.cl/Siete/ES/Siete/Cuadro/CAP_EXP_ECO/MN_EXP_EC11/EXE_BCCH_01"
+  identifier: "Columns Oct.2026 and Nov.2026"
+  published: "2026-11"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+pe_bcrp_expectativas_12m:
+  title: "Serie PD12912AM, expectativa de inflación a 12 meses (encuesta de expectativas macroeconómicas)"
+  publisher: "Banco Central de Reserva del Perú"
+  url: "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD12912AM/json/2026-8/2026-10"
+  published: "2026-11-05"
+  retrieved: 2026-11-30
+  redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
+
+ecopetrol_20f_fy2021:
+  title: "Ecopetrol S.A., Form 20-F for fiscal year 2021, copy published by the company"
+  publisher: "Ecopetrol S.A."
+  url: "https://www.ecopetrol.com.co/wps/wcm/connect/22a8a7ef-d4ef-46ac-a195-fa7a3acb0e89/22-10205-1_D15.6_ECOPETROL+S.A._20-F.pdf?MOD=AJPERES&attachment=false&id=1650922322313"
+  identifier: "Corroborated for 2023 by La República, 11 September 2023: https://www.larepublica.co/economia/ecopetrol-toca-la-campana-en-bolsa-de-ny-y-presenta-cambios-en-su-estrategia-a-2040-3701628"
+  published: "2022-04-25"
+  retrieved: 2026-11-30
+  redistribution: "Issuer's public filing. Individual figures are quoted; the document is not redistributed."
+
+ypf_20f_fy2023_copy:
+  title: "YPF S.A., Form 20-F for fiscal year 2023 (copy hosted by AnnualReports.com)"
+  publisher: "YPF S.A.; copy published by AnnualReports.com"
+  url: "https://www.annualreports.com/HostedData/AnnualReportArchive/y/NYSE_YPF_2023.pdf"
+  identifier: "The SEC archive rejects automated requests without a personal contact e-mail; the cover page was read in this copy"
+  published: "2024-04-25"
+  retrieved: 2026-11-30
+  redistribution: "Issuer's public filing. Individual figures are quoted; the document is not redistributed."
+
+ubs_disclosures_ecopetrol:
+  title: "UBS Research Disclosures, Ecopetrol: history of price targets"
+  publisher: "UBS"
+  url: "https://research.ibb.ubs.com/openaccess/compliance/145951_1_new.html"
+  retrieved: 2026-11-30
+  redistribution: "Broker's public disclosure page. The figure is quoted with attribution; the page is not redistributed."
+
+ubs_disclosures_ypf:
+  title: "UBS Research Disclosures, YPF: history of price targets"
+  publisher: "UBS"
+  url: "https://research.ibb.ubs.com/openaccess/compliance/96649_1_new.html"
+  retrieved: 2026-11-30
+  redistribution: "Broker's public disclosure page. The figure is quoted with attribution; the page is not redistributed."

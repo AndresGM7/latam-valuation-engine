@@ -187,22 +187,38 @@ context:
     source: yahoo_finance_chart
     locator: "EC, close of 2023-12-29 (NYSE)"
     as_of: 2023-12-29
-  ordinary_shares_per_ads:
+  shares_per_ads:
     value: 20
     unit: "ordinary shares per ADS"
     kind: fact
-    source: sec_ecopetrol_20f_fy2023
-    locator: "cover page of the Form 20-F (not opened: the SEC archive rejected the automated request)"
-    as_of: 2023-12-31
-    status: pending
-    note: "Reported as 20 by SEC filings of 2009, 2010 and 2021 found through a search engine. Corroborated by prices: 11.92 USD x 3,822.05 / 2,340 COP = 19.5. Confirm on the 2023 cover page."
+    source: ecopetrol_20f_fy2021
+    locator: "Cover page: American Depository Shares, each representing 20 common shares"
+    as_of: 2022-04-25
+    note: >-
+      Read on the 2021 Form 20-F published by the company; the 2023 cover is only on the SEC archive, which
+      rejects automated requests. Corroborated for 2023: the press reported 20 shares per ADR on 11 September
+      2023, and prices imply 11.92 USD x 3,822.05 / 2,340 COP = 19.5 on the price date.
+
+  broker_target_ubs:
+    value: 12.00
+    unit: "USD per ADS"
+    kind: fact
+    source: ubs_disclosures_ecopetrol
+    locator: "Price target set on 2023-08-25 (Neutral), in force until 2024-08-30"
+    as_of: 2023-08-25
+    note: "A broker's opinion in force on the price date, quoted for comparison. It is not a measure of the model's accuracy."
 
 references:
   sellside_target_price:
     value: 15.00
-    unit: "USD, share unit not stated"
+    unit: "USD per ADS (unit inferred)"
     kind: unverified_reference
-    note: "Attributed in v0.2 to 'Bancolombia Equity Research, Dec 2023'. The report has not been located; publicly reported Bancolombia targets for Ecopetrol are in COP per ordinary share."
+    note: >-
+      Attributed in v0.2 to 'Bancolombia Equity Research, Dec 2023'. Neither the report nor any public mention
+      of a USD 15.00 target by Bancolombia was found; Bancolombia's public targets for Ecopetrol are in COP per
+      ordinary share (for example COP 3,490 in April 2022, La República). The unit is inferred: per ordinary
+      share, USD 15.00 would be 25 times the market price of USD 0.61, so if the figure is genuine it is per
+      ADS, or a COP target converted to one.
   sellside_wacc_pct:
     value: 12.5
     unit: "%"

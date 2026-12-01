@@ -27,13 +27,38 @@ corporate_tax_rate:
     MXN 35 million may use the Régimen Simplificado de Confianza (decree of 12-11-2021); not modelled.
 
 expected_inflation:
-  value: 0.03
-  unit: ratio per year
+  value: 0.037
+  unit: ratio per year, average
   kind: fact
-  source: mx_banxico_programa_monetario_2026
-  locator: 'Point target of 3%, with a band of one percentage point either way'
-  as_of: 2026-01-01
-  note: "Inflation target of the Banco de México."
+  source: mx_banxico_encuesta_2026_10
+  locator: 'Table 5, inflation from five to eight years, median (average for 2031 to 2034)'
+  as_of: 2026-10-29
+  note: >-
+    Long-run rate, used after 2028 and for growth after the horizon. The Banco de México's target is 3%
+    (Programa Monetario 2026); forecasters expect 3.7% for 2031-2034 and 3.8% on average for 2027-2030.
+
+expected_inflation_path:
+  2026:
+    value: 0.0388
+    unit: ratio per year, December on December
+    kind: fact
+    source: mx_banxico_encuesta_2026_10
+    locator: 'Table 2, for 2026 (December on December), median, October survey'
+    as_of: 2026-10-29
+  2027:
+    value: 0.0385
+    unit: ratio per year, December on December
+    kind: fact
+    source: mx_banxico_encuesta_2026_10
+    locator: 'Table 2, for 2027 (December on December), median, October survey'
+    as_of: 2026-10-29
+  2028:
+    value: 0.0378
+    unit: ratio per year, December on December
+    kind: fact
+    source: mx_banxico_encuesta_2026_10
+    locator: 'Table 2, for 2028 (December on December), median, October survey'
+    as_of: 2026-10-29
 
 latest_inflation:
   value: 0.0375
@@ -95,6 +120,18 @@ depreciation_years:
     locator: 'Article 34, section VII: 30% for personal computers'
     as_of: 2013-12-11
     note: "Maximum yearly tax rate of 30%; the model rounds the life up to 4 years so as not to deduct more than the ceiling."
+
+tax_loss_carryforward:
+  years: 10
+  indexed: true
+  kind: fact
+  source: mx_lisr_dof_2013
+  locator: 'Article 57: a tax loss reduces the tax profit of the ten following years, updated by the inflation factor'
+  as_of: 2013-12-11
+  note: >-
+    Read in the decree as published in 2013 (the consolidated text could not be reached). The law indexes the loss with the
+    official inflation factor, modelled with the plan's expected inflation. A loss not used in a year when it could have been is
+    lost: the model always uses it as early as it can.
 
 survival:
   1:

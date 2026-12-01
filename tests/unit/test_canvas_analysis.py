@@ -184,14 +184,13 @@ class TestChecks:
         check = next(c for c in e.checks if c.code == "required_return_vs_market")
         assert e.metrics["debt"] == 0.0 and f"{unlevered:.1%}" in check.message
 
-    def test_a_published_tax_schedule_that_is_not_applied_is_reported(self):
+    def test_an_assumed_first_year_is_reported_when_the_calendar_matters(self):
         pack = make_pack(corporate_tax_schedule={2027: assumed(0.25, "ratio")})
-        check = next(c for c in evaluate(Q, pack, iterations=0).checks if c.code == "tax_schedule_not_applied")
-        assert check.level == "context" and "25.0% from 2027" in check.message and "`first_year`" in check.message
-        applied = evaluate(make_questionnaire(first_year=2026), pack, iterations=0)
-        assert "tax_schedule_not_applied" not in codes(applied)
-        assert "corporate_tax_schedule.2027" in {entry.name for entry in applied.ledger}
-        assert "tax_schedule_not_applied" not in codes(BASE)
+        check = next(c for c in evaluate(Q, pack, iterations=0).checks if c.code == "first_year_assumed")
+        assert check.level == "context" and "2027" in check.message and "tax rates" in check.message
+        assert "first_year_assumed" not in codes(evaluate(make_questionnaire(first_year=2026), pack, iterations=0))
+        # without a schedule or an inflation path the calendar changes nothing, so nothing is said
+        assert "first_year_assumed" not in codes(BASE)
 
     def test_required_return_below_the_market_reference_is_noticed(self):
         low = make_questionnaire(financing=Q.financing.model_copy(update={"required_return": 0.20}))
@@ -402,8 +401,34 @@ class TestLedger:
         }
         # from 2030 on only the last scheduled rate applies: the general rate is not listed
         assert tax_rows(first_year=2030) == {"corporate_tax_schedule.2029": 0.20}
-        assert tax_rows() == {"corporate_tax_rate": 0.30}
+        # no first year: the plan starts in 2027, the year after the review
+        assert tax_rows() == {"corporate_tax_schedule.2027": 0.25, "corporate_tax_schedule.2029": 0.20}
         assert tax_rows(first_year=2030, tax_rate=0.10) == {"corporate_tax_rate": 0.10}
+        assert {e.name for e in evaluate(Q, make_pack(), iterations=0).ledger if e.name.startswith("corporate")} == {
+            "corporate_tax_rate"
+        }
+
+    def test_inflation_rows_name_each_path_entry_used_and_the_long_run_rate(self):
+        pack = make_pack(
+            expected_inflation=assumed(0.04, "ratio"),
+            expected_inflation_path={2027: assumed(0.20, "ratio"), 2028: assumed(0.10, "ratio")},
+        )
+        rows = {e.name: e.value for e in evaluate(Q, pack, iterations=0).ledger if "inflation" in e.name}
+        assert rows == {
+            "expected_inflation_path.2027": 0.20, "expected_inflation_path.2028": 0.10, "expected_inflation": 0.04,
+        }
+        overridden = {e.name: e.kind for e in evaluate(make_questionnaire(inflation=0.05), pack, iterations=0).ledger
+                      if "inflation" in e.name}
+        assert overridden == {"expected_inflation": "override"}
+
+    def test_the_tax_loss_rule_is_listed_with_its_terms(self):
+        from src.core.canvas.country import TaxLossRule
+
+        rule = TaxLossRule(years=None, cap_share=0.3, kind="assumption", note="Round numbers for the test.")
+        row = next(e for e in evaluate(Q, make_pack(tax_loss_carryforward=rule), iterations=0).ledger
+                   if e.name == "tax_loss_carryforward")
+        assert row.value == 0.0 and "no time limit" in row.unit and "30%" in row.unit
+        assert "tax_loss_carryforward" not in {e.name for e in BASE.ledger}
 
     def test_a_life_stated_in_the_questionnaire_leaves_the_country_default_out(self):
         assets = [a.model_copy(update={"useful_life_years": 4}) for a in Q.assets]

@@ -6,6 +6,10 @@ chose it and why. Sources are registered in `data/sources/sources.yaml`.
 
 These are defaults. A questionnaire can override any of them, and the result
 lists what was used. Adding a country means adding one file; no code changes.
+
+Calendar: a plan whose first year is not stated starts the year after the
+country file was reviewed (`default_first_year`). Year-dependent values (the
+expected inflation path and a legislated tax schedule) follow that calendar.
 """
 
 from __future__ import annotations
@@ -13,14 +17,48 @@ from __future__ import annotations
 from datetime import date
 from functools import cache
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from ..financiero import LossCarryforward
 from ..valuation.cases import Datum, load_sources
 
 ASSET_CLASSES = ("buildings", "machinery", "furniture", "vehicles", "computers")
 _COUNTRIES_DIR = Path(__file__).resolve().parents[3] / "data" / "countries"
+
+
+class TaxLossRule(BaseModel):
+    """How long, and how much of a year's profit, earlier tax losses may offset; with provenance."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    years: int | None = None
+    cap_share: float = 1.0
+    indexed: bool = False
+    kind: Literal["fact", "assumption"]
+    source: str | None = None
+    locator: str | None = None
+    as_of: date | None = None
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> TaxLossRule:
+        if self.kind == "fact" and not (self.source and self.locator and self.as_of):
+            raise ValueError("a fact needs `source`, `locator` and `as_of`")
+        if self.kind == "assumption" and not self.note:
+            raise ValueError("an assumption needs a `note` stating who chose it and why")
+        self.rule()  # validates years and cap_share
+        return self
+
+    def rule(self) -> LossCarryforward:
+        return LossCarryforward(years=self.years, cap_share=self.cap_share, indexed=self.indexed)
+
+    def describe(self) -> str:
+        span = "no time limit" if self.years is None else f"{self.years} years"
+        cap = "" if self.cap_share == 1.0 else f", up to {self.cap_share:.0%} of each year's profit"
+        return f"{span}{cap}{', indexed' if self.indexed else ''}"
 
 
 class CountryPack(BaseModel):
@@ -36,10 +74,12 @@ class CountryPack(BaseModel):
     corporate_tax_rate: Datum
     corporate_tax_schedule: dict[int, Datum] = {}
     expected_inflation: Datum
+    expected_inflation_path: dict[int, Datum] = {}
     latest_inflation: Datum | None = None
     employer_cost_factor: Datum
     depreciation_years: dict[str, Datum]
     small_business_lending_rate: Datum | None = None
+    tax_loss_carryforward: TaxLossRule | None = None
     survival: dict[int, Datum] = {}
     sales_per_business: dict[str, Datum] = {}
     notes: list[str] = []
@@ -55,6 +95,8 @@ class CountryPack(BaseModel):
             raise ValueError("corporate_tax_schedule must hold ratios between 0 and 1")
         if not -0.5 < self.expected_inflation.value < 5:
             raise ValueError("expected_inflation must be a ratio (0.03 = 3%)")
+        if any(not -0.5 < d.value < 5 for d in self.expected_inflation_path.values()):
+            raise ValueError("expected_inflation_path must hold ratios (0.03 = 3%)")
         if self.employer_cost_factor.value < 1:
             raise ValueError("employer_cost_factor is total employer cost over 12 gross monthly salaries; it cannot be below 1")
         if self.minimum_wage_monthly.value <= 0:
@@ -78,6 +120,7 @@ class CountryPack(BaseModel):
             "employer_cost_factor": self.employer_cost_factor,
         }
         flat.update({f"corporate_tax_schedule.{k}": v for k, v in self.corporate_tax_schedule.items()})
+        flat.update({f"expected_inflation_path.{k}": v for k, v in self.expected_inflation_path.items()})
         flat.update({f"depreciation_years.{k}": v for k, v in self.depreciation_years.items()})
         if self.latest_inflation is not None:
             flat["latest_inflation"] = self.latest_inflation
@@ -88,23 +131,48 @@ class CountryPack(BaseModel):
         return flat
 
     def source_ids(self) -> set[str]:
-        return {d.source for d in self.data().values() if d.source}
+        ids = {d.source for d in self.data().values() if d.source}
+        if self.tax_loss_carryforward is not None and self.tax_loss_carryforward.source:
+            ids.add(self.tax_loss_carryforward.source)
+        return ids
 
-    def tax_rates(self, first_year: int | None, years: int) -> list[float]:
-        """Corporate tax rate of each projected year.
+    @property
+    def default_first_year(self) -> int:
+        """Calendar year of year 1 when a questionnaire does not state it: the year after the review."""
+        return self.reviewed.year + 1
 
-        Without a calendar year for year 1, or without a published schedule, the
-        general rate applies to every year. With both, each year takes the rate
-        the schedule sets for it: the latest entry not after that year, and the
-        general rate for years before the first entry.
+    def tax_rate_datum(self, year: int) -> tuple[str, Datum]:
+        """The corporate tax rate that applies to a calendar year, and the name of its entry.
+
+        The latest entry of the schedule not after that year; the general rate
+        when there is no schedule or the year comes before it.
         """
-        if first_year is None or not self.corporate_tax_schedule:
-            return [self.corporate_tax_rate.value] * years
-        rates = []
-        for year in range(first_year, first_year + years):
-            known = [y for y in self.corporate_tax_schedule if y <= year]
-            rates.append(self.corporate_tax_schedule[max(known)].value if known else self.corporate_tax_rate.value)
-        return rates
+        known = [y for y in self.corporate_tax_schedule if y <= year]
+        if not known:
+            return "corporate_tax_rate", self.corporate_tax_rate
+        chosen = max(known)
+        return f"corporate_tax_schedule.{chosen}", self.corporate_tax_schedule[chosen]
+
+    def tax_rates(self, first_year: int, years: int) -> list[float]:
+        """Corporate tax rate of each projected year, starting with calendar year `first_year`."""
+        return [self.tax_rate_datum(year)[1].value for year in range(first_year, first_year + years)]
+
+    def inflation_datum(self, year: int) -> tuple[str, Datum]:
+        """The expected inflation of a calendar year, and the name of its entry.
+
+        The path where it covers the year; the first entry of the path for
+        earlier years; the long-run `expected_inflation` after the path ends,
+        and for every year when there is no path.
+        """
+        path = self.expected_inflation_path
+        if not path or year > max(path):
+            return "expected_inflation", self.expected_inflation
+        chosen = year if year in path else min(path) if year < min(path) else max(y for y in path if y <= year)
+        return f"expected_inflation_path.{chosen}", path[chosen]
+
+    def inflation_rates(self, first_year: int, years: int) -> list[float]:
+        """Expected inflation of each projected year, starting with calendar year `first_year`."""
+        return [self.inflation_datum(year)[1].value for year in range(first_year, first_year + years)]
 
     def survival_curve(self, years: int) -> list[float] | None:
         """Share of new firms alive at the end of years 1..`years`, or None when the pack has no data.

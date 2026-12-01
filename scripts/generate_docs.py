@@ -100,7 +100,8 @@ LABELS = {
     "purchase_of_exploration_assets_fy2023": "Purchases of exploration and evaluation assets, FY2023",
     "purchases_of_ppe_and_intangibles_fy2023": "Purchases of fixed and intangible assets, FY2023",
     "ads_price_usd": "ADS price",
-    "ordinary_shares_per_ads": "Ordinary shares per ADS",
+    "shares_per_ads": "Shares per ADS",
+    "broker_target_ubs": "UBS price target in force on the price date",
     "borrowings": "Loans",
     "lease_liabilities": "Lease liabilities",
     "ebitda_fy2023": "EBITDA, FY2023",
@@ -463,6 +464,10 @@ def case_output(case: Case, r: CaseResult) -> str:
     rows += [
         ("Equity value to shareholders", f"{cur} {money(r.equity_value_to_shareholders)} M"),
         ("**Value per share (model output)**", f"**{cur} {r.value_per_share:.{decimals}f}**"),
+        *(
+            [(f"**Value per ADS ({r.shares_per_ads:g} x value per share)**", f"**{cur} {r.value_per_ads:.2f}**")]
+            if r.value_per_ads is not None else []
+        ),
         ("Terminal value as a share of enterprise value", f"{r.terminal_value_share_of_ev:.1%}"),
     ]
     return "\n".join(["| Output | Value |", "|---|---:|", *[f"| {name} | {value} |" for name, value in rows]])
@@ -528,15 +533,15 @@ def case_notes(case: Case, r: CaseResult) -> str:
 def _case_notes(case: Case, r: CaseResult) -> str:
     cur = case.currency
     if case.case_id == "ecopetrol_fy2023":
-        ratio = case.context["ordinary_shares_per_ads"].value
+        ratio = case.context["shares_per_ads"].value
         ads = case.context["ads_price_usd"].value
         implied = ads * case.value("fx_cop_per_usd_2023_12_29") / case.inputs["price_per_share"].value
         per_share = r.non_controlling_interests / case.value("shares_outstanding_m")
         return "\n".join(
             [
-                f"- At {ratio:g} ordinary shares per ADS the output is about USD {r.value_per_share * ratio:.2f} per ADS, "
-                f"against an ADS close of USD {ads:.2f} on the price date. The ratio is marked as pending in the case file; "
-                f"the two prices and the exchange rate imply {implied:.1f}.",
+                f"- One ADS is {ratio:g} ordinary shares, so the output is USD {r.value_per_ads:.2f} per ADS, against an "
+                f"ADS close of USD {ads:.2f} on the price date. The two prices and the exchange rate imply {implied:.1f} "
+                "shares per ADS.",
                 f"- Minority interests are deducted at book value: USD {per_share:.3f} per share. Their fair value has not been estimated.",
                 f"- The terminal growth rate ({case.value('terminal_growth_pct'):g}%) is below the risk-free rate ({case.value('risk_free_rate_pct'):g}%).",
             ]
@@ -572,9 +577,21 @@ def _case_notes(case: Case, r: CaseResult) -> str:
 
 
 def case_references(case: Case) -> str:
-    lines = ["| Figure quoted in release v0.2 | Value | Why it is unverified |", "|---|---:|---|"]
+    r = evaluate_case(case)
+    lines = [
+        "| Figure quoted in release v0.2 | Value | Model output in the same unit | Why it is unverified |",
+        "|---|---:|---:|---|",
+    ]
     for name, datum in case.references.items():
-        lines.append(f"| {label(name)} | {quantity(datum.value, datum.unit)} | {datum.note} |")
+        same = ""
+        if "per ADS" in datum.unit and r.value_per_ads is not None:
+            same = f"{case.currency} {r.value_per_ads:.2f} per ADS ({r.value_per_ads / datum.value - 1:+.1%})"
+        lines.append(f"| {label(name)} | {quantity(datum.value, datum.unit)} | {same} | {datum.note} |")
+    lines += [
+        "",
+        "These figures are not used in any calculation and are not evidence of accuracy: the reports behind them "
+        "have not been located. The column in the middle only puts the model's output in the same unit.",
+    ]
     return "\n".join(lines)
 
 
@@ -611,10 +628,11 @@ def percent(value: float, digits: int = 1) -> str:
 
 def questionnaire_country_table() -> str:
     lines = [
-        "| Country | Currency | Minimum wage, month | Corporate tax | Inflation used | Latest inflation "
+        "| Country | Currency | Minimum wage, month | Corporate tax | Tax losses carried forward "
+        "| Expected inflation by year, then long run | Latest inflation "
         "| Employer cost factor | Lives: buildings / machinery / furniture / vehicles / computers "
         "| Small-business loan rate | New firms alive at 5 years |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for code in list_country_packs():
         p = load_country_pack(code)
@@ -623,10 +641,21 @@ def questionnaire_country_table() -> str:
         )
         lending = p.small_business_lending_rate
         latest = p.latest_inflation
+        path = [mark(d, f"{year}: {percent(d.value)}") for year, d in sorted(p.expected_inflation_path.items())]
+        inflation = "; ".join([*path, mark(p.expected_inflation, ("then " if path else "") + percent(p.expected_inflation.value))])
+        tax = mark(p.corporate_tax_rate, percent(p.corporate_tax_rate.value))
+        if p.corporate_tax_schedule:
+            tax += "; " + "; ".join(
+                mark(d, f"{year}: {percent(d.value)}") for year, d in sorted(p.corporate_tax_schedule.items())
+            )
+        losses = p.tax_loss_carryforward
+        losses_text = "not stated" if losses is None else (
+            losses.describe() + (" (a)" if losses.kind == "assumption" else "")
+        )
         lines.append(
             f"| {p.name} | {p.currency} | {mark(p.minimum_wage_monthly, number(p.minimum_wage_monthly.value))} "
-            f"| {mark(p.corporate_tax_rate, percent(p.corporate_tax_rate.value))} "
-            f"| {mark(p.expected_inflation, percent(p.expected_inflation.value))} "
+            f"| {tax} | {losses_text} "
+            f"| {inflation} "
             f"| {percent(latest.value, 2) + ' (' + latest.as_of.strftime('%b %Y') + ')' if latest else 'n/a'} "
             f"| {mark(p.employer_cost_factor, f'{p.employer_cost_factor.value:.4f}')} | {lives} "
             f"| {mark(lending, percent(lending.value, 2)) if lending else 'n/a'} "

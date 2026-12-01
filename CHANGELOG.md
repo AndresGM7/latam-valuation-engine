@@ -12,6 +12,20 @@ was published while the metadata still read `0.1.0` and its entry below is
 marked "in development"; both are left as they were.
 
 ### Added
+- Tax losses carried forward (`core.financiero.tax_losses`, `PlanInputs.loss_carryforward`),
+  with the rule of each country in its file: Colombia 12 years; Mexico 10 years,
+  indexed; Argentina 5 years, indexed; Chile no limit, indexed; Peru 4 years
+  (system a, the default); Brazil no limit, 30% of each year's profit.
+- Expected inflation by calendar year in the country files, from the official
+  survey of forecasters of each country (median), with a long-run rate after the
+  last surveyed year. The questionnaire states the calendar year of year 1
+  (`first_year`); without it, the plan starts the year after the country data was
+  reviewed, and the output says so.
+- Case results give the value per depositary share (`value_per_ads`). Ecopetrol:
+  20 ordinary shares per ADS, read on the company's Form 20-F; YPF: one Class D
+  share per ADS, read on the 2023 Form 20-F. The case documents put unverified
+  sell-side figures next to the output in the same unit, and quote the UBS
+  targets in force on the price date as a comparison, not as validation.
 - The questionnaire: from answers about a business model to a financial plan.
   - `src/core/canvas/workshop_2016.py` ports the questionnaire of the 2016
     workbook as it is. Golden test `tests/golden/workbook_questionnaire_483542c4.json`:
@@ -71,6 +85,13 @@ marked "in development"; both are left as they were.
   rates.
 - `run_monte_carlo_enterprise_value`: a separate mode with a Gordon-growth
   terminal value.
+
+### Changed (questionnaire)
+- Argentina's expected inflation is the market's median path (30.4% for 2026,
+  21.9% for 2027, 15.3% for 2028 and after) instead of the latest twelve-month
+  reading of 33.1% held for every year.
+- A replacement asset costs its price in the prices of the year it is bought, like
+  every other cost of that year. It was indexed one year too many.
 
 ### Changed (financial chain)
 - `financial_plan` takes no loan when the year-0 outlay is not positive (no

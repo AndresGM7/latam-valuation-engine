@@ -27,14 +27,40 @@ corporate_tax_rate:
     override this rate. Individuals may use the Monotributo regime; not modelled.
 
 expected_inflation:
-  value: 0.331
+  value: 0.1534
   unit: ratio per year
   kind: assumption
-  source: ar_bcra_variables
+  source: ar_bcra_rem_2026_10
   note: >-
-    Argentina has no inflation target: the central bank runs a monetary-aggregates regime. The latest
-    twelve-month inflation (33.1%, October 2026) is used as a placeholder for every year. Replace it with
-    your own expectation: a five-year plan is very sensitive to it.
+    Long-run rate, used after 2028 and for growth after the horizon. Argentina has no inflation target and
+    no survey or official source publishes a market expectation beyond 2028, so the last market median
+    (2028) is held. The 2027 budget bill of 15 September 2026 assumes 10% for 2028 and 6% for 2029; it is a
+    policy assumption, not a market expectation, and is not used. A plan whose value depends on this rate
+    should be run again with a lower one.
+
+expected_inflation_path:
+  2026:
+    value: 0.3036
+    unit: ratio per year, December on December
+    kind: fact
+    source: ar_bcra_rem_2026_10
+    locator: 'Sheet "Cuadros de resultados", row "2026", reference "var. % i.a.; dic-26", median (D16)'
+    as_of: 2026-10-30
+    note: "Median of 45 forecasters surveyed on 28-30 October, before October CPI was published (2.2% a month against 1.8% expected)."
+  2027:
+    value: 0.219
+    unit: ratio per year, December on December
+    kind: fact
+    source: ar_bcra_rem_2026_10
+    locator: 'Sheet "Cuadros de resultados", row "2027", reference "var. % i.a.; dic-27", median (D17)'
+    as_of: 2026-10-30
+  2028:
+    value: 0.1534
+    unit: ratio per year, December on December
+    kind: fact
+    source: ar_bcra_rem_2026_10
+    locator: 'Sheet "Cuadros de resultados", row "2028", reference "var. % i.a.; dic-28", median (D18)'
+    as_of: 2026-10-30
 
 latest_inflation:
   value: 0.331
@@ -87,6 +113,15 @@ depreciation_years:
     kind: assumption
     source: ar_ganancias_to2019
     note: "The law sets no rate: cost is divided by the years of probable useful life (art. 88). Three years is a customary figure, not read in a source."
+
+tax_loss_carryforward:
+  years: 5
+  indexed: true
+  kind: fact
+  source: ar_ganancias_to2019
+  locator: 'Article 25: no deduction five years after the year of the loss; losses of fiscal years from 1 January 2025 updated by the consumer price index'
+  as_of: 2026-11-30
+  note: "Indexation with the plan's expected inflation. Losses of a specific nature (shares, securities, derivatives) and of foreign source are not modelled."
 
 notes:
   - >-

@@ -26,14 +26,25 @@ corporate_tax_rate:
     (Decreto Legislativo 1269), which has a lower rate on the first part of the profit; not modelled.
 
 expected_inflation:
-  value: 0.02
+  value: 0.0305
   unit: ratio per year
   kind: assumption
-  source: pe_mef_presupuesto_2027
+  source: pe_bcrp_expectativas_12m
   note: >-
-    Midpoint of the central bank's target range of 1% to 3%, as quoted by the Ministry of Economy and
-    Finance; the bank's main site blocks automated reading. Twelve-month inflation is above the range
-    (see latest_inflation).
+    Long-run rate, used after 2027 and for growth after the horizon: the only published market expectation
+    (twelve months ahead, October 2026 survey) is held. Expectations for each calendar year are in a file of
+    the central bank's main site, which blocks automated reading. The target range is 1% to 3% (quoted by the
+    Ministry of Economy and Finance).
+
+expected_inflation_path:
+  2027:
+    value: 0.0305
+    unit: ratio per year, next twelve months
+    kind: fact
+    source: pe_bcrp_expectativas_12m
+    locator: 'Expected inflation twelve months ahead, October 2026 survey'
+    as_of: 2026-10-31
+    note: "Twelve months ahead of October 2026, used for calendar year 2027. The source does not say whether it is a median."
 
 latest_inflation:
   value: 0.0525
@@ -92,6 +103,14 @@ depreciation_years:
     source: pe_reglamento_renta_art22
     locator: 'Article 22, letter b), item 4: data-processing equipment, 25%'
     as_of: 2026-11-30
+
+tax_loss_carryforward:
+  years: 4
+  kind: fact
+  source: pe_lir_art50
+  locator: 'Article 50, system a): losses offset against net business income of the four following years; applied by default when the taxpayer does not choose'
+  as_of: 2026-11-30
+  note: "System b), which the taxpayer may choose instead, has no time limit but offsets only 50% of each year's net income. Not indexed."
 
 small_business_lending_rate:
   value: 0.1924

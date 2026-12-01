@@ -116,22 +116,30 @@ class TestAssets:
         assert self.SCHEDULE.depreciation["production"] == pytest.approx([1_000.0] * 4)
         assert self.SCHEDULE.depreciation["sales"] == [0.0] * 4
 
-    def test_an_asset_is_replaced_when_its_life_ends_at_a_cost_indexed_to_inflation(self):
-        # the laptop lives 2 years: replaced in year 2 at 1,200 x 1.1^2 and in year 4 at 1,200 x 1.1^4
-        assert self.SCHEDULE.replacements == pytest.approx([0.0, 1_452.0, 0.0, 1_756.92])
+    def test_an_asset_is_replaced_when_its_life_ends_at_the_prices_of_that_year(self):
+        # the laptop lives 2 years: replaced in year 2 at 1,200 x index_2 = 1,200 x 1.1
+        # and in year 4 at 1,200 x index_4 = 1,200 x 1.1^3 (year 1 is in today's prices)
+        assert self.SCHEDULE.replacements == pytest.approx([0.0, 1_320.0, 0.0, 1_597.2])
 
     def test_depreciation_after_a_replacement_uses_the_new_cost(self):
-        assert self.SCHEDULE.depreciation["admin"] == pytest.approx([600.0, 600.0, 726.0, 726.0])
+        assert self.SCHEDULE.depreciation["admin"] == pytest.approx([600.0, 600.0, 660.0, 660.0])
 
-    def test_terminal_reinvestment_is_the_replacement_cost_spread_over_the_lives(self):
-        expected = 10_000.0 * 1.1**4 / 10 + 1_200.0 * 1.1**4 / 2
+    def test_terminal_reinvestment_is_the_replacement_cost_in_year_n_prices_spread_over_the_lives(self):
+        expected = 10_000.0 * 1.1**3 / 10 + 1_200.0 * 1.1**3 / 2
         assert self.SCHEDULE.terminal_capex == pytest.approx(expected)
+
+    def test_a_replacement_costs_what_the_other_costs_of_its_year_cost(self):
+        """Same index for payroll and for a replacement: both are in the prices of year t."""
+        inputs = plan_inputs(Q, PACK, CENTRAL)
+        assert inputs.production_salaries[1] / inputs.production_salaries[0] == pytest.approx(
+            self.SCHEDULE.replacements[1] / 1_200.0
+        )
 
     def test_a_stated_life_overrides_the_country_default(self):
         oven = Asset(name="oven", asset_class="machinery", quantity=2, unit_cost=5_000.0, useful_life_years=4)
         schedule = asset_schedule(make_questionnaire(assets=[oven]), resolve_assumptions(Q, PACK))
         assert schedule.depreciation["production"] == pytest.approx([2_500.0] * 4)
-        assert schedule.replacements == pytest.approx([0.0, 0.0, 0.0, 10_000.0 * 1.1**4])
+        assert schedule.replacements == pytest.approx([0.0, 0.0, 0.0, 10_000.0 * 1.1**3])
 
     def test_a_business_without_assets_has_no_capex_and_no_depreciation(self):
         inputs = plan_inputs(make_questionnaire(assets=[]), PACK, CENTRAL)
@@ -142,7 +150,7 @@ class TestAssets:
 
     def test_replacements_reach_the_chain_as_capex_of_later_years(self):
         inputs = plan_inputs(Q, PACK, CENTRAL)
-        assert list(inputs.capex) == pytest.approx([0.0, 1_452.0, 0.0, 1_756.92])
+        assert list(inputs.capex) == pytest.approx([0.0, 1_320.0, 0.0, 1_597.2])
         assert inputs.terminal_capex == pytest.approx(self.SCHEDULE.terminal_capex)
 
 
@@ -150,7 +158,7 @@ class TestOverrides:
     def test_the_questionnaire_overrides_country_parameters(self):
         q = make_questionnaire(inflation=0.0, tax_rate=0.10, employer_cost_factor=1.2)
         a = resolve_assumptions(q, PACK)
-        assert (a.inflation, a.tax_rate, a.employer_cost_factor, a.terminal_growth) == (0.0, 0.10, 1.2, 0.0)
+        assert (a.inflation_rates, a.tax_rate, a.employer_cost_factor, a.terminal_growth) == ([0.0] * 4, 0.10, 1.2, 0.0)
         inputs = plan_inputs(q, PACK, CENTRAL)
         assert inputs.revenue == pytest.approx([200_000.0, 240_000.0, 250_000.0, 250_000.0])
         assert inputs.production_salaries == pytest.approx([28_800.0] * 4)
@@ -158,7 +166,8 @@ class TestOverrides:
 
     def test_country_defaults_come_from_the_pack(self):
         a = resolve_assumptions(Q, make_pack(corporate_tax_rate=assumed(0.25, "ratio")))
-        assert (a.inflation, a.tax_rate, a.employer_cost_factor) == (0.10, 0.25, 1.5)
+        assert (a.inflation_rates, a.tax_rate, a.employer_cost_factor) == ([0.10] * 4, 0.25, 1.5)
+        assert a.first_year == 2027 and a.terminal_growth == 0.10 and a.loss_carryforward is None
         assert a.useful_life == {"buildings": 20, "machinery": 10, "furniture": 10, "vehicles": 5, "computers": 2}
 
 
@@ -170,8 +179,9 @@ class TestTaxScheduleAndLives:
         assert plan_inputs(q, self.SCHEDULED, CENTRAL).tax_rate == [0.30, 0.25, 0.25, 0.20]
         assert resolve_assumptions(q, self.SCHEDULED).tax_rate == 0.30
 
-    def test_without_a_first_year_the_schedule_is_not_applied(self):
-        assert plan_inputs(Q, self.SCHEDULED, CENTRAL).tax_rate == [0.30] * 4
+    def test_without_a_first_year_the_plan_starts_the_year_after_the_review(self):
+        # reviewed 2026-11-30: year 1 is 2027
+        assert plan_inputs(Q, self.SCHEDULED, CENTRAL).tax_rate == [0.25, 0.25, 0.20, 0.20]
 
     def test_a_tax_rate_set_in_the_questionnaire_wins_over_the_schedule(self):
         q = make_questionnaire(first_year=2026, tax_rate=0.10)
@@ -182,6 +192,50 @@ class TestTaxScheduleAndLives:
         lives = {**PACK.depreciation_years, "computers": assumed(3.33, "years"), "vehicles": assumed(4.0, "years")}
         a = resolve_assumptions(Q, make_pack(depreciation_years=lives))
         assert a.useful_life["computers"] == 4 and a.useful_life["vehicles"] == 4
+
+
+class TestInflationPath:
+    PATH = make_pack(
+        expected_inflation=assumed(0.04, "ratio"),
+        expected_inflation_path={2027: assumed(0.20, "ratio"), 2028: assumed(0.10, "ratio")},
+    )
+
+    def test_each_year_takes_the_inflation_of_its_calendar_year_and_the_long_run_after_the_path(self):
+        a = resolve_assumptions(Q, self.PATH)
+        assert a.inflation_rates == [0.20, 0.10, 0.04, 0.04]
+        assert a.terminal_growth == 0.04
+
+    def test_years_before_the_path_take_its_first_entry(self):
+        assert resolve_assumptions(make_questionnaire(first_year=2025), self.PATH).inflation_rates == [
+            0.20, 0.20, 0.20, 0.10,
+        ]
+
+    def test_the_price_index_compounds_the_path_from_year_2(self):
+        # year 1 is in today's prices; year 2 adds 10% (2028), years 3 and 4 add 4% each
+        index = resolve_assumptions(Q, self.PATH).price_index()
+        assert index == pytest.approx([1.0, 1.10, 1.10 * 1.04, 1.10 * 1.04**2])
+        assert plan_inputs(Q, self.PATH, CENTRAL).admin_salaries == pytest.approx([36_000.0 * i for i in index])
+
+    def test_a_single_rate_in_the_questionnaire_replaces_the_path(self):
+        a = resolve_assumptions(make_questionnaire(inflation=0.07), self.PATH)
+        assert a.inflation_rates == [0.07] * 4 and a.terminal_growth == 0.07
+
+    def test_average_inflation_is_the_geometric_mean(self):
+        a = resolve_assumptions(Q, self.PATH)
+        assert a.average_inflation == pytest.approx((1.20 * 1.10 * 1.04 * 1.04) ** 0.25 - 1)
+
+    def test_the_inflation_of_each_year_reaches_the_chain_for_indexed_tax_losses(self):
+        assert plan_inputs(Q, self.PATH, CENTRAL).inflation == [0.20, 0.10, 0.04, 0.04]
+
+
+class TestTaxLosses:
+    def test_the_country_rule_reaches_the_chain(self):
+        from src.core.canvas.country import TaxLossRule
+
+        rule = TaxLossRule(years=5, cap_share=0.5, kind="assumption", note="Round numbers for the test.")
+        inputs = plan_inputs(Q, make_pack(tax_loss_carryforward=rule), CENTRAL)
+        assert (inputs.loss_carryforward.years, inputs.loss_carryforward.cap_share) == (5, 0.5)
+        assert plan_inputs(Q, PACK, CENTRAL).loss_carryforward is None
 
 
 class TestSampling:
