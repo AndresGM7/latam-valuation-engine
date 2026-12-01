@@ -12,6 +12,12 @@ was published while the metadata still read `0.1.0` and its entry below is
 marked "in development"; both are left as they were.
 
 ### Added
+- `frontend/src/lib/wizardStore.tsx`, the state of the canvas wizard, which
+  every step imports. It existed only on the author's other machine because the
+  unanchored `lib/` rule of `.gitignore` ignored it (the rule is now `/lib/`).
+  The wizard type-checks and builds again, and CI has a `frontend` job that runs
+  `npm ci` and `npm run build`. The Docker smoke test also calls the
+  questionnaire's country endpoint.
 - Tax losses carried forward (`core.financiero.tax_losses`, `PlanInputs.loss_carryforward`),
   with the rule of each country in its file: Colombia 12 years; Mexico 10 years,
   indexed; Argentina 5 years, indexed; Chile no limit, indexed; Peru 4 years
