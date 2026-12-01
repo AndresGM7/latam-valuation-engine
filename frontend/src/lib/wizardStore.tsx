@@ -1,10 +1,11 @@
 /**
  * Wizard state — a single Context that holds the BusinessModel under
- * construction as the entrepreneur walks through the 10 steps.
+ * construction as the entrepreneur walks through the steps.
  *
  * Mirrors the dataclasses in src/core/canvas/model.py:
  *   CustomerSegment, ValueProposition, Channel, RevenueStream,
- *   KeyResource/Activity/Partner, CostStructure, FitScore.
+ *   KeyResource/Activity/Partner, FitScore.
+ * The canvas lists hold words; every number lives in `plan`.
  *
  * Each step mutates a slice; downstream steps can read whatever they need.
  */
@@ -18,7 +19,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { EMPTY_PLAN, type CanvasSeed, type CountryCode, type PlanAnswers } from "./plan";
+import { EMPTY_PLAN, type CountryCode, type PlanAnswers } from "./plan";
 
 // ---------- TYPES (mirror Python dataclasses) ----------
 
@@ -52,6 +53,15 @@ export type RelationshipType =
   | "automated"
   | "community"
   | "co_creation";
+
+export const RELATIONSHIP_LABELS: Record<RelationshipType, string> = {
+  personal_assistance: "Asistencia personal",
+  dedicated_personal_assistance: "Asistencia personal dedicada",
+  self_service: "Autoservicio",
+  automated: "Servicio automatizado",
+  community: "Comunidad",
+  co_creation: "Cocreación",
+};
 export type FitType =
   | "problem_solution"
   | "product_market"
@@ -88,6 +98,8 @@ export interface CustomerSegment {
   jobs: CustomerJob[];
   pains: CustomerPain[];
   gains: CustomerGain[];
+  // Customer relationships block: kept on the segment, so renaming it keeps them
+  relationships: RelationshipType[];
 }
 
 export interface ValueProposition {
@@ -104,41 +116,29 @@ export interface Channel {
   name: string;
   channel_type: ChannelType;
   description: string;
-  cost_pct_of_revenue: number;
 }
 
 export interface RevenueStream {
   name: string;
   stream_type: RevenueStreamType;
   pricing_mechanism: string;
-  estimated_arpu_usd_per_year: number;
-  estimated_volume_year_1: number;
-  growth_rate_pct_year: number;
 }
 
 export interface KeyResource {
   name: string;
   resource_type: string;
   description: string;
-  estimated_capex_usd: number;
 }
 
 export interface KeyActivity {
   name: string;
   description: string;
-  estimated_opex_usd_per_year: number;
 }
 
 export interface KeyPartner {
   name: string;
   partner_type: string;
   description: string;
-  estimated_cost_usd_per_year: number;
-}
-
-export interface CostStructure {
-  fixed_costs_usd_per_year: number;
-  variable_costs_pct_of_revenue: number;
 }
 
 export interface FitScore {
@@ -156,18 +156,15 @@ export interface BusinessModel {
   customer_segments: CustomerSegment[];
   value_propositions: ValueProposition[];
   channels: Channel[];
-  customer_relationships: Record<string, RelationshipType[]>;
   revenue_streams: RevenueStream[];
   key_resources: KeyResource[];
   key_activities: KeyActivity[];
   key_partners: KeyPartner[];
-  cost_structure: CostStructure;
-  fit_scores: FitScore[];
   experiments_run: string[];
   // wizard-managed fields
   beta_unlevered: number;
   horizon_years: number;
-  // answers of the financial-plan step (sent to POST /api/v1/canvas/plan)
+  // every number of the plan, asked in the step of its block (sent to POST /api/v1/canvas/plan)
   plan: PlanAnswers;
 }
 
@@ -180,6 +177,7 @@ export const EMPTY_SEGMENT: CustomerSegment = {
   jobs: [],
   pains: [],
   gains: [],
+  relationships: [],
 };
 
 export const EMPTY_VALUE_PROP: ValueProposition = {
@@ -196,41 +194,29 @@ export const EMPTY_CHANNEL: Channel = {
   name: "",
   channel_type: "awareness",
   description: "",
-  cost_pct_of_revenue: 0,
 };
 
 export const EMPTY_REVENUE_STREAM: RevenueStream = {
   name: "",
   stream_type: "subscription",
   pricing_mechanism: "",
-  estimated_arpu_usd_per_year: 0,
-  estimated_volume_year_1: 0,
-  growth_rate_pct_year: 0,
 };
 
 export const EMPTY_KEY_RESOURCE: KeyResource = {
   name: "",
   resource_type: "physical",
   description: "",
-  estimated_capex_usd: 0,
 };
 
 export const EMPTY_KEY_ACTIVITY: KeyActivity = {
   name: "",
   description: "",
-  estimated_opex_usd_per_year: 0,
 };
 
 export const EMPTY_KEY_PARTNER: KeyPartner = {
   name: "",
   partner_type: "supplier",
   description: "",
-  estimated_cost_usd_per_year: 0,
-};
-
-export const EMPTY_COST_STRUCTURE: CostStructure = {
-  fixed_costs_usd_per_year: 0,
-  variable_costs_pct_of_revenue: 0,
 };
 
 export const INITIAL_BUSINESS_MODEL: BusinessModel = {
@@ -240,13 +226,10 @@ export const INITIAL_BUSINESS_MODEL: BusinessModel = {
   customer_segments: [],
   value_propositions: [],
   channels: [],
-  customer_relationships: {},
   revenue_streams: [],
   key_resources: [],
   key_activities: [],
   key_partners: [],
-  cost_structure: EMPTY_COST_STRUCTURE,
-  fit_scores: [],
   experiments_run: [],
   beta_unlevered: 1.0,
   horizon_years: 5,
@@ -462,9 +445,7 @@ type Action =
   | { type: "SET_KEY_RESOURCES"; payload: KeyResource[] }
   | { type: "SET_KEY_ACTIVITIES"; payload: KeyActivity[] }
   | { type: "SET_KEY_PARTNERS"; payload: KeyPartner[] }
-  | { type: "SET_COST_STRUCTURE"; payload: CostStructure }
   | { type: "SET_EXPERIMENTS"; payload: string[] }
-  | { type: "SET_FIT_SCORES"; payload: FitScore[] }
   | { type: "SET_PLAN"; payload: PlanAnswers };
 
 function reducer(state: BusinessModel, action: Action): BusinessModel {
@@ -487,12 +468,8 @@ function reducer(state: BusinessModel, action: Action): BusinessModel {
       return { ...state, key_activities: action.payload };
     case "SET_KEY_PARTNERS":
       return { ...state, key_partners: action.payload };
-    case "SET_COST_STRUCTURE":
-      return { ...state, cost_structure: action.payload };
     case "SET_EXPERIMENTS":
       return { ...state, experiments_run: action.payload };
-    case "SET_FIT_SCORES":
-      return { ...state, fit_scores: action.payload };
     case "SET_PLAN":
       return { ...state, plan: action.payload };
     default:
@@ -524,65 +501,6 @@ export function useWizard(): WizardContextValue {
   const ctx = useContext(WizardContext);
   if (!ctx) throw new Error("useWizard must be used within a <WizardProvider>");
   return ctx;
-}
-
-// ---------- FINANCIAL PROJECTION HELPERS ----------
-
-export interface ProjectedYear {
-  year: number;
-  revenue: number;
-  costs: number;
-  free_cash_flow: number;
-}
-
-export function projectCashFlows(model: BusinessModel): ProjectedYear[] {
-  const horizon = model.horizon_years;
-  const variableCostRate = model.cost_structure.variable_costs_pct_of_revenue / 100;
-  const fixedCosts = model.cost_structure.fixed_costs_usd_per_year;
-  const opex =
-    model.key_activities.reduce((s, a) => s + a.estimated_opex_usd_per_year, 0) +
-    model.key_partners.reduce((s, p) => s + p.estimated_cost_usd_per_year, 0);
-
-  const out: ProjectedYear[] = [];
-  for (let y = 1; y <= horizon; y++) {
-    let revenue = 0;
-    for (const s of model.revenue_streams) {
-      const growth = Math.pow(
-        1 + s.growth_rate_pct_year / 100,
-        y - 1,
-      );
-      revenue += s.estimated_arpu_usd_per_year * s.estimated_volume_year_1 * growth;
-    }
-    const variable = revenue * variableCostRate;
-    const costs = variable + fixedCosts + opex;
-    out.push({
-      year: y,
-      revenue,
-      costs,
-      free_cash_flow: revenue - costs,
-    });
-  }
-  return out;
-}
-
-/** What the canvas already says that can seed the financial plan (see seedPlan in ./plan). */
-export function canvasSeed(model: BusinessModel): CanvasSeed {
-  return {
-    variable_cost_pct: model.cost_structure.variable_costs_pct_of_revenue,
-    channel_cost_pct: model.channels.reduce((s, c) => s + c.cost_pct_of_revenue, 0),
-  };
-}
-
-export function totalCapex(model: BusinessModel): number {
-  return model.key_resources.reduce((s, r) => s + r.estimated_capex_usd, 0);
-}
-
-export function totalOpex(model: BusinessModel): number {
-  return (
-    model.cost_structure.fixed_costs_usd_per_year +
-    model.key_activities.reduce((s, a) => s + a.estimated_opex_usd_per_year, 0) +
-    model.key_partners.reduce((s, p) => s + p.estimated_cost_usd_per_year, 0)
-  );
 }
 
 // ---------- FIT SCORING (mirrors src/core/canvas/model.py) ----------
@@ -718,82 +636,7 @@ export function computeProductMarketFit(model: BusinessModel): FitScore {
   };
 }
 
-export function computeBusinessModelFit(model: BusinessModel): FitScore {
-  const notes: string[] = [];
-  let score = 0;
-  let items = 0;
-
-  // Revenue coverage
-  items += 1;
-  if (
-    model.revenue_streams.length > 0 &&
-    model.revenue_streams.every(
-      (s) => s.estimated_arpu_usd_per_year > 0 && s.estimated_volume_year_1 > 0,
-    )
-  ) {
-    score += 1;
-    const y1Rev = model.revenue_streams.reduce(
-      (s, r) => s + r.estimated_arpu_usd_per_year * r.estimated_volume_year_1,
-      0,
-    );
-    notes.push(
-      `Revenue streams cuantificados: ${model.revenue_streams.length} streams, Year-1 ARR $${y1Rev.toLocaleString()}`,
-    );
-  } else if (model.revenue_streams.some((s) => s.estimated_arpu_usd_per_year > 0)) {
-    score += 0.5;
-    notes.push("Revenue streams parcialmente cuantificados.");
-  } else {
-    notes.push("Revenue streams sin cuantificar.");
-  }
-
-  // Cost coverage
-  items += 1;
-  if (
-    model.cost_structure.fixed_costs_usd_per_year > 0 ||
-    model.cost_structure.variable_costs_pct_of_revenue > 0
-  ) {
-    score += 1;
-    notes.push(`Costos cuantificados: $${totalOpex(model).toLocaleString()} opex/año.`);
-  } else {
-    notes.push("Costos sin cuantificar.");
-  }
-
-  // Unit economics
-  if (
-    model.revenue_streams.length > 0 &&
-    model.cost_structure.variable_costs_pct_of_revenue > 0
-  ) {
-    for (const s of model.revenue_streams) {
-      const arpu = s.estimated_arpu_usd_per_year;
-      const varCost = arpu * (model.cost_structure.variable_costs_pct_of_revenue / 100);
-      const cm = arpu - varCost;
-      items += 1;
-      if (cm > 0 && arpu > 0) {
-        const marginPct = (100 * cm) / arpu;
-        score += Math.min(1, marginPct / 50);
-        notes.push(`Stream "${s.name}": contribution margin ${marginPct.toFixed(1)}%.`);
-      } else {
-        notes.push(`Stream "${s.name}": unit economics negativos.`);
-      }
-    }
-  }
-
-  const rawPct = (100 * score) / Math.max(1, items);
-  const confidence: FitScore["confidence"] =
-    score >= items * 0.7 ? "high" : score >= items * 0.4 ? "medium" : "low";
-  return {
-    fit_type: "business_model",
-    score: Math.round(rawPct * 10) / 10,
-    evidence_count: Math.floor(score),
-    confidence,
-    notes,
-  };
-}
-
-export function computeAllFitScores(model: BusinessModel): FitScore[] {
-  return [
-    computeProblemSolutionFit(model),
-    computeProductMarketFit(model),
-    computeBusinessModelFit(model),
-  ];
+/** The two fits that depend only on what the canvas says; the business-model fit comes from the engine. */
+export function computeCanvasFitScores(model: BusinessModel): FitScore[] {
+  return [computeProblemSolutionFit(model), computeProductMarketFit(model)];
 }

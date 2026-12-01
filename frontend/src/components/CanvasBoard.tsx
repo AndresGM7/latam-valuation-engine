@@ -17,7 +17,8 @@
 import type { ReactNode } from "react";
 
 import type { PlanCheck, PlanEvaluation } from "../api/client";
-import type { BusinessModel, FitScore } from "../lib/wizardStore";
+import type { ScoreTile } from "../lib/fit";
+import { RELATIONSHIP_LABELS, type BusinessModel } from "../lib/wizardStore";
 import { decimalComma, formatNumber, money } from "../lib/format";
 
 export type BlockId =
@@ -186,16 +187,7 @@ const FIT_LABELS: Record<string, string> = {
   business_model: "Modelo de negocio",
 };
 
-const RELATIONSHIP_LABELS: Record<string, string> = {
-  personal_assistance: "Asistencia personal",
-  dedicated_personal_assistance: "Asistencia personal dedicada",
-  self_service: "Autoservicio",
-  automated: "Servicios automatizados",
-  community: "Comunidades",
-  co_creation: "Cocreación",
-};
-
-export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model: BusinessModel; fits: FitScore[] }) {
+export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model: BusinessModel; fits: ScoreTile[] }) {
   const a = model.plan;
   const m = plan.metrics;
   const sim = plan.simulation;
@@ -207,7 +199,9 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
   const checksOf = (block: BlockId) => plan.checks.filter((c) => (CHECK_BLOCKS[c.code] ?? []).includes(block));
   const wholePlan = plan.checks.filter((c) => (CHECK_BLOCKS[c.code] ?? []).length === 0);
   const headcount = (area: string) => a.staff.filter((r) => r.area === area).reduce((s, r) => s + r.headcount, 0);
-  const relationships = [...new Set(Object.values(model.customer_relationships).flat())].map((r) => RELATIONSHIP_LABELS[r] ?? r);
+  const relationships = model.customer_segments
+    .filter((s) => (s.relationships ?? []).length > 0)
+    .map((s) => `${s.name}: ${s.relationships.map((r) => RELATIONSHIP_LABELS[r] ?? r).join(", ")}`);
   const range = (d: [number, number]) => (d[0] === d[1] ? `${d[0]} días` : `${d[0]} a ${d[1]} días`);
 
   return (
@@ -242,7 +236,12 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
           }
         />
         {fits.map((f) => (
-          <Tile key={f.fit_type} label={`Encaje ${FIT_LABELS[f.fit_type] ?? f.fit_type}`} value={`${num(f.score, 0)} / 100`} hint="Puntaje heurístico de lo escrito" />
+          <Tile
+            key={f.fit_type}
+            label={`Encaje ${FIT_LABELS[f.fit_type] ?? f.fit_type}`}
+            value={`${num(f.score, 0)} / 100`}
+            hint={f.fit_type === "business_model" ? "Puntaje heurístico de las cifras del plan" : "Puntaje heurístico de lo escrito en el lienzo"}
+          />
         ))}
       </div>
 
@@ -296,7 +295,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
         <Block
           id="relationships"
           canvas={names(relationships)}
-          emptyCanvas="El asistente todavía no tiene un paso para este bloque."
+          emptyCanvas="Sin tipos de relación elegidos."
           checks={checksOf("relationships")}
           plan={
             <>
@@ -360,7 +359,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
           checks={checksOf("partners")}
           plan={
             <>
-              <Row label="Compras a crédito" value={`${num(a.credit_purchases_pct)} %`} />
+              <Row label="Compras a crédito" value={`${num(a.credit_purchases_pct)} % del costo variable`} />
               <Row label="Plazo de pago" value={range(a.payable_days)} />
               <Row label="Inventario" value={range(a.inventory_days)} />
             </>

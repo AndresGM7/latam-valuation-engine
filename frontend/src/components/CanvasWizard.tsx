@@ -13,10 +13,10 @@ import { WelcomeStep } from "./steps/WelcomeStep";
 import { CustomerSegmentsStep } from "./steps/CustomerSegmentsStep";
 import { ValuePropositionStep } from "./steps/ValuePropositionStep";
 import { ChannelsStep } from "./steps/ChannelsStep";
+import { RelationshipsStep } from "./steps/RelationshipsStep";
 import { RevenueStreamsStep } from "./steps/RevenueStreamsStep";
 import { KeyBlocksStep } from "./steps/KeyBlocksStep";
 import { CostStructureStep } from "./steps/CostStructureStep";
-import { PlanStep } from "./steps/PlanStep";
 import { ExperimentsStep } from "./steps/ExperimentsStep";
 import { ReviewStep } from "./steps/ReviewStep";
 import { WIZARD_STEPS } from "./Stepper";
@@ -31,10 +31,10 @@ const STEP_COMPONENTS: Array<(p: StepProps) => React.JSX.Element> = [
   (p) => <CustomerSegmentsStep {...p} />,
   (p) => <ValuePropositionStep {...p} />,
   (p) => <ChannelsStep {...p} />,
+  (p) => <RelationshipsStep {...p} />,
   (p) => <RevenueStreamsStep {...p} />,
   (p) => <KeyBlocksStep {...p} />,
   (p) => <CostStructureStep {...p} />,
-  (p) => <PlanStep {...p} />,
   (p) => <ExperimentsStep {...p} />,
   (p) => <ReviewStep {...p} />,
 ];

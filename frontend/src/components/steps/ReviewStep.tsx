@@ -1,7 +1,7 @@
 /**
  * Step 10 — Review + submit.
  *
- * Shows the fit scores of the canvas and a summary of the financial plan,
+ * Shows the two fit scores of the canvas and a summary of the financial plan,
  * then sends the questionnaire to POST /api/v1/canvas/plan when the user
  * clicks "Calcular plan". The response is forwarded to the Results page via
  * React Router state.
@@ -9,10 +9,10 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 
 import { Card, ProgressBar, StepHeader, WizardFooter, StatTile } from "../ui";
-import { useWizard, computeAllFitScores } from "../../lib/wizardStore";
+import { useWizard, computeCanvasFitScores } from "../../lib/wizardStore";
 import { planProblems, toQuestionnaire } from "../../lib/plan";
 import type { StepProps } from "./WelcomeStep";
 import { api, describeApiError, type PlanEvaluation } from "../../api/client";
@@ -20,17 +20,12 @@ import { api, describeApiError, type PlanEvaluation } from "../../api/client";
 const number = (v: number) => v.toLocaleString("es", { maximumFractionDigits: 2 });
 
 export function ReviewStep({ goBack }: StepProps) {
-  const { state, dispatch } = useWizard();
+  const { state } = useWizard();
   const navigate = useNavigate();
   const plan = state.plan;
 
-  // Fit scores are computed client-side (mirror of src/core/canvas/model.py)
-  const fits = useMemo(() => computeAllFitScores(state), [state]);
-  useEffect(() => {
-    if (fits.length > 0 && JSON.stringify(state.fit_scores) !== JSON.stringify(fits)) {
-      dispatch({ type: "SET_FIT_SCORES", payload: fits });
-    }
-  }, [fits, state.fit_scores, dispatch]);
+  // The canvas fits are computed here; the business-model fit comes back with the plan.
+  const fits = useMemo(() => computeCanvasFitScores(state), [state]);
 
   const problems = useMemo(() => planProblems(plan), [plan]);
   const questionnaire = useMemo(
@@ -57,11 +52,15 @@ export function ReviewStep({ goBack }: StepProps) {
         step={10}
         total={11}
         title="Revisión y encaje"
-        subtitle="Encaje de los tres tipos según tu Canvas y resumen de los supuestos del plan. Al calcular, el motor proyecta el caso central, simula 2.000 escenarios y compara el plan con referencias externas."
+        subtitle="Encaje según tu lienzo y resumen de los supuestos del plan. Al calcular, el motor proyecta el caso central, simula 2.000 escenarios, compara el plan con referencias externas y calcula el encaje de modelo de negocio con las cifras del plan."
       />
 
-      <Card title="Encaje (3 tipos)" subtitle="Calculado a partir de trabajos, dolores y ganancias, canales, fuentes de ingreso y costos." className="mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <Card
+        title="Encaje del lienzo"
+        subtitle="Puntajes heurísticos de lo escrito: trabajos, dolores y ganancias, propuesta de valor y canales. El tercer encaje, de modelo de negocio, sale del plan al calcular."
+        className="mb-6"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {fits.map((fit) => (
             <div key={fit.fit_type}>
               <div className="flex items-center justify-between mb-2">
@@ -108,7 +107,7 @@ export function ReviewStep({ goBack }: StepProps) {
             hint={`Penetración ${number(plan.penetration_min_pct)} % a ${number(plan.penetration_max_pct)} %, techo ${number(plan.penetration_ceiling_pct)} %`}
           />
           <StatTile label="Precio por unidad" value={number(plan.price)} hint={`Costo variable ${number(plan.variable_cost_pct)} % del precio`} />
-          <StatTile label="Activos" value={plan.assets.length} hint="clases y cantidades en el paso anterior" />
+          <StatTile label="Activos" value={plan.assets.length} hint="clases y cantidades en el paso 7" />
           <StatTile label="Cargos" value={plan.staff.length} hint="salario mensual más cargas del país" />
           <StatTile label="Deuda" value={`${number(plan.debt_pct)} %`} hint={`Tasa ${number(plan.loan_rate_pct)} % e.a., retorno exigido ${number(plan.required_return_pct)} %`} />
         </div>
@@ -116,7 +115,7 @@ export function ReviewStep({ goBack }: StepProps) {
 
       {problems.length > 0 && (
         <div className="card p-4 mb-6 border-amber-200 bg-amber-50/40">
-          <p className="text-sm font-semibold text-amber-800 mb-2">Completa el plan financiero antes de calcular:</p>
+          <p className="text-sm font-semibold text-amber-800 mb-2">Completa estas respuestas antes de calcular:</p>
           <ul className="text-sm text-amber-800 space-y-1">
             {problems.map((p) => <li key={p}>— {p}</li>)}
           </ul>

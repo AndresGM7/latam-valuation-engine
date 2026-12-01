@@ -1,13 +1,16 @@
 /**
- * Step 6 — Key Resources + Activities + Partners (the three blocks of
- * the BMC that describe the cost side of the model).
+ * Step 7 — Key Resources + Activities + Partners (the three blocks of
+ * the BMC that describe the cost side of the model), each followed by the
+ * plan questions of its block: assets and people, capacity and overheads,
+ * and the terms agreed with suppliers.
  */
 
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
-import { Card, NumberField, StepHeader, TextField, WizardFooter } from "../ui";
+import { ActivityCostCard, AssetsCard, PartnerTermsCard, StaffCard } from "../planFields";
+import { Card, StepHeader, TextField, WizardFooter } from "../ui";
 import { useWizard } from "../../lib/wizardStore";
 import type { StepProps } from "./WelcomeStep";
 
@@ -15,18 +18,15 @@ const resourceSchema = z.object({
   name: z.string().min(1, "Requerido"),
   resource_type: z.string().default("physical"),
   description: z.string().default(""),
-  estimated_capex_usd: z.coerce.number().min(0).default(0),
 });
 const activitySchema = z.object({
   name: z.string().min(1, "Requerido"),
   description: z.string().default(""),
-  estimated_opex_usd_per_year: z.coerce.number().min(0).default(0),
 });
 const partnerSchema = z.object({
   name: z.string().min(1, "Requerido"),
   partner_type: z.string().default("supplier"),
   description: z.string().default(""),
-  estimated_cost_usd_per_year: z.coerce.number().min(0).default(0),
 });
 
 const formSchema = z.object({
@@ -37,9 +37,9 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
-const emptyResource = { name: "", resource_type: "physical", description: "", estimated_capex_usd: 0 };
-const emptyActivity = { name: "", description: "", estimated_opex_usd_per_year: 0 };
-const emptyPartner = { name: "", partner_type: "supplier", description: "", estimated_cost_usd_per_year: 0 };
+const emptyResource = { name: "", resource_type: "physical", description: "" };
+const emptyActivity = { name: "", description: "" };
+const emptyPartner = { name: "", partner_type: "supplier", description: "" };
 
 export function KeyBlocksStep({ goNext, goBack }: StepProps) {
   const { state, dispatch } = useWizard();
@@ -79,10 +79,10 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
   return (
     <form onSubmit={onSubmit}>
       <StepHeader
-        step={6}
+        step={7}
         total={11}
         title="Recursos, actividades y socios clave"
-        subtitle="Los 3 bloques del lado del producto en el BMC. Los costos aquí describen tu modelo; el plan financiero del paso 8 pide activos, cargos y gastos en moneda local."
+        subtitle="Los 3 bloques del lado de la operación en el lienzo. Debajo de cada uno, lo que cuesta: activos y personas, capacidad y gastos, y cómo pagas a tus proveedores."
       />
 
       {/* KEY RESOURCES */}
@@ -140,21 +140,6 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
                   />
                 )}
               />
-              <Controller
-                control={control}
-                name={`resources.${idx}.estimated_capex_usd`}
-                render={({ field }) => (
-                  <NumberField
-                    label="CAPEX"
-                    value={field.value ?? 0}
-                    onChange={field.onChange}
-                    min={0}
-                    step={100}
-                    suffix="USD"
-                    hint="Inversión inicial"
-                  />
-                )}
-              />
               <div className="md:col-span-12 flex justify-end">
                 <button
                   type="button"
@@ -175,6 +160,9 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
           + Agregar recurso
         </button>
       </Card>
+
+      <AssetsCard />
+      <StaffCard />
 
       {/* KEY ACTIVITIES */}
       <Card
@@ -218,20 +206,6 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
                   />
                 )}
               />
-              <Controller
-                control={control}
-                name={`activities.${idx}.estimated_opex_usd_per_year`}
-                render={({ field }) => (
-                  <NumberField
-                    label="OPEX anual"
-                    value={field.value ?? 0}
-                    onChange={field.onChange}
-                    min={0}
-                    step={100}
-                    suffix="USD/año"
-                  />
-                )}
-              />
               <div className="md:col-span-12 flex justify-end">
                 <button
                   type="button"
@@ -252,6 +226,8 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
           + Agregar actividad
         </button>
       </Card>
+
+      <ActivityCostCard />
 
       {/* KEY PARTNERS */}
       <Card
@@ -308,20 +284,6 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
                   />
                 )}
               />
-              <Controller
-                control={control}
-                name={`partners.${idx}.estimated_cost_usd_per_year`}
-                render={({ field }) => (
-                  <NumberField
-                    label="Costo anual"
-                    value={field.value ?? 0}
-                    onChange={field.onChange}
-                    min={0}
-                    step={100}
-                    suffix="USD/año"
-                  />
-                )}
-              />
               <div className="md:col-span-12 flex justify-end">
                 <button
                   type="button"
@@ -342,6 +304,8 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
           + Agregar socio
         </button>
       </Card>
+
+      <PartnerTermsCard />
 
       <WizardFooter onBack={goBack} onNext={() => onSubmit()} />
     </form>

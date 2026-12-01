@@ -17,18 +17,33 @@ port of the original workbook). API: `POST /api/v1/canvas/plan`.
 
 ## 1. What is asked, and where it goes
 
-| Canvas block | Question | Line of the plan |
-|---|---|---|
-| Customer segments | How many people or businesses are in the segment, and where that number comes from | Market size |
-| Value proposition | Price of one unit; variable cost as a share of the price; how often a customer buys in a year | Revenue, variable cost |
-| Customer relationships | Share of sales on credit and days to collect | Receivables |
-| Channels | Commissions, delivery and payment fees as a share of revenue; monthly marketing budget | Distribution and communication costs |
-| Revenue streams | Lowest and highest share of the segment won in year 1, the ceiling, yearly growth | Units sold |
-| Key resources | Assets (quantity, unit cost) and people (headcount, monthly salary) by area | Capital expenditure, depreciation, payroll |
-| Key activities | Capacity in units a year; monthly overheads | Cap on units; fixed costs |
-| Key partners | Share of purchases on credit, days to pay, days of inventory | Payables, inventory |
-| Cost structure | Follows from the answers above plus the country defaults | Income statement |
-| Financing (not a canvas block) | Share of the initial outlay borrowed, loan rate, return the owners require | Loan table, discount rate |
+The wizard asks each question in the step of the canvas block it belongs to,
+so the canvas and the plan are one set of answers: the blocks hold the words
+(segments, propositions, channels, partners) and the plan's numbers sit under
+them. The engine models one market, one unit price and one variable-cost share
+for the whole business; with several segments or revenue streams the user
+states their total and averages.
+
+| Wizard step | Canvas block | Question | Line of the plan |
+|---|---|---|---|
+| 2 | Customer segments | How many people or businesses there are in all the segments served, and where that number comes from | Market size |
+| 3 | Value proposition | Price of one unit and how uncertain it is; variable cost as a share of the price; how often a customer buys in a year | Revenue, variable cost |
+| 4 | Channels | Commissions, delivery and payment fees as a share of revenue; monthly marketing budget | Distribution and communication costs |
+| 5 | Customer relationships | The kind of relationship with each segment; share of sales on credit and days to collect (one set of terms for all sales) | Receivables |
+| 6 | Revenue streams | Lowest and highest share of the market won in year 1, the ceiling, yearly growth | Units sold |
+| 7 | Key resources | Assets (quantity, unit cost) and people (headcount, monthly salary) by area | Capital expenditure, depreciation, payroll |
+| 7 | Key activities | Capacity in units a year; monthly administrative and other selling overheads | Cap on units; fixed costs |
+| 7 | Key partners | Share of the variable cost bought on credit, days to pay, days of inventory | Payables, inventory |
+| 8 | Cost structure | Not asked: listed from the answers above, before employer charges and inflation | Income statement |
+| 8 | (not a canvas block) | Reference industry; calendar year of year 1; share of the initial outlay borrowed, loan rate, return the owners require | Checks; inflation and tax by year; loan table, discount rate |
+
+Purchases from partners are part of the variable cost, and the share bought on
+credit and the inventory days apply to the whole variable cost. The plan has no
+line for fixed fees paid to partners: they go in the administrative or other
+selling overheads. In step 5 each kind of relationship can fill in the payment
+terms the 2016 workbook attached to it (personal and dedicated assistance,
+self-service, automated service and communities); co-creation has no profile
+there, so its terms are typed in.
 
 The canvas board of the results page (`frontend/src/components/CanvasBoard.tsx`)
 places each figure of the plan in the block this table gives it; Cost structure
@@ -78,6 +93,18 @@ ceiling. Units are customers times purchases per customer, capped by capacity.
   flatters it, and `context` otherwise. A check never passes or fails a plan.
 - **Ledger.** Every country parameter used, with its source or the reasoning
   behind it, and a mark on those the user overrode.
+- **Business-model fit** (`metrics.business_model_fit`). A heuristic score from
+  0 to 100, the mean of two parts from 0 to 1: the contribution margin (the
+  share of the price left after variable and channel costs, with full marks
+  from 50%, a threshold inherited from the earlier canvas rule, not a
+  benchmark) and the coverage of fixed costs (year-1 units of the central case
+  over the units needed to cover the year-1 fixed costs, at most 1). A plan
+  with no margin per unit, or with no fixed costs at all, gets 0 for coverage.
+  It does not use the discount rate, so a plan can score 100 and still have a
+  negative net present value; it summarises the plan's own numbers and is not
+  evidence from customers. The
+  two other fits of the wizard (problem-solution and product-market) score
+  what the canvas says and are computed in the browser.
 
 | Check | Reference |
 |---|---|

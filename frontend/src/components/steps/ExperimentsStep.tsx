@@ -1,9 +1,10 @@
 /**
- * Step 8 — Experiments.
+ * Step 9 — Experiments.
  *
- * Recommends Bland & Osterwalder experiments (S1 → S3) based on which
- * fit type has the weakest current evidence, and lets the user check
- * off which ones they intend to run.
+ * Recommends Bland & Osterwalder experiments (S1 → S3) for the weaker of
+ * the two canvas fits, and lets the user check off which ones they intend
+ * to run. The business-model fit needs the plan's numbers, which the
+ * engine computes only at the end, so it does not rank here.
  *
  * Mirrors src/core/canvas/experiments.py (recommend_experiments).
  */
@@ -14,6 +15,7 @@ import { Card, StepHeader, WizardFooter } from "../ui";
 import { clsx } from "clsx";
 import {
   useWizard,
+  computeCanvasFitScores,
   EXPERIMENT_LIBRARY,
   type ExperimentMeta,
 } from "../../lib/wizardStore";
@@ -42,19 +44,11 @@ const FIT_LABEL: Record<ExperimentMeta["fit_type"], string> = {
 export function ExperimentsStep({ goNext, goBack }: StepProps) {
   const { state, dispatch } = useWizard();
 
-  const recommended = useMemo<ExperimentMeta[]>(() => {
-    const fits = state.fit_scores;
-    if (fits.length === 0) {
-      return EXPERIMENT_LIBRARY.filter(
-        (e) => e.stage === "discovery" || e.stage === "validation",
-      ).slice(0, 5);
-    }
-    const weakest = [...fits].sort((a, b) => a.score - b.score)[0];
-    return EXPERIMENT_LIBRARY.filter((e) => e.fit_type === weakest.fit_type).slice(
-      0,
-      5,
-    );
-  }, [state.fit_scores]);
+  const weakest = useMemo(() => [...computeCanvasFitScores(state)].sort((a, b) => a.score - b.score)[0], [state]);
+  const recommended = useMemo<ExperimentMeta[]>(
+    () => EXPERIMENT_LIBRARY.filter((e) => e.fit_type === weakest.fit_type).slice(0, 5),
+    [weakest],
+  );
 
   const selected = new Set(state.experiments_run);
 
@@ -71,12 +65,12 @@ export function ExperimentsStep({ goNext, goBack }: StepProps) {
         step={9}
         total={11}
         title="Experimentos (Bland & Osterwalder)"
-        subtitle="Antes de invertir, valida. Selecciona los experimentos que vas a correr para gathering evidence del encaje más débil."
+        subtitle="Antes de invertir, valida. Selecciona los experimentos que vas a correr para reunir evidencia del encaje más débil."
       />
 
       <Card
         title="Recomendados para ti"
-        subtitle="Basado en tu encaje más débil (problem-solution, product-market o business-model)."
+        subtitle={`Para tu encaje más débil del lienzo: ${FIT_LABEL[weakest.fit_type]} (${Math.round(weakest.score)}/100). Los de modelo de negocio validan los supuestos del plan y están en el catálogo completo.`}
         className="mb-6"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

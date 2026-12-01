@@ -145,6 +145,13 @@ export interface PlanSimulation {
   share_project_irr_unique: number;
 }
 
+/** Heuristic 0-100 score of the plan's own numbers; each part goes from 0 to 1. */
+export interface BusinessModelFit {
+  score: number;
+  contribution_margin: number;
+  fixed_cost_coverage: number;
+}
+
 export interface PlanMetrics {
   net_present_value: number;
   owners_net_present_value: number;
@@ -164,6 +171,7 @@ export interface PlanMetrics {
   operating_margin_last_year: number | null;
   terminal_value_share: number | null;
   survival_weighted_npv: number | null;
+  business_model_fit: BusinessModelFit;
 }
 
 /** POST /api/v1/canvas/plan (src/core/canvas/analysis.py, Evaluation.to_dict). */

@@ -112,26 +112,24 @@ export const RELATION_PRESETS: Record<string, { min_days: number; max_days: numb
   communities: { min_days: 1, max_days: 10, share: 0.15 },
 };
 
+/**
+ * The workshop profile each canvas relationship type proposes. Co-creation
+ * has no profile in the workshop, so its collection terms are typed in.
+ */
+export const RELATIONSHIP_PRESET: Record<string, string | null> = {
+  personal_assistance: "personal",
+  dedicated_personal_assistance: "dedicated_personal",
+  self_service: "self_service",
+  automated: "automated",
+  community: "communities",
+  co_creation: null,
+};
+
 export const ROTATION_PRESETS: Record<string, { min_days: number; max_days: number }> = {
   very_frequent: { min_days: 1, max_days: 10 },
   fairly_frequent: { min_days: 10, max_days: 20 },
   infrequent: { min_days: 10, max_days: 30 },
 };
-
-/**
- * Shares already written in the canvas. Its money fields are in USD and per
- * year (ARPU, fixed costs, capex), while the plan is in local currency and
- * per unit or per month, so they are not copied.
- */
-export interface CanvasSeed {
-  variable_cost_pct: number;
-  channel_cost_pct: number;
-}
-
-/** Copy the canvas shares into the plan, replacing what the plan had. */
-export function seedPlan(plan: PlanAnswers, seed: CanvasSeed): PlanAnswers {
-  return { ...plan, variable_cost_pct: seed.variable_cost_pct, distribution_cost_pct: seed.channel_cost_pct };
-}
 
 /** Problems the backend would reject, in the words the form shows. */
 export function planProblems(plan: PlanAnswers): string[] {

@@ -1,15 +1,16 @@
 /**
- * Step 5 — Revenue Streams.
+ * Step 6 — Revenue Streams.
  *
- * Each stream has ARPU, year-1 volume and a growth rate.
- * They describe the canvas; the financial plan (step 8) asks for its own numbers.
+ * Each stream says how money comes in. The numbers are the plan's: how much
+ * of the market the business wins and how fast it grows.
  */
 
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
-import { Card, NumberField, StepHeader, TextField, WizardFooter } from "../ui";
+import { DemandCard } from "../planFields";
+import { Card, StepHeader, TextField, WizardFooter } from "../ui";
 import { useWizard } from "../../lib/wizardStore";
 import type { StepProps } from "./WelcomeStep";
 
@@ -26,9 +27,6 @@ const streamSchema = z.object({
     "leasing",
   ]),
   pricing_mechanism: z.string().default(""),
-  estimated_arpu_usd_per_year: z.coerce.number().min(0).default(0),
-  estimated_volume_year_1: z.coerce.number().min(0).int().default(0),
-  growth_rate_pct_year: z.coerce.number().min(-50).max(500).default(0),
 });
 
 const formSchema = z.object({
@@ -41,9 +39,6 @@ const emptyStream = {
   name: "",
   stream_type: "subscription" as const,
   pricing_mechanism: "",
-  estimated_arpu_usd_per_year: 0,
-  estimated_volume_year_1: 0,
-  growth_rate_pct_year: 0,
 };
 
 export function RevenueStreamsStep({ goNext, goBack }: StepProps) {
@@ -71,10 +66,10 @@ export function RevenueStreamsStep({ goNext, goBack }: StepProps) {
   return (
     <form onSubmit={onSubmit}>
       <StepHeader
-        step={5}
+        step={6}
         total={11}
         title="Fuentes de ingreso"
-        subtitle="Cada stream: precio anual (ARPU), volumen año 1 y crecimiento esperado. Describen tu modelo; el plan financiero del paso 8 pide sus propios números en moneda local."
+        subtitle="Cómo entra el dinero y cuánto del mercado esperas ganar. El plan no calcula cada fuente por separado: las trata como un solo mercado, con el precio promedio del paso 3."
       />
 
       {arr.fields.map((field, idx) => {
@@ -128,54 +123,12 @@ export function RevenueStreamsStep({ goNext, goBack }: StepProps) {
                 name={`streams.${idx}.pricing_mechanism`}
                 render={({ field: f }) => (
                   <TextField
-                    label="Mecanismo de pricing"
+                    label="Cómo se cobra"
                     value={f.value ?? ""}
                     onChange={f.onChange}
                     onBlur={f.onBlur}
-                    placeholder="Ej. USD 49/mes por usuario, 5% GMV, etc."
-                  />
-                )}
-              />
-              <Controller
-                control={control}
-                name={`streams.${idx}.estimated_arpu_usd_per_year`}
-                render={({ field: f }) => (
-                  <NumberField
-                    label="ARPU"
-                    value={f.value ?? 0}
-                    onChange={f.onChange}
-                    min={0}
-                    step={1}
-                    suffix="USD/año"
-                  />
-                )}
-              />
-              <Controller
-                control={control}
-                name={`streams.${idx}.estimated_volume_year_1`}
-                render={({ field: f }) => (
-                  <NumberField
-                    label="Volumen año 1"
-                    value={f.value ?? 0}
-                    onChange={f.onChange}
-                    min={0}
-                    step={1}
-                    hint="Clientes / transacciones / contratos"
-                  />
-                )}
-              />
-              <Controller
-                control={control}
-                name={`streams.${idx}.growth_rate_pct_year`}
-                render={({ field: f }) => (
-                  <NumberField
-                    label="Crecimiento anual"
-                    value={f.value ?? 0}
-                    onChange={f.onChange}
-                    min={-50}
-                    max={500}
-                    step={1}
-                    suffix="%"
+                    placeholder="Ej. pago por pedido, suscripción mensual, comisión por venta"
+                    hint="En palabras: el precio en números va en el paso 3."
                   />
                 )}
               />
@@ -204,6 +157,8 @@ export function RevenueStreamsStep({ goNext, goBack }: StepProps) {
           + Agregar fuente de ingreso
         </button>
       </div>
+
+      <DemandCard />
 
       <WizardFooter onBack={goBack} onNext={() => onSubmit()} />
     </form>

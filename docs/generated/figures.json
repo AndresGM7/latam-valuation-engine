@@ -501,7 +501,12 @@
       "break_even_units_year1": 17789.441723,
       "operating_margin_last_year": 0.164297,
       "terminal_value_share": 0.500832,
-      "survival_weighted_npv": 28350316.334753
+      "survival_weighted_npv": 28350316.334753,
+      "business_model_fit": {
+        "score": 99.0,
+        "contribution_margin": 0.9800000000000001,
+        "fixed_cost_coverage": 1.0
+      }
     },
     "simulation": {
       "iterations": 2000,

@@ -12,13 +12,11 @@ This module is the heart of the user-facing wizard. The flow:
 2. **Lienzo Modelo de Negocio**: 9 bloques BMC clásicos
 3. **Lienzo Propuesta de Valor**: 3 bloques del cliente + 3 del producto (encaje)
 4. **Identificar trabajos de gran valor**: clasificar trabajos según 5 criterios
-5. **Calcular encaje**: score automático de los 3 tipos de encaje (Bland/Osterwalder)
-6. **Plantar entradas al motor financiero**: traducir CANVAS a inputs DCF/WACC
+5. **Calcular encaje**: score of the problem-solution fit (Bland/Osterwalder)
 
-The output is a structured `BusinessModel` that can be:
-- Exported as PDF report
-- Fed into the valuation engine (Monte Carlo DCF)
-- Compared against industry benchmarks
+The canvas here holds words only. Every number of the financial plan is a
+field of the questionnaire (questionnaire.py), asked in the block it belongs
+to, and the business-model fit is computed from that plan (analysis.py).
 """
 
 from __future__ import annotations
@@ -164,7 +162,7 @@ class CustomerSegment:
     psychographic: dict[str, str] = field(default_factory=dict)
     # Profile from VPD canvas
     profile: CustomerProfileBlock = field(default_factory=CustomerProfileBlock)
-    # Relationship from BMC
+    # Customer relationships block of the BMC: how the business deals with this segment
     relationships: list[RelationshipType] = field(default_factory=list)
 
 
@@ -187,7 +185,6 @@ class Channel:
     name: str
     channel_type: ChannelType
     description: str = ""
-    cost_pct_of_revenue: float = 0.0  # for sensitivity analysis
 
 
 @dataclass
@@ -197,11 +194,6 @@ class RevenueStream:
     name: str
     stream_type: RevenueStreamType
     pricing_mechanism: str = ""
-    estimated_arpu_usd_per_year: float = 0.0  # for DCF inputs
-    estimated_volume_year_1: int = 0  # initial customers/transactions
-    growth_rate_pct_year: float = 0.0  # for projection
-    # Optional: tiered pricing
-    tiers: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -211,7 +203,6 @@ class KeyResource:
     name: str
     resource_type: str = "physical"  # physical, intellectual, human, financial
     description: str = ""
-    estimated_capex_usd: float = 0.0  # for DCF inversion_inicial
 
 
 @dataclass
@@ -220,7 +211,6 @@ class KeyActivity:
 
     name: str
     description: str = ""
-    estimated_opex_usd_per_year: float = 0.0  # for PyG costs
 
 
 @dataclass
@@ -230,18 +220,6 @@ class KeyPartner:
     name: str
     partner_type: str  # supplier, distributor, joint_venture, etc.
     description: str = ""
-    estimated_cost_usd_per_year: float = 0.0
-
-
-@dataclass
-class CostStructure:
-    """CANVAS Estructura de Costos."""
-
-    fixed_costs_usd_per_year: float = 0.0
-    variable_costs_pct_of_revenue: float = 0.0
-    key_resource_costs: dict[str, float] = field(default_factory=dict)
-    key_activity_costs: dict[str, float] = field(default_factory=dict)
-    partner_costs: dict[str, float] = field(default_factory=dict)
 
 
 # ------------------------------------------------------------
@@ -256,9 +234,10 @@ class FitType(str, Enum):
 
 @dataclass
 class FitScore:
-    """Evidence score for one of the 3 types of fit.
+    """Heuristic score for one of the 3 types of fit, from 0 to 100.
 
-    Score range 0-100. > 70 = strong evidence of fit.
+    The problem-solution score is computed from the canvas here; the business-model
+    score of a plan is `metrics["business_model_fit"]` of `analysis.evaluate`.
     """
 
     fit_type: FitType
@@ -287,74 +266,14 @@ class BusinessModel:
     customer_segments: list[CustomerSegment] = field(default_factory=list)
     value_propositions: list[ValueProposition] = field(default_factory=list)
     channels: list[Channel] = field(default_factory=list)
-    customer_relationships: dict[str, list[RelationshipType]] = field(default_factory=dict)
     revenue_streams: list[RevenueStream] = field(default_factory=list)
     key_resources: list[KeyResource] = field(default_factory=list)
     key_activities: list[KeyActivity] = field(default_factory=list)
     key_partners: list[KeyPartner] = field(default_factory=list)
-    cost_structure: CostStructure = field(default_factory=CostStructure)
 
     # Evidence
     fit_scores: list[FitScore] = field(default_factory=list)
     experiments_run: list[str] = field(default_factory=list)  # from Bland's 44
-
-    # Computed
-    @property
-    def total_addressable_revenue_usd_year_1(self) -> float:
-        """Sum of year-1 revenue across streams."""
-        return sum(s.estimated_arpu_usd_per_year * s.estimated_volume_year_1 for s in self.revenue_streams)
-
-    @property
-    def total_capex_usd(self) -> float:
-        return sum(r.estimated_capex_usd for r in self.key_resources)
-
-    @property
-    def total_opex_usd_per_year(self) -> float:
-        total = self.cost_structure.fixed_costs_usd_per_year
-        total += sum(a.estimated_opex_usd_per_year for a in self.key_activities)
-        total += sum(p.estimated_cost_usd_per_year for p in self.key_partners)
-        return total
-
-    def to_financial_inputs(self, horizon_years: int = 5) -> dict:
-        """Translate the CANVAS into DCF inputs (revenues, costs, capex).
-
-        Mapping (from your Planeación Financiera bajo CANVAS guide):
-            Ingresos <- Revenue Streams
-            Costos   <- Key Resources + Channels
-            Gastos   <- Key Activities + Partners + Customer Relationships
-        """
-        # Project revenues
-        revenues = []
-        for year in range(1, horizon_years + 1):
-            y_rev = 0.0
-            for s in self.revenue_streams:
-                # Grow volume by growth_rate
-                growth = (1 + s.growth_rate_pct_year / 100.0) ** (year - 1)
-                y_rev += s.estimated_arpu_usd_per_year * s.estimated_volume_year_1 * growth
-            revenues.append(y_rev)
-
-        # Project costs (variable + fixed + opex)
-        variable_costs_pct = self.cost_structure.variable_costs_pct_of_revenue / 100.0
-        costs = []
-        for y_rev in revenues:
-            y_var = y_rev * variable_costs_pct
-            y_fix = self.cost_structure.fixed_costs_usd_per_year
-            y_opex = sum(a.estimated_opex_usd_per_year for a in self.key_activities)
-            y_partners = sum(p.estimated_cost_usd_per_year for p in self.key_partners)
-            costs.append(y_var + y_fix + y_opex + y_partners)
-
-        free_cash_flow = [r - c for r, c in zip(revenues, costs, strict=True)]
-
-        return {
-            "revenues": revenues,
-            "costs": costs,
-            "free_cash_flow": free_cash_flow,
-            "inversion_inicial": self.total_capex_usd,
-            "horizon_years": horizon_years,
-            "country": self.country,
-            "industry": self.industry,
-            "source": "BusinessModel.to_financial_inputs()",
-        }
 
 
 # ------------------------------------------------------------
@@ -439,58 +358,3 @@ def compute_problem_solution_fit(business_model: BusinessModel) -> FitScore:
     confidence = "high" if evidence >= 5 else "medium" if evidence >= 2 else "low"
     return FitScore(fit_type=FitType.PROBLEM_SOLUTION, score=round(raw_pct, 1),
                     evidence_count=evidence, confidence=confidence, notes=notes)
-
-
-def compute_business_model_fit(business_model: BusinessModel) -> FitScore:
-    """Encaje modelo de negocio: can the PV be embedded in a profitable/scalable model?
-
-    Evidence criteria:
-    - Revenue streams have ARPUs and volumes defined
-    - Costs are quantified (variable + fixed)
-    - The unit economics work: ARPU > (variable cost / volume)
-    """
-    notes: list[str] = []
-    score = 0.0
-    items = 0
-
-    # Revenue coverage
-    if business_model.revenue_streams:
-        items += 1
-        if all(s.estimated_arpu_usd_per_year > 0 and s.estimated_volume_year_1 > 0
-               for s in business_model.revenue_streams):
-            score += 1.0
-            notes.append(f"Revenue streams cuantificados: {len(business_model.revenue_streams)} streams, "
-                         f"Year-1 ARR ${business_model.total_addressable_revenue_usd_year_1:,.0f}")
-        elif any(s.estimated_arpu_usd_per_year > 0 for s in business_model.revenue_streams):
-            score += 0.5
-            notes.append("Revenue streams parcialmente cuantificados")
-        else:
-            notes.append("⚠️ Revenue streams sin cuantificar")
-
-    # Cost coverage
-    if business_model.cost_structure.fixed_costs_usd_per_year > 0 or \
-       business_model.cost_structure.variable_costs_pct_of_revenue > 0:
-        items += 1
-        score += 1.0
-        notes.append(f"Costos cuantificados: ${business_model.total_opex_usd_per_year:,.0f} opex/año")
-    else:
-        notes.append("⚠️ Costos sin cuantificar")
-
-    # Unit economics
-    if business_model.revenue_streams and business_model.cost_structure.variable_costs_pct_of_revenue:
-        for s in business_model.revenue_streams:
-            arpu = s.estimated_arpu_usd_per_year
-            var_cost = arpu * (business_model.cost_structure.variable_costs_pct_of_revenue / 100.0)
-            contribution_margin = arpu - var_cost
-            items += 1
-            if contribution_margin > 0:
-                margin_pct = 100.0 * contribution_margin / arpu if arpu else 0
-                score += min(1.0, margin_pct / 50.0)
-                notes.append(f"Stream '{s.name}': contribution margin {margin_pct:.1f}%")
-            else:
-                notes.append(f"⚠️ Stream '{s.name}': unit economics negativos")
-
-    raw_pct = 100.0 * score / max(1, items)
-    confidence = "high" if score >= items * 0.7 else "medium" if score >= items * 0.4 else "low"
-    return FitScore(fit_type=FitType.BUSINESS_MODEL, score=round(raw_pct, 1),
-                    evidence_count=int(score), confidence=confidence, notes=notes)

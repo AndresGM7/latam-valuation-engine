@@ -7,6 +7,9 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from src.api.main import app
+from src.core.canvas.analysis import evaluate
+from src.core.canvas.model import RelationshipType
+from src.core.canvas.questionnaire import Questionnaire
 from src.core.canvas.workshop_2016 import WORKSHOP_2016_TABLES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -82,3 +85,29 @@ def test_canvas_board_places_and_names_every_check_the_engine_can_emit():
     example = json.loads((ROOT / "examples" / "questionnaire_lunch_shop_co.json").read_text(encoding="utf-8"))
     emitted = {c["code"] for c in TestClient(app).post("/api/v1/canvas/plan", json=example, params={"iterations": 0}).json()["checks"]}
     assert emitted and emitted <= codes
+
+
+def test_each_relationship_type_proposes_its_workshop_profile():
+    body = _object_literal((FRONTEND / "lib" / "plan.ts").read_text(), "RELATIONSHIP_PRESET")
+    mapping = dict(re.findall(r'^\s*(\w+):\s*"?(\w+)"?,', body, re.M))
+    # The decision, written out: co-creation has no profile in the workshop.
+    assert mapping == {
+        "personal_assistance": "personal",
+        "dedicated_personal_assistance": "dedicated_personal",
+        "self_service": "self_service",
+        "automated": "automated",
+        "community": "communities",
+        "co_creation": "null",
+    }
+    assert set(mapping) == {t.value for t in RelationshipType}
+    assert {v for v in mapping.values() if v != "null"} <= set(WORKSHOP_2016_TABLES.customer_relations)
+
+
+def test_results_page_names_every_part_of_the_business_model_fit():
+    example = json.loads((ROOT / "examples" / "questionnaire_lunch_shop_co.json").read_text(encoding="utf-8"))
+    fit = evaluate(Questionnaire.model_validate(example), iterations=0).metrics["business_model_fit"]
+    parts = _keys_of((FRONTEND / "lib" / "fit.ts").read_text(), "BUSINESS_FIT_PARTS")
+    assert parts == set(fit) - {"score"}
+    client = (FRONTEND / "api" / "client.ts").read_text()
+    typed = re.search(r"export interface BusinessModelFit \{(.*?)\n\}", client, re.S)
+    assert typed and set(re.findall(r"^\s*(\w+):", typed.group(1), re.M)) == set(fit)

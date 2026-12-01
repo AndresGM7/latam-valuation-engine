@@ -136,6 +136,7 @@ const rejected = {
   capacity: { capacity_units_per_year: -1 },
   price: { price: 1e15 + 1e3 },
   price_uncertainty: { price_uncertainty_pct: 100 },
+  variable_cost: { variable_cost_pct: 101 },
   asset_quantity: { assets: [{ name: "a", asset_class: "machinery", area: "production", quantity: -1, unit_cost: 1 }] },
   asset_name: { assets: [{ name: "a".repeat(501), asset_class: "machinery", area: "production", quantity: 1, unit_cost: 1 }] },
   role_salary: { staff: [{ title: "r", area: "admin", headcount: 1, monthly_salary: 0 }] },
@@ -161,6 +162,7 @@ const base = process.argv[2].replace(/\/$/, "");
 const metricKeys = [
   "net_present_value", "owners_net_present_value", "wacc", "peak_funding_need", "payback_year", "break_even_units_year1",
   "units_year1", "units_per_day_year1", "payroll_year1", "terminal_value_share", "survival_weighted_npv",
+  "business_model_fit",
 ];
 const simulationKeys = ["iterations", "npv_percentiles", "share_npv_positive", "share_npv_positive_interval", "share_owners_npv_positive"];
 const required = ["disclaimer", "currency", "assumptions", "yearly", "metrics", "simulation", "sensitivity", "checks", "ledger"];
@@ -182,6 +184,13 @@ for (const s of samples) {
   // Fields the results page reads one by one.
   for (const k of metricKeys) if (!(k in (data.metrics ?? {}))) missing.push(`metrics.${k}`);
   for (const k of simulationKeys) if (!(k in (data.simulation ?? {}))) missing.push(`simulation.${k}`);
+  const fit = data.metrics?.business_model_fit ?? {};
+  for (const k of ["contribution_margin", "fixed_cost_coverage"]) {
+    if (!(typeof fit[k] === "number" && fit[k] >= 0 && fit[k] <= 1)) missing.push(`metrics.business_model_fit.${k} in [0, 1]`);
+  }
+  if (!(typeof fit.score === "number" && Math.abs(fit.score - 50 * (fit.contribution_margin + fit.fixed_cost_coverage)) < 1e-9)) {
+    missing.push("metrics.business_model_fit.score = mean of its parts x 100");
+  }
   for (const k of ["units", "revenue", "operating_profit", "capital_expenditure", "free_cash_flow"]) {
     if (!Array.isArray(data.yearly?.[k])) missing.push(`yearly.${k}`);
   }

@@ -7,9 +7,9 @@
  *   - Bland & Osterwalder's "Testing Business Ideas" experiment library (2019)
  *   - The "3 Types of Fit" scoring (problem-solution, product-market, business-model)
  *
- * And that, before the review, a financial plan (step 8) turns the canvas
- * into a projection with the country's own taxes, wages and expected
- * inflation, evaluated by POST /api/v1/canvas/plan.
+ * And that the plan's numbers, asked in the block each belongs to, become a
+ * projection with the country's own taxes, wages and expected inflation,
+ * evaluated by POST /api/v1/canvas/plan.
  */
 
 import { StepHeader, WizardFooter, Card, TextField, NumberField } from "../ui";

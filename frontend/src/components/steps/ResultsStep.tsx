@@ -17,7 +17,8 @@ import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Toolt
 import { Card, ProgressBar, StatTile } from "../ui";
 import { CanvasBoard } from "../CanvasBoard";
 import { decimalComma, formatNumber, money } from "../../lib/format";
-import { computeAllFitScores, type BusinessModel } from "../../lib/wizardStore";
+import { BUSINESS_FIT_PARTS, type ScoreTile } from "../../lib/fit";
+import { computeCanvasFitScores, type BusinessModel } from "../../lib/wizardStore";
 import type { PlanEvaluation } from "../../api/client";
 
 interface LocationState {
@@ -60,7 +61,13 @@ function ledgerLabel(name: string): string {
 export function ResultsStep() {
   const location = useLocation();
   const state = location.state as LocationState | null;
-  const fits = useMemo(() => (state ? computeAllFitScores(state.model) : []), [state]);
+  const fits = useMemo<ScoreTile[]>(
+    () =>
+      state
+        ? [...computeCanvasFitScores(state.model), { fit_type: "business_model", score: state.plan.metrics.business_model_fit.score }]
+        : [],
+    [state],
+  );
 
   if (!state) {
     return (
@@ -242,7 +249,10 @@ export function ResultsStep() {
         </div>
       </Card>
 
-      <Card title="Encaje del Canvas (3 tipos)">
+      <Card
+        title="Encaje (3 tipos)"
+        subtitle="Puntajes heurísticos. Los dos primeros miden lo escrito en el lienzo; el de modelo de negocio, el margen y la cobertura de costos fijos del plan, sin descontar flujos: puede ser alto con un valor presente negativo."
+      >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {fits.map((fit) => (
             <ProgressBar
@@ -253,10 +263,17 @@ export function ResultsStep() {
             />
           ))}
         </div>
+        <ul className="mt-4 space-y-1 text-xs text-navy-600">
+          {(Object.keys(BUSINESS_FIT_PARTS) as (keyof typeof BUSINESS_FIT_PARTS)[]).map((part) => (
+            <li key={part}>
+              — {BUSINESS_FIT_PARTS[part]}: {formatNumber(100 * plan.metrics.business_model_fit[part], 0)} de 100.
+            </li>
+          ))}
+        </ul>
       </Card>
 
       <div className="flex justify-between">
-        <Link to="/plan" className="btn-ghost">Ajustar el plan</Link>
+        <Link to="/segments" className="btn-ghost">Ajustar el lienzo</Link>
         <Link to="/review" className="btn-secondary">Volver a la revisión</Link>
       </div>
       </div>

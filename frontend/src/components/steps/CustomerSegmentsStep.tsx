@@ -20,6 +20,7 @@ import {
   TextField,
   WizardFooter,
 } from "../ui";
+import { MarketSizeCard } from "../planFields";
 import { useWizard } from "../../lib/wizardStore";
 import type { StepProps } from "./WelcomeStep";
 
@@ -55,6 +56,10 @@ const segmentSchema = z.object({
       gain_type: z.enum(["required", "expected", "desired", "unexpected"]),
     }),
   ),
+  // Chosen in the relationships step; carried here so that saving this step keeps them.
+  relationships: z
+    .array(z.enum(["personal_assistance", "dedicated_personal_assistance", "self_service", "automated", "community", "co_creation"]))
+    .default([]),
 });
 
 const formSchema = z.object({
@@ -84,6 +89,7 @@ export function CustomerSegmentsStep({ goNext, goBack }: StepProps) {
                 jobs: [],
                 pains: [],
                 gains: [],
+                relationships: [],
               },
             ],
     },
@@ -130,6 +136,7 @@ export function CustomerSegmentsStep({ goNext, goBack }: StepProps) {
                 jobs: [],
                 pains: [],
                 gains: [],
+                relationships: [],
               })
             }
             className="btn-secondary"
@@ -138,6 +145,8 @@ export function CustomerSegmentsStep({ goNext, goBack }: StepProps) {
           </button>
         </div>
       )}
+
+      <MarketSizeCard />
 
       {formState.errors.segments?.root && (
         <p className="text-sm text-red-600">

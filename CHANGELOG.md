@@ -9,12 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The canvas wizard has a financial-plan step (step 8 of 11) that asks the
-  questionnaire of `POST /api/v1/canvas/plan`: segment and its source,
-  penetration and growth ranges, price, assets, staff, overheads, payment
-  terms and financing. A button copies the canvas's two shares (variable cost
-  and channel cost); its money fields are in USD per year and are not copied
-  into a plan kept in local currency, per unit or per month.
+- The canvas wizard asks the questionnaire of `POST /api/v1/canvas/plan`,
+  each question in the step of the canvas block it belongs to
+  (`docs/questionnaire.md`, section 1): market size under Customer segments,
+  price and variable cost under Value proposition, channel costs under
+  Channels, penetration and growth under Revenue streams, assets, people,
+  capacity, overheads and supplier terms under the key blocks, and the
+  industry, first year and financing beside the cost structure. The canvas
+  and the plan are one set of answers.
+- A Customer relationships step (step 5): the kind of relationship with each
+  segment, kept on the segment, and the collection terms of the plan; each
+  kind can fill in the terms the 2016 workbook attached to it, except
+  co-creation, which the workbook has no profile for.
+- `metrics.business_model_fit`: a 0-100 heuristic score of the plan's own
+  numbers (contribution margin and coverage of the year-1 fixed costs),
+  computed by the engine. It replaces the browser's USD-based score.
 - The review step sends the plan to the engine; the results page shows the
   central case year by year, the simulated range with its 95% interval, the
   sensitivity of the net present value, the checks with their sources and the
@@ -38,8 +47,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that the form stops every value outside the engine's bounds; the Docker job
   of the CI runs it.
 - Tests that the wizard's payment-term presets equal the workshop tables, that
-  the results page names every sensitivity driver and that the canvas board
-  places and names every check the engine can emit.
+  each relationship type proposes the profile decided for it, that the
+  results page names every sensitivity driver and every part of the
+  business-model fit, and that the canvas board places and names every check
+  the engine can emit.
 
 ### Changed
 
@@ -48,8 +59,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the industry chosen in the plan sets the beta of the reference check.
 - The wizard's step follows the URL, so the header link and the browser's
   Back and Forward buttons no longer leave the stepper on another step.
-- The canvas steps no longer say their numbers feed the valuation: the plan
-  step asks for its own.
+- The break-even no longer turns a variable cost and a channel cost that take
+  the whole price (for example 95% and 5%) into a floating-point margin of
+  2.8e-17 per unit and a break-even of trillions of units: the plan reports no
+  margin per unit, as it does above 100%.
+
+### Removed
+
+- The canvas's USD fields (ARPU, year-1 volume and growth of each revenue
+  stream, capex of resources, opex of activities, cost of partners, the
+  cost-structure block's fixed costs and variable share, each channel's cost
+  share), which never reached the engine and could contradict the plan.
+  In Python: those fields, `CostStructure`, `RevenueStream.tiers`,
+  `BusinessModel.customer_relationships` (relationships live on each
+  `CustomerSegment`), `BusinessModel.to_financial_inputs()`, its
+  `total_*` properties and `compute_business_model_fit`. In the wizard:
+  the financial-plan step (`/plan` now opens the cost-structure step) and
+  its "copy the canvas shares" button.
 - The results page no longer calls `/valuation/dcf`, `/valuation/wacc` and
   `/macro`; the naive market-size estimate of the review step is removed.
 

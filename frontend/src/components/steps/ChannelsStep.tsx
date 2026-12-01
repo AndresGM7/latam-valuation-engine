@@ -2,14 +2,15 @@
  * Step 4 — Channels.
  *
  * Add 1+ channels across the 5 phases (awareness / evaluation / purchase /
- * delivery / after-sales). The plan step can copy the sum of cost_pct_of_revenue.
+ * delivery / after-sales), then what all of them cost together.
  */
 
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
-import { Card, NumberField, StepHeader, TextField, WizardFooter } from "../ui";
+import { ChannelCostCard } from "../planFields";
+import { Card, StepHeader, TextField, WizardFooter } from "../ui";
 import { useWizard } from "../../lib/wizardStore";
 import type { StepProps } from "./WelcomeStep";
 
@@ -23,7 +24,6 @@ const channelSchema = z.object({
     "after_sales",
   ]),
   description: z.string().default(""),
-  cost_pct_of_revenue: z.coerce.number().min(0).max(100).default(0),
 });
 
 const formSchema = z.object({
@@ -36,7 +36,6 @@ const emptyChannel = {
   name: "",
   channel_type: "awareness" as const,
   description: "",
-  cost_pct_of_revenue: 0,
 };
 
 const PHASES: Array<{ value: FormData["channels"][number]["channel_type"]; label: string }> = [
@@ -131,22 +130,6 @@ export function ChannelsStep({ goNext, goBack }: StepProps) {
                   />
                 )}
               />
-              <Controller
-                control={control}
-                name={`channels.${idx}.cost_pct_of_revenue`}
-                render={({ field: f }) => (
-                  <NumberField
-                    label="Costo como % del ingreso"
-                    value={f.value ?? 0}
-                    onChange={f.onChange}
-                    min={0}
-                    max={100}
-                    step={0.5}
-                    suffix="%"
-                    hint="El plan financiero puede copiar la suma como distribución y comisiones."
-                  />
-                )}
-              />
             </div>
             <div className="mt-3 text-right">
               {arr.fields.length > 1 && (
@@ -172,6 +155,8 @@ export function ChannelsStep({ goNext, goBack }: StepProps) {
           + Agregar canal
         </button>
       </div>
+
+      <ChannelCostCard />
 
       <WizardFooter onBack={goBack} onNext={() => onSubmit()} />
     </form>

@@ -13,6 +13,7 @@ import { z } from "zod";
 import { clsx } from "clsx";
 
 import { Card, StepHeader, TextField, WizardFooter } from "../ui";
+import { OfferCard } from "../planFields";
 import { useWizard } from "../../lib/wizardStore";
 import type { StepProps } from "./WelcomeStep";
 
@@ -200,6 +201,8 @@ export function ValuePropositionStep({ goNext, goBack }: StepProps) {
           </button>
         </div>
       )}
+
+      <OfferCard />
 
       <WizardFooter onBack={goBack} onNext={() => onSubmit()} />
     </form>

@@ -1,6 +1,6 @@
 /**
  * App shell. Top-level layout: header + <Outlet/> routed between
- * the 10-step wizard (steps 1-9) and the dedicated /results page.
+ * the wizard (steps 1-10) and the dedicated /results page (step 11).
  */
 
 import {
@@ -22,10 +22,10 @@ const STEP_PATH: Record<number, string> = {
   2: "/segments",
   3: "/value-prop",
   4: "/channels",
-  5: "/revenue",
-  6: "/key-blocks",
-  7: "/costs",
-  8: "/plan",
+  5: "/relationships",
+  6: "/revenue",
+  7: "/key-blocks",
+  8: "/costs",
   9: "/experiments",
   10: "/review",
 };
@@ -94,10 +94,12 @@ export default function App() {
             <Route path="/segments" element={<WizardRoute />} />
             <Route path="/value-prop" element={<WizardRoute />} />
             <Route path="/channels" element={<WizardRoute />} />
+            <Route path="/relationships" element={<WizardRoute />} />
             <Route path="/revenue" element={<WizardRoute />} />
             <Route path="/key-blocks" element={<WizardRoute />} />
             <Route path="/costs" element={<WizardRoute />} />
-            <Route path="/plan" element={<WizardRoute />} />
+            {/* The financial plan used to be a step of its own; its questions now live in their blocks. */}
+            <Route path="/plan" element={<Navigate to="/costs" replace />} />
             <Route path="/experiments" element={<WizardRoute />} />
             <Route path="/review" element={<WizardRoute />} />
             <Route path="/results" element={<ResultsStep />} />

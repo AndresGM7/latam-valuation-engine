@@ -53,6 +53,44 @@ class TestMetrics:
         assert sum(payroll.values()) == pytest.approx(72_000.0)
         assert payroll == annual_payroll(Q, resolve_assumptions(Q, PACK))
 
+    def test_business_model_fit_by_hand(self):
+        # margin share 1 - 0.40 - 0.05 = 0.55 (full marks from 0.5); 4,000 units cover the 3,025.5 of break-even
+        assert BASE.metrics["business_model_fit"] == {"score": 100.0, "contribution_margin": 1.0, "fixed_cost_coverage": 1.0}
+
+    def test_business_model_fit_scores_a_thin_margin_and_short_sales(self):
+        q = make_questionnaire(
+            market=Q.market.model_copy(update={"penetration_year1_min": 0.01, "penetration_year1_max": 0.01}),
+            offer=Q.offer.model_copy(update={"variable_cost_share": 0.70}),
+        )
+        metrics = evaluate(q, PACK, iterations=0).metrics
+        fit = metrics["business_model_fit"]
+        assert fit["contribution_margin"] == pytest.approx(0.25 / 0.5)
+        assert fit["fixed_cost_coverage"] == pytest.approx(metrics["units_year1"] / metrics["break_even_units_year1"])
+        assert fit["fixed_cost_coverage"] < 1.0
+        assert fit["score"] == pytest.approx(50.0 * (fit["contribution_margin"] + fit["fixed_cost_coverage"]))
+
+    def test_business_model_fit_is_zero_when_each_unit_loses_money(self):
+        # 0.95 + 0.05 take the whole price; in floating point 1 - 0.95 - 0.05 is 2.8e-17, not zero.
+        q = make_questionnaire(offer=Q.offer.model_copy(update={"variable_cost_share": 0.95}))
+        evaluation = evaluate(q, PACK, iterations=0)
+        assert evaluation.metrics["business_model_fit"] == {
+            "score": 0.0, "contribution_margin": 0.0, "fixed_cost_coverage": 0.0,
+        }
+        assert evaluation.metrics["break_even_units_year1"] is None
+        assert "no_margin_per_unit" in codes(evaluation)
+
+    def test_business_model_fit_gives_no_coverage_without_sales_or_without_fixed_costs(self):
+        no_sales = make_questionnaire(
+            market=Q.market.model_copy(update={"penetration_year1_min": 0.0, "penetration_year1_max": 0.0}),
+        )
+        no_fixed_costs = make_questionnaire(
+            assets=[], staff=[], overheads=Q.overheads.model_copy(update={"admin_monthly": 0.0, "sales_monthly": 0.0, "marketing_monthly": 0.0}),
+        )
+        for q in (no_sales, no_fixed_costs):
+            fit = evaluate(q, PACK, iterations=0).metrics["business_model_fit"]
+            assert fit["fixed_cost_coverage"] == 0.0
+            assert fit["score"] == 50.0
+
     def test_payback_and_peak_funding_need_follow_the_cumulative_cash_flow(self):
         flows = BASE.plan.cash_flow.free_cash_flow
         cumulative = [sum(flows[: k + 1]) for k in range(len(flows))]

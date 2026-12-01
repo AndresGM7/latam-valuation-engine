@@ -1,9 +1,10 @@
 # latam-valuation-engine — CANVAS Wizard (frontend)
 
 React + TypeScript single-page app that lets an entrepreneur walk through
-the **Business Model Canvas + Value Proposition Design** and submit the
-resulting cash flows to the FastAPI backend for a **Monte Carlo DCF
-valuation with country-specific WACC** (Damodaran + EMBI).
+the **Business Model Canvas + Value Proposition Design**, answering the
+financial plan's questions in the block each belongs to, and sends them to
+the FastAPI backend (`POST /api/v1/canvas/plan`) for a nominal plan in local
+currency with a Monte Carlo range, sensitivity and checks.
 
 The wizard follows the methodology in:
 
@@ -81,45 +82,38 @@ invented):
 
 | Method | Path                                   | Used in step |
 |--------|----------------------------------------|--------------|
-| GET    | `/api/v1/health`                       | (smoke check, optional) |
-| POST   | `/api/v1/valuation/wacc`               | Review (indirectly) |
-| POST   | `/api/v1/valuation/dcf`                | Review (submit) |
-| GET    | `/api/v1/valuation/macro/{country}`    | Results (context) |
+| GET    | `/api/v1/canvas/countries`             | Currency of the amount fields |
+| GET    | `/api/v1/canvas/industries`            | Step 8 (reference industry) |
+| POST   | `/api/v1/canvas/plan`                  | Step 10 (calculate) |
 
 The TypeScript client lives in `src/api/client.ts` and is the single
-source of truth for the request/response shapes.
-
-> **Note on `POST /api/v1/valuation/wacc`:** the task description listed
-> many optional fields (`cost_of_debt_pretax_pct`, `tax_rate_pct`,
-> `equity_risk_premium_pct`, `country_risk_premium_pct`,
-> `risk_free_rate_pct`). The current backend schema
-> (`src/api/schemas/__init__.py :: WACCRequest`) only reads
-> `country`, `beta_unlevered`, `debt_to_total_capital_pct`; the rest of
-> the inputs are pulled server-side from `DEFAULTS_2026`. The client
-> sends only those three fields to avoid spurious 422s. Once the
-> backend grows, the client can be extended in one place
-> (`src/api/client.ts`).
+source of truth for the request/response shapes. It still exports
+helpers for the older valuation routes, which the wizard does not call.
 
 ---
 
-## 10-step wizard
+## 11-step wizard
 
 Each step is its own file under `src/components/steps/` and is
 mounted by `src/components/CanvasWizard.tsx` (which is itself just an
-orchestrator + stepper).
+orchestrator + stepper). The canvas blocks hold words; the plan's numbers
+are asked under the block they belong to (`src/components/planFields.tsx`)
+and kept in one place, `state.plan`.
 
 | # | Component                  | Purpose |
 |---|----------------------------|---------|
-| 1 | `WelcomeStep.tsx`          | Identity (name, country, industry, beta) + methodology overview |
-| 2 | `CustomerSegmentsStep.tsx` | Up to 3 segments × {jobs / pains / gains} with importance/satisfaction scoring |
-| 3 | `ValuePropositionStep.tsx` | Headline, description, products, pain relievers, gain creators, alternatives |
-| 4 | `ChannelsStep.tsx`         | Channels across awareness → evaluation → purchase → delivery → after-sales |
-| 5 | `RevenueStreamsStep.tsx`   | Streams with ARPU, year-1 volume, growth |
-| 6 | `KeyBlocksStep.tsx`        | Key resources (CAPEX), activities (OPEX), partners (cost) |
-| 7 | `CostStructureStep.tsx`    | Fixed costs + variable % of revenue + computed CAPEX/OPEX summary |
-| 8 | `ExperimentsStep.tsx`      | Recommended Bland experiments (S1-01 → S3-02) based on weakest fit |
-| 9 | `ReviewStep.tsx`           | Computes 3 fit scores client-side, projects cash flows, calls `/api/v1/valuation/dcf` |
-| 10 | `ResultsStep.tsx`         | DCF/WACC outputs + sensitivity tornado (Recharts) + macro snapshot |
+| 1 | `WelcomeStep.tsx`          | Name, country, horizon + methodology overview |
+| 2 | `CustomerSegmentsStep.tsx` | Up to 3 segments × {jobs / pains / gains}; market size and its source |
+| 3 | `ValuePropositionStep.tsx` | Headline, products, pain relievers, gain creators; price, variable cost, purchases per customer |
+| 4 | `ChannelsStep.tsx`         | Channels across awareness → after-sales; distribution share and marketing budget |
+| 5 | `RelationshipsStep.tsx`    | Relationship types per segment; sales on credit and days to collect |
+| 6 | `RevenueStreamsStep.tsx`   | How money comes in; penetration, ceiling and growth |
+| 7 | `KeyBlocksStep.tsx`        | Resources (assets, people), activities (capacity, overheads), partners (payment and inventory terms) |
+| 8 | `CostStructureStep.tsx`    | Cost structure listed from the answers; industry, first year, financing |
+| 9 | `ExperimentsStep.tsx`      | Bland & Osterwalder experiments for the weaker canvas fit |
+| 10 | `ReviewStep.tsx`          | Canvas fits, plan summary, sends `POST /api/v1/canvas/plan` |
+| 11 | `ResultsStep.tsx`         | Canvas board with the plan's figures, central case, range, sensitivity, checks, ledger |
+
 
 ---
 
@@ -203,11 +197,8 @@ but is much larger.
 
 - No emoji in the UI (per house style).
 - Mobile-responsive (`grid-cols-1 md:grid-cols-2/3`).
-- The Python CI in `.github/workflows/ci.yml` only tests Python — this
-  frontend does **not** break that pipeline. A future PR could add a
-  separate `frontend-ci` job that runs `npm run build`.
-- The 3 fit scores are computed client-side using the same heuristics
-  as `src/core/canvas/model.py :: compute_problem_solution_fit` and
-  `compute_business_model_fit`. The frontend never trusts the wizard
-  state to the backend — it only sends the projected cash-flow vector
-  to `/api/v1/valuation/dcf`.
+- The `frontend` job of `.github/workflows/ci.yml` runs `npm ci` and
+  `npm run build`; the `docker` job runs `scripts/check-plan.mjs` against the API.
+- The problem-solution and product-market fits are computed in the browser
+  from what the canvas says (`computeCanvasFitScores`); the business-model fit
+  comes from the engine with the plan (`metrics.business_model_fit`).

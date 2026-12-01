@@ -62,6 +62,10 @@ DISCLAIMER = (
 USD_EXPECTED_INFLATION = 0.02
 TERMINAL_SHARE_NOTICE = 0.75
 DAYS_IN_YEAR = 360
+# Contribution margin (share of the price left after variable and channel costs) that earns the
+# full margin part of the business-model fit. Inherited from the earlier canvas rule; a heuristic,
+# not a benchmark.
+FULL_MARGIN_SHARE = 0.5
 _MARGINS_FILE = Path(__file__).resolve().parents[3] / "data" / "reference" / "industry_margins_emerging.json"
 
 
@@ -229,8 +233,13 @@ def _metrics(
     terminal_share = None
     if present_inflows > 0 and plan.perpetuity > 0:
         terminal_share = plan.perpetuity / (1.0 + plan.wacc) ** n / present_inflows
-    unit_margin = q.offer.price * (1.0 - q.offer.variable_cost_share - q.overheads.distribution_cost_share)
-    break_even = _fixed_costs_year1(q, inputs, plan) / unit_margin if unit_margin > 0 else None
+    margin_share = 1.0 - q.offer.variable_cost_share - q.overheads.distribution_cost_share
+    # Shares that add up to the whole price (0.95 + 0.05) leave a floating-point residue, not a margin.
+    if math.isclose(margin_share, 0.0, abs_tol=1e-12):
+        margin_share = 0.0
+    unit_margin = q.offer.price * margin_share
+    fixed_costs = _fixed_costs_year1(q, inputs, plan)
+    break_even = fixed_costs / unit_margin if unit_margin > 0 else None
     survival = pack.survival_curve(n)
     return {
         "net_present_value": plan.net_present_value,
@@ -256,6 +265,30 @@ def _metrics(
         "survival_weighted_npv": (
             survival_weighted_npv(plan, survival, inputs.terminal_growth) if survival else None
         ),
+        "business_model_fit": _business_model_fit(margin_share, fixed_costs, break_even, units[0]),
+    }
+
+
+def _business_model_fit(
+    margin_share: float, fixed_costs: float, break_even: float | None, units_year1: float
+) -> dict[str, float]:
+    """A 0-100 heuristic score of whether the plan's own numbers hold a business together.
+
+    Two parts, each from 0 to 1:
+    - contribution_margin: the share of the price left after variable and channel costs, full marks at
+      FULL_MARGIN_SHARE;
+    - fixed_cost_coverage: the year-1 units of the central case over the units needed to cover the
+      year-1 fixed costs. A plan with no margin per unit, or with no fixed costs at all (no staff,
+      overheads or assets), gets 0: there is nothing it pays for, or nothing it can pay with.
+    """
+    margin = min(1.0, max(0.0, margin_share) / FULL_MARGIN_SHARE)
+    coverage = 0.0
+    if break_even is not None and fixed_costs > 0:
+        coverage = min(1.0, units_year1 / break_even)
+    return {
+        "score": 100.0 * (margin + coverage) / 2.0,
+        "contribution_margin": margin,
+        "fixed_cost_coverage": coverage,
     }
 
 

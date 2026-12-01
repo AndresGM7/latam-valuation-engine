@@ -141,8 +141,10 @@ curl http://localhost:8000/api/v1/canvas/countries/co
 curl http://localhost:8000/api/v1/canvas/industries
 ```
 
-The canvas wizard (`frontend/`, `npm run dev`) asks the same questions in
-step 8 and sends them to `POST /api/v1/canvas/plan`;
+The canvas wizard (`frontend/`, `npm run dev`) asks the same questions, each
+in the step of its canvas block (industry, first year and financing, which
+belong to no block, beside the cost structure), and sends them to
+`POST /api/v1/canvas/plan`;
 `node frontend/scripts/check-plan.mjs http://localhost:8000` checks that the
 engine accepts the bodies the wizard builds.
 

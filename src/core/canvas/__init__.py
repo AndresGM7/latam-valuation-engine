@@ -1,6 +1,6 @@
 """Business model canvas modules.
 
-- model.py: data structures of a canvas (BusinessModel, ValueProposition, etc.) and fit scoring
+- model.py: data structures of a canvas (BusinessModel, ValueProposition, etc.) and the problem-solution fit
 - experiments.py: a catalogue of experiments to test a business idea
 - questionnaire.py: from answers about a business to the inputs of a financial plan
 - analysis.py: central case, simulation, sensitivity, checks and ledger of a questionnaire
@@ -27,7 +27,6 @@ from .model import (
     BusinessModel,
     Channel,
     ChannelType,
-    CostStructure,
     CustomerGain,
     CustomerJob,
     CustomerPain,
@@ -46,7 +45,6 @@ from .model import (
     RevenueStreamType,
     ValueProposition,
     ValuePropositionBlock,
-    compute_business_model_fit,
     compute_problem_solution_fit,
     smallest_viable_audience,
 )
@@ -56,8 +54,8 @@ __all__ = [
     "CustomerSegment", "CustomerProfileBlock", "CustomerJob", "CustomerPain", "CustomerGain",
     "Channel", "ChannelType", "CustomerSegmentType", "RelationshipType",
     "RevenueStream", "RevenueStreamType", "JobType", "GainType",
-    "KeyResource", "KeyActivity", "KeyPartner", "CostStructure",
-    "FitScore", "FitType", "compute_business_model_fit", "compute_problem_solution_fit",
+    "KeyResource", "KeyActivity", "KeyPartner",
+    "FitScore", "FitType", "compute_problem_solution_fit",
     "smallest_viable_audience",
     "Experiment", "ExperimentStage", "CostLevel", "DurationDays", "EXPERIMENTS",
     "experiments_for_stage", "experiments_for_fit", "get_experiment", "recommend_experiments",
