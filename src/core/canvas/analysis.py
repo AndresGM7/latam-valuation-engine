@@ -377,14 +377,21 @@ def _checks(
             _reference(latest),
         ))
 
-    dated = bool(pack.corporate_tax_schedule) or bool(pack.expected_inflation_path)
+    dated = [
+        label
+        for label, in_use in (
+            ("expected inflation", q.inflation is None and bool(pack.expected_inflation_path)),
+            ("the legislated tax rates", q.tax_rate is None and bool(pack.corporate_tax_schedule)),
+        )
+        if in_use
+    ]
     if q.first_year is None and dated:
+        follow = " and ".join(dated)
         checks.append(Check(
             "first_year_assumed", "context",
             f"The calendar year of year 1 was not stated, so it is taken as {a.first_year}, the year after the "
-            f"data for {pack.name} was reviewed ({pack.reviewed}). Expected inflation"
-            + (" and the legislated tax rates" if pack.corporate_tax_schedule else "")
-            + " follow that calendar; state `first_year` if the plan starts in another year.",
+            f"data for {pack.name} was reviewed ({pack.reviewed}). {follow[0].upper() + follow[1:]} follow that "
+            "calendar; state `first_year` if the plan starts in another year.",
         ))
 
     market = market_required_return(q, a, q.financing.debt_share if metrics["debt"] > 0 else 0.0)
@@ -519,8 +526,8 @@ def _ledger(q: Questionnaire, pack: CountryPack, a: Assumptions) -> list[LedgerE
     if q.inflation is not None:
         rows.append(entry("expected_inflation", pack.expected_inflation, q.inflation, True))
     else:
-        # The long-run value also sets the growth after the horizon, so it is listed even when the path covers
-        # every projected year.
+        # The long-run value is also listed when it sets the growth after the horizon (no terminal growth stated
+        # and the year after the horizon is past the path), even if the path covers every projected year.
         rows += [entry(name, datum, datum.value, False) for name, datum in used(pack.inflation_datum)]
         long_run_sets_growth = (
             q.terminal_growth is None

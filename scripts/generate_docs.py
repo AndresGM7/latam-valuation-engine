@@ -586,6 +586,8 @@ def case_references(case: Case) -> str:
         same = ""
         if "per ADS" in datum.unit and r.value_per_ads is not None:
             same = f"{case.currency} {r.value_per_ads:.2f} per ADS ({r.value_per_ads / datum.value - 1:+.1%})"
+        elif "per share" in datum.unit:
+            same = f"{case.currency} {r.value_per_share:.2f} per share ({r.value_per_share / datum.value - 1:+.1%})"
         lines.append(f"| {label(name)} | {quantity(datum.value, datum.unit)} | {same} | {datum.note} |")
     lines += [
         "",

@@ -189,6 +189,15 @@ class TestChecks:
         check = next(c for c in evaluate(Q, pack, iterations=0).checks if c.code == "first_year_assumed")
         assert check.level == "context" and "2027" in check.message and "tax rates" in check.message
         assert "first_year_assumed" not in codes(evaluate(make_questionnaire(first_year=2026), pack, iterations=0))
+        # with the tax rate set in the questionnaire, nothing dated is left to follow the calendar
+        assert "first_year_assumed" not in codes(evaluate(make_questionnaire(tax_rate=0.20), pack, iterations=0))
+        both = make_pack(
+            corporate_tax_schedule={2027: assumed(0.25, "ratio")},
+            expected_inflation_path={2027: assumed(0.05, "ratio")},
+        )
+        message = next(c.message for c in evaluate(make_questionnaire(inflation=0.07), both, iterations=0).checks
+                       if c.code == "first_year_assumed")
+        assert "tax rates" in message and "inflation" not in message.split("reviewed")[1]
         # without a schedule or an inflation path the calendar changes nothing, so nothing is said
         assert "first_year_assumed" not in codes(BASE)
 

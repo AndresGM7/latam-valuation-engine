@@ -267,7 +267,7 @@ held flat while salaries rise with inflation.
 | Distribution cost is revenue times an inflation spread | Asked as a share of revenue | It is a commercial term, not a macro variable |
 | Communication cost is 10% of working capital or of the initial outlay | Asked as a monthly budget | Same reason |
 | Other expenses are drawn between 1% and 5% of administrative payroll plus depreciation | Asked as monthly overheads | Rent and utilities are known, not random |
-| The tax rate of later years adds a random 0 to 5 points | The statutory rate, constant | The rate is law, not noise |
+| The tax rate of later years adds a random 0 to 5 points | The statutory rate, following a legislated schedule where one exists | The rate is law, not noise |
 | Segment sizes for the districts of one city | Asked, with its source | The engine is not a data platform |
 | No loan when there is nothing to finance is not handled | A non-positive initial outlay takes no loan | A negative loan has no meaning |
 
