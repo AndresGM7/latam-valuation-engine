@@ -111,3 +111,46 @@ def test_results_page_names_every_part_of_the_business_model_fit():
     client = (FRONTEND / "api" / "client.ts").read_text()
     typed = re.search(r"export interface BusinessModelFit \{(.*?)\n\}", client, re.S)
     assert typed and set(re.findall(r"^\s*(\w+):", typed.group(1), re.M)) == set(fit)
+
+
+def _every_check_with_its_values() -> dict[str, set[str]]:
+    """Run plans that, between them, emit every check the engine has, and keep the figures each one sends."""
+    from src.core.canvas.questionnaire import Role
+
+    from .canvas_fixtures import make_pack, make_questionnaire
+
+    pack, q = make_pack(), make_questionnaire()
+    example = Questionnaire.model_validate(
+        json.loads((ROOT / "examples" / "questionnaire_lunch_shop_co.json").read_text(encoding="utf-8"))
+    )
+    plans = [
+        (example, None),
+        (example.model_copy(update={"country": "AR", "reference_sector": None}), None),
+        (q, pack),
+        (make_questionnaire(staff=[Role(title="helper", area="production", headcount=1, monthly_salary=1.0)]), pack),
+        (make_questionnaire(financing=q.financing.model_copy(update={"required_return": 0.16, "debt_share": 0.0})), pack),
+        (make_questionnaire(market=q.market.model_copy(update={"capacity_units_per_year": 3000.0})), pack),
+        (make_questionnaire(offer=q.offer.model_copy(update={"variable_cost_share": 0.95})), pack),
+    ]
+    seen: dict[str, set[str]] = {}
+    for plan, country in plans:
+        for check in evaluate(plan, country, iterations=0).checks:
+            seen.setdefault(check.code, set()).update(check.values)
+    return seen
+
+
+def test_every_check_has_a_spanish_message_built_from_figures_the_engine_sends():
+    engine = (ROOT / "src" / "core" / "canvas" / "analysis.py").read_text()
+    codes = set(re.findall(r'Check\(\s*"([a-z0-9_]+)"', engine))
+    emitted = _every_check_with_its_values()
+    assert set(emitted) == codes, "the plans above no longer reach every check"
+    source = (FRONTEND / "lib" / "checkMessages.ts").read_text()
+    block = re.search(r"export const CHECK_MESSAGES\b[^\n]*= \{(.*?)\n\};", source, re.S).group(1)
+    starts = [(m.group(1), m.start()) for m in re.finditer(r"^  (\w+): \(", block, re.M)]
+    templates = {
+        code: block[start: starts[i + 1][1] if i + 1 < len(starts) else len(block)] for i, (code, start) in enumerate(starts)
+    }
+    assert set(templates) == codes
+    for code, body in templates.items():
+        used = set(re.findall(r"\bv\.(\w+)", body))
+        assert used <= emitted[code], f"{code} reads {used - emitted[code]}, which the engine does not send"

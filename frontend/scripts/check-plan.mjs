@@ -19,11 +19,20 @@ const source = readFileSync(join(here, "../src/lib/plan.ts"), "utf8");
 const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
-const modulePath = join(mkdtempSync(join(tmpdir(), "check-plan-")), "plan.mjs");
+const workDir = mkdtempSync(join(tmpdir(), "check-plan-"));
+const modulePath = join(workDir, "plan.mjs");
 writeFileSync(modulePath, compiled);
 const { EMPTY_PLAN, RELATION_PRESETS, ROTATION_PRESETS, planProblems, toQuestionnaire } = await import(
   pathToFileURL(modulePath).href
 );
+// The Spanish check messages, rebuilt from each answer below.
+for (const name of ["format", "checkMessages"]) {
+  const code = ts.transpileModule(readFileSync(join(here, `../src/lib/${name}.ts`), "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  }).outputText.replace(/from "\.\/format"/g, 'from "./format.mjs"');
+  writeFileSync(join(workDir, `${name}.mjs`), code);
+}
+const { checkMessage } = await import(pathToFileURL(join(workDir, "checkMessages.mjs")).href);
 
 const personal = RELATION_PRESETS.personal;
 const frequent = ROTATION_PRESETS.fairly_frequent;
@@ -193,6 +202,10 @@ for (const s of samples) {
   }
   for (const k of ["units", "revenue", "operating_profit", "capital_expenditure", "free_cash_flow"]) {
     if (!Array.isArray(data.yearly?.[k])) missing.push(`yearly.${k}`);
+  }
+  for (const c of data.checks ?? []) {
+    const text = checkMessage(c, data.currency, data.country);
+    if (/undefined|NaN/.test(text) || text === c.message) missing.push(`Spanish message of ${c.code}: ${text.slice(0, 120)}`);
   }
   if (s.plan.capacity_units_per_year > 0 && !("capacity_units_per_year" in s.body.market)) missing.push("body market.capacity_units_per_year");
   if (missing.length) {

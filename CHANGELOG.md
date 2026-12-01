@@ -38,6 +38,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   next sheet. In the tested examples the board took one sheet, and two when
   every block had six long names.
 - The break-even check rounds the units up, as the board does.
+- `values` on every check of the plan evaluation: the figures of its message,
+  from which the wizard writes the check in Spanish (the API keeps English).
+  A test runs plans that reach all fourteen checks and fails if a Spanish
+  template reads a figure the engine does not send; the contract script
+  renders every check of its samples.
 - `metrics.payroll_year1` in the plan evaluation: the year-1 cost of the
   staff by area, employer charges included.
 - `GET /api/v1/canvas/industries`: the industry names that enable the

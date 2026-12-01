@@ -19,6 +19,7 @@ import type { ReactNode } from "react";
 import type { PlanCheck, PlanEvaluation } from "../api/client";
 import type { ScoreTile } from "../lib/fit";
 import { RELATIONSHIP_LABELS, type BusinessModel } from "../lib/wizardStore";
+import { checkMessage } from "../lib/checkMessages";
 import { decimalComma, formatNumber, money } from "../lib/format";
 
 export type BlockId =
@@ -192,12 +193,13 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
   const m = plan.metrics;
   const sim = plan.simulation;
   const cur = plan.currency;
+  const allChecks = plan.checks.map((c) => ({ ...c, message: checkMessage(c, cur, plan.country) }));
   const n = plan.yearly.revenue.length;
   const swing = (driver: string) => plan.sensitivity.find((r) => r.driver === driver);
   const priceRow = swing("price");
   const penetrationRow = swing("first-year penetration");
-  const checksOf = (block: BlockId) => plan.checks.filter((c) => (CHECK_BLOCKS[c.code] ?? []).includes(block));
-  const wholePlan = plan.checks.filter((c) => (CHECK_BLOCKS[c.code] ?? []).length === 0);
+  const checksOf = (block: BlockId) => allChecks.filter((c) => (CHECK_BLOCKS[c.code] ?? []).includes(block));
+  const wholePlan = allChecks.filter((c) => (CHECK_BLOCKS[c.code] ?? []).length === 0);
   const headcount = (area: string) => a.staff.filter((r) => r.area === area).reduce((s, r) => s + r.headcount, 0);
   const relationships = model.customer_segments
     .filter((s) => (s.relationships ?? []).length > 0)
@@ -396,11 +398,11 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
         <a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.
       </p>
 
-      {plan.checks.length > 0 && (
+      {allChecks.length > 0 && (
         <div className="hidden print:block print-checks">
-          <h3 className="text-sm font-bold text-navy-900 mb-2">Chequeos del plan (el motor los redacta en inglés)</h3>
+          <h3 className="text-sm font-bold text-navy-900 mb-2">Chequeos del plan</h3>
           <ol className="space-y-1.5 text-[11px] text-navy-800">
-            {plan.checks.map((c) => (
+            {allChecks.map((c) => (
               <li key={c.code}>
                 <span className="font-semibold">
                   {c.level === "notice" ? "Atención · " : ""}

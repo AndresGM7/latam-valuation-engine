@@ -112,6 +112,7 @@ export interface PlanCheck {
   level: "notice" | "context";
   message: string;
   reference: string | null;
+  values: Record<string, number | string>;
 }
 
 export interface PlanSensitivity {

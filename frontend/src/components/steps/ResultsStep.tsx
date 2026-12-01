@@ -17,6 +17,7 @@ import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Toolt
 import { Card, ProgressBar, StatTile } from "../ui";
 import { CanvasBoard } from "../CanvasBoard";
 import { decimalComma, formatNumber, money } from "../../lib/format";
+import { checkMessage } from "../../lib/checkMessages";
 import { BUSINESS_FIT_PARTS, type ScoreTile } from "../../lib/fit";
 import { computeCanvasFitScores, type BusinessModel } from "../../lib/wizardStore";
 import type { PlanEvaluation } from "../../api/client";
@@ -90,8 +91,9 @@ export function ResultsStep() {
     alto: row.npv_high - central,
     label: `${decimalComma(row.low)} / ${decimalComma(row.high)}`,
   }));
-  const notices = plan.checks.filter((c) => c.level === "notice");
-  const context = plan.checks.filter((c) => c.level === "context");
+  const checks = plan.checks.map((c) => ({ ...c, message: checkMessage(c, cur, plan.country) }));
+  const notices = checks.filter((c) => c.level === "notice");
+  const context = checks.filter((c) => c.level === "context");
 
   return (
     <div className="space-y-6">
@@ -208,7 +210,7 @@ export function ResultsStep() {
         </Card>
       )}
 
-      <Card title="Chequeos del plan" subtitle="No aprueban ni reprueban el plan: muestran dónde se aparta de referencias externas o de su propia coherencia. El motor los redacta en inglés; los que usan una referencia externa citan su fuente.">
+      <Card title="Chequeos del plan" subtitle="No aprueban ni reprueban el plan: muestran dónde se aparta de referencias externas o de su propia coherencia. Los que usan una referencia externa citan su fuente, con su título original.">
         <div className="space-y-4">
           {[...notices, ...context].map((c) => (
             <div key={c.code} id={`check-${c.code}`} className={`card p-4 ${c.level === "notice" ? "border-amber-200 bg-amber-50/40" : ""}`}>

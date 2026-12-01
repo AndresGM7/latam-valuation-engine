@@ -23,7 +23,7 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from functools import cache
 from pathlib import Path
 
@@ -81,12 +81,15 @@ class Check:
 
     `level` is 'notice' (the plan departs from the reference in the direction
     that flatters it) or 'context' (a figure to read the plan against).
+    `values` holds the figures of the message, so a client can write it in
+    another language; rates and shares are ratios (0.05 = 5%).
     """
 
     code: str
     level: str
     message: str
     reference: str | None = None
+    values: dict[str, float | int | str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -400,6 +403,7 @@ def _checks(
             f"These roles are paid less than the monthly minimum wage of {minimum.value:,.0f} {money}: {names}. "
             "Unless they are part-time, payroll is understated.",
             _reference(minimum),
+            {"minimum_wage": minimum.value, "roles": names},
         ))
 
     latest = pack.latest_inflation
@@ -414,6 +418,11 @@ def _checks(
             f"Prices and costs are indexed at {path}. The latest twelve-month inflation in {pack.name} is "
             f"{latest.value:.1%}.",
             _reference(latest),
+            {
+                "constant": int(max(rates) - min(rates) < 1e-9), "first_rate": rates[0], "last_rate": rates[-1],
+                "first_year": a.first_year,
+                "last_year": a.first_year + q.horizon_years - 1, "latest": latest.value,
+            },
         ))
 
     dated = [
@@ -431,6 +440,10 @@ def _checks(
             f"The calendar year of year 1 was not stated, so it is taken as {a.first_year}, the year after the "
             f"data for {pack.name} was reviewed ({pack.reviewed}). {follow[0].upper() + follow[1:]} follow that "
             "calendar; state `first_year` if the plan starts in another year.",
+            values={
+                "first_year": a.first_year, "reviewed": str(pack.reviewed),
+                "follows_inflation": int("expected inflation" in dated), "follows_tax": int("the legislated tax rates" in dated),
+            },
         ))
 
     market = market_required_return(q, a, q.financing.debt_share if metrics["debt"] > 0 else 0.0)
@@ -444,6 +457,10 @@ def _checks(
             f"diversified investor in {pack.name} ({rate:.1%} in {money}, from {basis} and {a.average_inflation:.1%} "
             "average expected inflation). An owner whose wealth is concentrated in the business usually requires more.",
             "Damodaran country risk premiums and industry betas, January 2026 edition (see THIRD_PARTY.md).",
+            {
+                "required_return": q.financing.required_return, "market_return": rate,
+                "average_inflation": a.average_inflation, "industry": q.industry if q.industry in INDUSTRY_BETAS else "",
+            },
         ))
 
     lending = pack.small_business_lending_rate
@@ -455,6 +472,7 @@ def _checks(
             f"The loan rate ({q.financing.loan_rate:.1%}) is {verb} the published reference for small-business "
             f"credit ({lending.value:.1%}).",
             _reference(lending),
+            {"loan_rate": q.financing.loan_rate, "reference_rate": lending.value},
         ))
 
     share = metrics["terminal_value_share"]
@@ -463,6 +481,7 @@ def _checks(
             "value_mostly_after_the_horizon", "notice",
             f"{share:.0%} of the present value of the inflows comes from the years after year {q.horizon_years}. "
             "The result depends mostly on the business still running, and growing with prices, after the plan ends.",
+            values={"share": share, "horizon_years": q.horizon_years},
         ))
 
     break_even = metrics["break_even_units_year1"]
@@ -479,12 +498,17 @@ def _checks(
             "break_even_above_ceiling", "notice",
             f"Covering the first-year fixed costs takes {math.ceil(break_even):,} units, more than the {ceiling_units:,.0f} "
             "the business can sell at its penetration ceiling and capacity.",
+            values={"break_even_units": math.ceil(break_even), "ceiling_units": ceiling_units},
         ))
     else:
         checks.append(Check(
             "break_even", "context",
             f"Covering the first-year fixed costs takes {math.ceil(break_even):,} units; the central case sells "
             f"{units[0]:,.0f} in year 1 ({metrics['units_per_day_year1']:,.1f} per day over {DAYS_IN_YEAR} days).",
+            values={
+                "break_even_units": math.ceil(break_even), "units_year1": units[0],
+                "units_per_day": metrics["units_per_day_year1"], "days_in_year": DAYS_IN_YEAR,
+            },
         ))
 
     if m.capacity_units_per_year is None:
@@ -496,6 +520,7 @@ def _checks(
         checks.append(Check(
             "capacity_binds", "context",
             f"In the central case demand reaches the stated capacity of {m.capacity_units_per_year:,.0f} units a year.",
+            values={"capacity": m.capacity_units_per_year},
         ))
 
     survival = pack.survival_curve(q.horizon_years)
@@ -508,6 +533,10 @@ def _checks(
             f"{metrics['survival_weighted_npv']:,.0f} {money}, against {metrics['net_present_value']:,.0f} if the "
             "plan holds.",
             _reference(pack.survival[last_age]),
+            {
+                "surviving_share": pack.survival[last_age].value, "age_years": last_age,
+                "survival_weighted_npv": metrics["survival_weighted_npv"], "net_present_value": metrics["net_present_value"],
+            },
         ))
 
     listed = industry_margins()
@@ -522,6 +551,10 @@ def _checks(
             "small businesses, but a margin several times theirs needs a reason the plan can name.",
             f"{listed['publisher']}, operating and net margins by industry, emerging markets, "
             f"updated {next(iter(listed['files'].values()))['date_updated']} (see THIRD_PARTY.md).",
+            {
+                "plan_margin": plan_margin, "horizon_years": q.horizon_years, "firms": row["firms"],
+                "listed_margin": row["operating_margin"], "industry": q.industry,
+            },
         ))
 
     if q.reference_sector is not None:
@@ -532,6 +565,7 @@ def _checks(
             f"First-year revenue in the central case is {ratio:,.1f} times the reference for "
             f"'{q.reference_sector}' ({reference.value:,.0f} {reference.unit}).",
             _reference(reference),
+            {"ratio": ratio, "sector": q.reference_sector, "reference_value": reference.value, "reference_unit": reference.unit},
         ))
     return checks
 

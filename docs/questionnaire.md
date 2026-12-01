@@ -91,6 +91,9 @@ ceiling. Units are customers times purchases per customer, capped by capacity.
 - **Checks.** Comparisons with references outside the plan. A check is a
   `notice` when the plan departs from the reference in the direction that
   flatters it, and `context` otherwise. A check never passes or fails a plan.
+  Each one carries its message in English and the figures of that message in
+  `values` (rates and shares as ratios); the wizard writes the message in
+  Spanish from those figures (`frontend/src/lib/checkMessages.ts`).
 - **Ledger.** Every country parameter used, with its source or the reasoning
   behind it, and a mark on those the user overrode.
 - **Business-model fit** (`metrics.business_model_fit`). A heuristic score from
