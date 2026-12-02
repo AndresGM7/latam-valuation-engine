@@ -13,8 +13,11 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useMemo,
   useReducer,
+  useRef,
+  useState,
   type Dispatch,
   type ReactNode,
 } from "react";
@@ -438,6 +441,7 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
 
 type Action =
   | { type: "RESET" }
+  | { type: "LOAD"; payload: BusinessModel }
   | { type: "SET_IDENTITY"; payload: Pick<BusinessModel, "business_name" | "country" | "industry" | "horizon_years"> }
   | { type: "SET_CUSTOMER_SEGMENTS"; payload: CustomerSegment[] }
   | { type: "SET_VALUE_PROPOSITIONS"; payload: ValueProposition[] }
@@ -453,6 +457,8 @@ function reducer(state: BusinessModel, action: Action): BusinessModel {
   switch (action.type) {
     case "RESET":
       return INITIAL_BUSINESS_MODEL;
+    case "LOAD":
+      return action.payload;
     case "SET_IDENTITY":
       return { ...state, ...action.payload };
     case "SET_CUSTOMER_SEGMENTS":
@@ -483,16 +489,145 @@ function reducer(state: BusinessModel, action: Action): BusinessModel {
 interface WizardContextValue {
   state: BusinessModel;
   dispatch: Dispatch<Action>;
+  // Whether this browser keeps the draft; "unavailable" when storage is missing or refuses writes.
+  draft: "saved" | "unavailable";
 }
 
 const WizardContext = createContext<WizardContextValue | undefined>(undefined);
 
+// The draft is kept in this browser's local storage, so a reload or a closed tab does not lose the
+// answers already saved by the store. Storage can be missing or refuse writes (private windows, blocked
+// site data, a full quota); the wizard then works without it and says so.
+export const DRAFT_KEY = "latam-valuation-engine:draft:v1";
+const COUNTRIES: CountryCode[] = ["CO", "MX", "AR", "CL", "PE", "BR"];
+const MAX_TEXT_STORED = 500;
+
+// Element templates for the lists of the model, by field name. A list of strings has "" as template.
+const ELEMENT: Record<string, unknown> = {
+  customer_segments: EMPTY_SEGMENT,
+  jobs: { description: "", job_type: "functional", importance: 0, satisfaction: 0 },
+  pains: { description: "", severity: 0, frequency: 0 },
+  gains: { description: "", relevance: 0, gain_type: "expected" },
+  relationships: "",
+  value_propositions: EMPTY_VALUE_PROP,
+  products_services: "",
+  pain_relievers: "",
+  gain_creators: "",
+  target_segment_names: "",
+  alternatives: "",
+  channels: EMPTY_CHANNEL,
+  revenue_streams: EMPTY_REVENUE_STREAM,
+  key_resources: EMPTY_KEY_RESOURCE,
+  key_activities: EMPTY_KEY_ACTIVITY,
+  key_partners: EMPTY_KEY_PARTNER,
+  experiments_run: "",
+  assets: { name: "", asset_class: "machinery", area: "production", quantity: 0, unit_cost: 0 },
+  staff: { title: "", area: "production", headcount: 0, monthly_salary: 0 },
+};
+// Fields whose value must be one of a closed list (the backend or the forms reject anything else).
+const ALLOWED: Record<string, readonly unknown[]> = {
+  country: COUNTRIES,
+  relationships: Object.keys(RELATIONSHIP_LABELS),
+  segment_type: ["mass_market", "niche", "segmented", "diversified", "multi_sided"],
+  job_type: ["functional", "social", "emotional"],
+  gain_type: ["required", "expected", "desired", "unexpected"],
+  channel_type: ["awareness", "evaluation", "purchase", "delivery", "after_sales"],
+  stream_type: ["one_time_sale", "subscription", "usage_fee", "lending", "licensing", "advertising", "marketplace_commission", "leasing"],
+  asset_class: ["buildings", "machinery", "furniture", "vehicles", "computers"],
+  area: ["production", "admin", "sales"],
+};
+const DAY_RANGES = new Set(["receivable_days", "payable_days", "inventory_days"]);
+
+/** `value` shaped like `template`, field by field; whatever does not fit falls back to the template. */
+function conform(value: unknown, template: unknown, name = ""): unknown {
+  if (DAY_RANGES.has(name)) {
+    const ok = Array.isArray(value) && value.length === 2 && value.every((d) => Number.isInteger(d));
+    return ok ? value : template;
+  }
+  if (Array.isArray(template)) {
+    if (!Array.isArray(value)) return template;
+    const element = ELEMENT[name];
+    if (element === undefined) return template;
+    const kept = value.filter((v) => (typeof element === "object" ? v !== null && typeof v === "object" && !Array.isArray(v) : typeof v === typeof element));
+    const allowed = ALLOWED[name];
+    return kept.map((v) => conform(v, element)).filter((v) => !allowed || allowed.includes(v));
+  }
+  if (template !== null && typeof template === "object") {
+    const source = value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+    return Object.fromEntries(Object.entries(template).map(([k, t]) => [k, conform(source[k], t, k)]));
+  }
+  if (name === "first_year") return Number.isInteger(value) ? value : null;
+  if (typeof template === "number") return typeof value === "number" && Number.isFinite(value) ? value : template;
+  if (typeof template === "string") {
+    if (typeof value !== "string") return template;
+    const allowed = ALLOWED[name];
+    if (allowed && !allowed.includes(value)) return template;
+    return value.slice(0, MAX_TEXT_STORED);
+  }
+  return typeof value === typeof template ? value : template;
+}
+
+/** A stored draft, read field by field and list item by list item against this version's model. */
+export function restoreDraft(raw: string | null): BusinessModel {
+  if (!raw) return INITIAL_BUSINESS_MODEL;
+  try {
+    return conform(JSON.parse(raw), INITIAL_BUSINESS_MODEL) as BusinessModel;
+  } catch {
+    return INITIAL_BUSINESS_MODEL;
+  }
+}
+
+export type DraftStatus = "saved" | "unavailable";
+
+function readStoredDraft(): { model: BusinessModel; status: DraftStatus } {
+  try {
+    return { model: restoreDraft(window.localStorage.getItem(DRAFT_KEY)), status: "saved" };
+  } catch {
+    return { model: INITIAL_BUSINESS_MODEL, status: "unavailable" };
+  }
+}
+
+function writeDraft(model: BusinessModel): DraftStatus {
+  try {
+    if (model === INITIAL_BUSINESS_MODEL) window.localStorage.removeItem(DRAFT_KEY);
+    else window.localStorage.setItem(DRAFT_KEY, JSON.stringify(model));
+    return "saved";
+  } catch {
+    return "unavailable";
+  }
+}
+
 export function WizardProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, INITIAL_BUSINESS_MODEL);
-  const value = useMemo<WizardContextValue>(
-    () => ({ state, dispatch }),
-    [state],
-  );
+  const [initial] = useState(readStoredDraft);
+  const [state, dispatch] = useReducer(reducer, initial.model);
+  const [draft, setDraft] = useState<DraftStatus>(initial.status);
+  const latest = useRef(state);
+  latest.current = state;
+
+  // Writes wait for a pause in typing; leaving the page writes at once.
+  useEffect(() => {
+    if (state === INITIAL_BUSINESS_MODEL) {
+      setDraft(writeDraft(state));
+      return;
+    }
+    const timer = window.setTimeout(() => setDraft(writeDraft(state)), 300);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+  useEffect(() => {
+    const flush = () => writeDraft(latest.current);
+    // Another tab of the wizard saved or cleared the draft: follow it, so this tab does not write an older one back.
+    const follow = (event: StorageEvent) => {
+      if (event.key === DRAFT_KEY || event.key === null) dispatch({ type: "LOAD", payload: restoreDraft(event.newValue) });
+    };
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("storage", follow);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("storage", follow);
+    };
+  }, []);
+
+  const value = useMemo<WizardContextValue>(() => ({ state, dispatch, draft }), [state, draft]);
   return (
     <WizardContext.Provider value={value}>{children}</WizardContext.Provider>
   );

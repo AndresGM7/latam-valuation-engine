@@ -195,6 +195,9 @@ but is much larger.
 ## Notes
 
 - No emoji in the UI (per house style).
+- The draft is saved in `localStorage` under `latam-valuation-engine:draft:v1`
+  (`restoreDraft` in `src/lib/wizardStore.tsx`); change the key when the shape
+  of `BusinessModel` changes in a way old drafts cannot follow.
 - Mobile-responsive (`grid-cols-1 md:grid-cols-2/3`).
 - The `frontend` job of `.github/workflows/ci.yml` runs `npm ci` and
   `npm run build`; the `docker` job runs `scripts/check-plan.mjs` against the API.

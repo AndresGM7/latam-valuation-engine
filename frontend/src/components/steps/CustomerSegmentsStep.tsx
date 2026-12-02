@@ -7,6 +7,7 @@
  *   CustomerSegment { name, description, segment_type, profile: { jobs, pains, gains } }
  */
 
+import { useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -77,12 +78,16 @@ const emptyGain = { description: "", relevance: 3, gain_type: "expected" as cons
 export function CustomerSegmentsStep({ goNext, goBack }: StepProps) {
   const { state, dispatch } = useWizard();
 
+  // The segments as the form opened them, each with a key (a restored draft may lack one): the rename map
+  // below compares against these, so it never depends on keys the store did not have.
+  const [opened] = useState(() => state.customer_segments.map((s) => ({ ...s, key: s.key || newKey() })));
+
   const { control, handleSubmit, formState, watch } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       segments:
         state.customer_segments.length > 0
-          ? (state.customer_segments.map((s) => ({ ...s, key: s.key || newKey() })) as unknown as FormData["segments"])
+          ? (opened as unknown as FormData["segments"])
           : [
               {
                 key: newKey(),
@@ -109,7 +114,7 @@ export function CustomerSegmentsStep({ goNext, goBack }: StepProps) {
     const after = data.segments.map((s) => s.name);
     const newName = new Map(data.segments.map((s) => [s.key, s.name]));
     const renamed = new Map(
-      state.customer_segments.filter((s) => s.key && newName.has(s.key)).map((s) => [s.name, newName.get(s.key) as string]),
+      opened.filter((s) => newName.has(s.key)).map((s) => [s.name, newName.get(s.key) as string]),
     );
     dispatch({
       type: "SET_VALUE_PROPOSITIONS",

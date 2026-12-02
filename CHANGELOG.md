@@ -38,6 +38,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   next sheet. In the tested examples the board took one sheet, and two when
   every block had six long names.
 - The break-even check rounds the units up, as the board does.
+- The wizard keeps its draft in the browser's local storage, without expiry,
+  so a reload or a closed tab no longer loses the answers already saved. The
+  plan's fields save as they change; the canvas forms of steps 2, 3, 4, 6 and
+  7 save when the step is left with "Siguiente", so what was typed in them
+  before a reload is lost. A stored draft is read field by field and list item
+  by list item: an unknown field is dropped, a field of the wrong kind or
+  outside its closed list falls back to its default. Writes wait for a pause
+  in typing and happen at once when the page is left; another open tab of the
+  wizard follows the latest saved draft. The first step says when the browser
+  cannot keep the draft, and "Borrar respuestas y empezar de nuevo" clears it
+  (a result already calculated can stay in that tab's history).
 - `values` on every check of the plan evaluation: the figures of its message,
   from which the wizard writes the check in Spanish (the API keeps English).
   A test runs plans that reach all fourteen checks and fails if a Spanish

@@ -21,7 +21,7 @@ export interface StepProps {
 }
 
 export function WelcomeStep({ goNext }: StepProps) {
-  const { state, dispatch } = useWizard();
+  const { state, dispatch, draft } = useWizard();
   const canContinue = state.business_name.trim().length > 0;
 
   return (
@@ -119,6 +119,32 @@ export function WelcomeStep({ goNext }: StepProps) {
           />
         </div>
       </Card>
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-navy-500">
+        {draft === "saved" ? (
+          <p className="max-w-2xl">
+            Tus respuestas quedan guardadas en este navegador, sin vencimiento, hasta que las borres: quien use este
+            mismo navegador puede verlas. Cada paso las guarda al pasar al siguiente. No se envían a ningún lado hasta
+            que calculas el plan.
+          </p>
+        ) : (
+          <p className="max-w-2xl text-amber-700">
+            Este navegador no permite guardar el borrador: si recargas o cierras la pestaña, se pierden las respuestas.
+          </p>
+        )}
+        <button
+          type="button"
+          className="btn-ghost text-xs"
+          onClick={() => {
+            const ok = window.confirm(
+              "¿Borrar las respuestas guardadas y empezar de nuevo? Un resultado ya calculado puede seguir en el historial de esta pestaña hasta que la cierres.",
+            );
+            if (ok) dispatch({ type: "RESET" });
+          }}
+        >
+          Borrar respuestas y empezar de nuevo
+        </button>
+      </div>
 
       <WizardFooter onNext={goNext} nextDisabled={!canContinue} />
     </div>
