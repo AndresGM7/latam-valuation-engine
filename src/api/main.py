@@ -11,7 +11,9 @@ OpenAPI docs:
 from __future__ import annotations
 
 import logging
+import tomllib
 from importlib import metadata
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -23,13 +25,23 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 
 settings = get_settings()
 
+
+def _version() -> str:
+    """The package version; read from pyproject.toml when the package runs from a checkout without installing."""
+    try:
+        return metadata.version("latam-valuation-engine")
+    except metadata.PackageNotFoundError:
+        pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
+        return tomllib.loads(pyproject.read_text(encoding="utf-8"))["project"]["version"]
+
+
 app = FastAPI(
     title="latam-valuation-engine",
     description=(
         "DCF + Monte Carlo + country-specific WACC for Colombia and Argentina. "
         "Country risk premiums are explicit, dated inputs."
     ),
-    version=metadata.version("latam-valuation-engine"),
+    version=_version(),
     contact={
         "name": "Andres Giraldo",
         "url": "https://github.com/AndresGM7/latam-valuation-engine",

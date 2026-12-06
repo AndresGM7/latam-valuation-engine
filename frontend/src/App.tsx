@@ -60,7 +60,7 @@ export default function App() {
     <WizardProvider>
       <div className="flex min-h-screen flex-col print:min-h-0">
         <header className="mx-auto w-[min(1180px,100%-32px)] print:hidden">
-          <div className="flex items-baseline gap-6 border-b border-navy-100 pb-4 pt-5">
+          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-navy-100 pb-4 pt-5">
             <Link to="/welcome" className="mr-auto text-lg font-semibold tracking-[-0.005em] no-underline hover:text-navy-900">
               Lienzo financiero
             </Link>

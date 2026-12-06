@@ -329,7 +329,7 @@ function SegmentCard({
                 name={`segments.${index}.jobs.${jIdx}.importance`}
                 render={({ field }) => (
                   <NumberField
-                    label="Importance"
+                    label="Importancia"
                     value={field.value ?? 0}
                     onChange={field.onChange}
                     min={0}
@@ -342,7 +342,7 @@ function SegmentCard({
                 name={`segments.${index}.jobs.${jIdx}.satisfaction`}
                 render={({ field }) => (
                   <NumberField
-                    label="Satisfaction"
+                    label="Satisfacción actual"
                     value={field.value ?? 0}
                     onChange={field.onChange}
                     min={0}
@@ -355,7 +355,7 @@ function SegmentCard({
                   type="button"
                   onClick={() => jobs.remove(jIdx)}
                   className="text-xs text-red-600 hover:underline pb-2"
-                  aria-label="Eliminar job"
+                  aria-label="Quitar"
                 >
                   Quitar
                 </button>
@@ -403,7 +403,7 @@ function SegmentCard({
                 name={`segments.${index}.pains.${pIdx}.severity`}
                 render={({ field }) => (
                   <NumberField
-                    label="Severity"
+                    label="Gravedad"
                     value={field.value ?? 0}
                     onChange={field.onChange}
                     min={0}
@@ -416,7 +416,7 @@ function SegmentCard({
                 name={`segments.${index}.pains.${pIdx}.frequency`}
                 render={({ field }) => (
                   <NumberField
-                    label="Frequency"
+                    label="Frecuencia"
                     value={field.value ?? 0}
                     onChange={field.onChange}
                     min={0}
@@ -476,7 +476,7 @@ function SegmentCard({
                 name={`segments.${index}.gains.${gIdx}.relevance`}
                 render={({ field }) => (
                   <NumberField
-                    label="Relevance"
+                    label="Relevancia"
                     value={field.value ?? 0}
                     onChange={field.onChange}
                     min={0}

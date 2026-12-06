@@ -85,7 +85,10 @@ export function blockFill(model: BusinessModel, live: Partial<Record<BlockId, st
       figures: p.credit_sales_pct > 0,
     },
     revenue: { words: words("revenue", model.revenue_streams.map((r) => r.name)), figures: p.penetration_max_pct > 0 },
-    resources: { words: words("resources", model.key_resources.map((r) => r.name)), figures: p.assets.length > 0 || p.staff.length > 0 },
+    resources: {
+      words: words("resources", model.key_resources.map((r) => r.name)),
+      figures: p.assets.some((a) => a.quantity > 0 && a.unit_cost > 0) || p.staff.some((r) => r.headcount > 0 && r.monthly_salary > 0),
+    },
     activities: {
       words: words("activities", model.key_activities.map((k) => k.name)),
       figures: p.capacity_units_per_year > 0 || p.admin_monthly > 0,

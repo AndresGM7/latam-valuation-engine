@@ -40,6 +40,8 @@ const DRIVER_LABELS: Record<string, string> = {
   payroll: "Nómina",
   "required return of the owners": "Retorno exigido por los dueños",
 };
+const signed = (v: number) => (v > 0 ? `+${money(v)}` : money(v));
+
 const driverLabel = (name: string) => DRIVER_LABELS[name] ?? name;
 
 export function ResultsStep() {
@@ -178,7 +180,7 @@ export function ResultsStep() {
           </p>
           <ul className="mt-3 space-y-1 text-xs text-navy-500">
             {plan.sensitivity.map((row) => (
-              <li key={row.driver}>{driverLabel(row.driver)}: {decimalComma(row.low)} → {money(row.npv_low)} {cur}; {decimalComma(row.high)} → {money(row.npv_high)} {cur}</li>
+              <li key={row.driver}>{driverLabel(row.driver)}: {decimalComma(row.low)} → {money(row.npv_low)} {cur} ({signed(row.npv_low - central)}); {decimalComma(row.high)} → {money(row.npv_high)} {cur} ({signed(row.npv_high - central)})</li>
             ))}
           </ul>
         </Card>

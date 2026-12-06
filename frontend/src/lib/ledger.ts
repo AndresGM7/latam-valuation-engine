@@ -6,7 +6,7 @@
  */
 
 import type { PlanLedgerEntry } from "../api/client";
-import { formatNumber, money } from "./format";
+import { formatNumber } from "./format";
 
 const LABELS: Record<string, string> = {
   expected_inflation: "Inflación de largo plazo",
@@ -65,7 +65,7 @@ export function ledgerValue(row: PlanLedgerEntry): string {
   const { name, value, unit } = row;
   if (name === "employer_cost_factor") return `${formatNumber(value, 4)} × el salario`;
   const monthly = unit.match(/^([A-Z]{3})\/month$/);
-  if (monthly) return `${money(value)} ${monthly[1]} al mes`;
+  if (monthly) return `${formatNumber(value, 2)} ${monthly[1]} al mes`;
   if (unit === "ratio") return `${formatNumber(value * 100, 2)} %`;
   const perYear = unit.match(/^ratio per year(?:, (.+))?$/);
   if (perYear) {
