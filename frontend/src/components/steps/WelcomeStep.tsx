@@ -12,7 +12,7 @@
  * evaluated by POST /api/v1/canvas/plan.
  */
 
-import { StepHeader, WizardFooter, Card, TextField, NumberField } from "../ui";
+import { WizardFooter, Card, TextField, NumberField } from "../ui";
 import { useWizard } from "../../lib/wizardStore";
 
 export interface StepProps {
@@ -20,48 +20,48 @@ export interface StepProps {
   goBack?: () => void;
 }
 
+const OUTCOMES: [string, string][] = [
+  ["Tu lienzo", "Los nueve bloques de tu modelo de negocio, con tus palabras. Lo ves llenarse mientras respondes."],
+  [
+    "Tu plan",
+    "El caso central año por año, 2.000 escenarios con tus rangos y la variable que más mueve el resultado.",
+  ],
+  [
+    "Los chequeos",
+    "Tu plan frente al salario mínimo, la inflación, el margen de empresas listadas y la supervivencia de empresas nuevas del país, cada uno con su fuente.",
+  ],
+];
+
 export function WelcomeStep({ goNext }: StepProps) {
   const { state, dispatch, draft } = useWizard();
   const canContinue = state.business_name.trim().length > 0;
 
   return (
     <div>
-      <StepHeader
-        step={1}
-        total={11}
-        title="Bienvenida al CANVAS Wizard"
-        subtitle="Una sesión estructurada que traduce tu modelo de negocio en un plan financiero: caso central, rango simulado y chequeos contra referencias del país. Es una estimación con tus supuestos, no un avalúo."
-      />
+      <header className="mb-12">
+        <p className="eyebrow mb-5">seis países · impuestos, salarios e inflación de cada uno · código abierto</p>
+        <h1 className="max-w-[14em] text-4xl font-medium leading-[1.02] tracking-[-0.02em] text-navy-900 md:text-[3.6rem]">
+          Explica tu negocio en un lienzo. Míralo en números.
+        </h1>
+        <p className="mt-6 max-w-[34em] text-lg text-navy-700">
+          Respondes bloque por bloque: a quién le vendes, qué le resuelves, cómo llegas y cuánto cuesta. Con las reglas
+          de tu país, el motor convierte esas respuestas en un plan y te muestra dónde tus supuestos se apartan de las
+          referencias.
+        </p>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <Card title="1. Modelo de negocio" subtitle="Osterwalder & Pigneur (2010)">
-          <p className="text-sm text-navy-600">
-            Los 9 bloques del Business Model Canvas: segmentos, propuesta de valor,
-            canales, relaciones, fuentes de ingreso, recursos clave, actividades
-            clave, socios clave y estructura de costos.
-          </p>
-        </Card>
-        <Card title="2. Propuesta de valor" subtitle="Osterwalder et al. (2014)">
-          <p className="text-sm text-navy-600">
-            El encaje entre los trabajos / pains / gains de tu cliente y los
-            productos / pain relievers / gain creators de tu solución. Es el
-            corazón del Value Proposition Design.
-          </p>
-        </Card>
-        <Card
-          title="3. Encaje + experimentos"
-          subtitle="Bland & Osterwalder (2019)"
-        >
-          <p className="text-sm text-navy-600">
-            3 tipos de encaje (problema-solución, producto-mercado, modelo de
-            negocio) y la biblioteca de 44 experimentos para gathering evidence:
-            customer interviews, concierge MVP, conjoint, etc.
-          </p>
-        </Card>
-      </div>
+      <ol className="mb-12 border-t border-navy-200">
+        {OUTCOMES.map(([title, text], i) => (
+          <li key={title} className="grid grid-cols-[2.2rem_minmax(0,1fr)] gap-x-4 gap-y-1 border-b border-navy-100 py-4 md:grid-cols-[2.2rem_13rem_minmax(0,1fr)]">
+            <span className="pt-1 font-mono text-xs text-navy-400">0{i + 1}</span>
+            <span className="text-lg font-medium leading-snug text-navy-900">{title}</span>
+            <span className="col-start-2 text-sm text-navy-600 md:col-start-3">{text}</span>
+          </li>
+        ))}
+      </ol>
 
-      <Card title="Empecemos" subtitle="Datos básicos de tu emprendimiento">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <Card title="Empecemos" subtitle="Tres datos para fijar las reglas del plan.">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <TextField
             label="Nombre del negocio"
             value={state.business_name}
@@ -120,7 +120,12 @@ export function WelcomeStep({ goNext }: StepProps) {
         </div>
       </Card>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-navy-500">
+      <p className="mt-8 max-w-3xl font-mono text-2xs leading-relaxed text-navy-500">
+        Método: Business Model Canvas (Osterwalder y Pigneur, 2010), encaje y experimentos de Testing Business Ideas
+        (Bland y Osterwalder, 2019), y flujo de caja descontado con simulación de Monte Carlo.
+      </p>
+
+      <div className="mt-6 flex flex-wrap items-baseline justify-between gap-3 text-xs text-navy-500">
         {draft === "saved" ? (
           <p className="max-w-2xl">
             Tus respuestas quedan guardadas en este navegador, sin vencimiento, hasta que las borres: quien use este
@@ -134,7 +139,7 @@ export function WelcomeStep({ goNext }: StepProps) {
         )}
         <button
           type="button"
-          className="btn-ghost text-xs"
+          className="btn-ghost"
           onClick={() => {
             const ok = window.confirm(
               "¿Borrar las respuestas guardadas y empezar de nuevo? Un resultado ya calculado puede seguir en el historial de esta pestaña hasta que la cierres.",

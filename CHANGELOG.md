@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A canvas map above every step of the wizard: the nine blocks with what the
+  user has written in each, filling in as they type (before the step saves),
+  the block(s) of the current step lit and a mark on the blocks whose plan
+  figures are stated. The list of steps sits beside it on wide screens.
 - The canvas wizard asks the questionnaire of `POST /api/v1/canvas/plan`,
   each question in the step of the canvas block it belongs to
   (`docs/questionnaire.md`, section 1): market size under Customer segments,
@@ -70,6 +74,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The wizard's look: a dark page with ivory text and one coral accent,
+  Piazzolla and Chivo Mono served from the build (no request to Google
+  Fonts), sections separated by rules instead of nested cards, figures in
+  tabular digits. Printing the canvas still gives a white sheet: the colors
+  are CSS variables that the print styles redefine.
+- The sensitivity tornado is drawn in SVG on one explicit scale. The
+  recharts chart it replaces drew the bars off its own axis: they did not
+  start at zero and their length did not match the ticks (the listed values
+  below the chart were right). `recharts` is no longer a dependency; the
+  bundle goes from 811 kB to about 430 kB.
+- The wizard's copy is in Spanish: channel phases, the segment's jobs, pains
+  and gains, the value proposition's fields, revenue streams, key blocks and
+  the experiment library, which also lists its duration in days. The results
+  ledger shows rates as percentages, years, monthly amounts with their
+  currency and the carry-forward rule in Spanish; the engine's English
+  disclaimer under the Spanish one is gone.
+- Ledger sources and check references omit a locator or date the datum does
+  not have; they printed Python's `None` (13 ledger rows across the six
+  countries, also in `docs/questionnaire.md`).
+- `GET /api/v1/health` reports the package version (it said 0.1.0); the
+  frontend package is 0.3.0 like the engine. The header no longer links to
+  `localhost:8000/docs`, and the footer no longer shows a made-up version.
+- The rows of key resources, activities and partners lay their fields across
+  the width (each field took one twelfth of it).
 - The wizard offers the six countries with a country file (AR, BR, CL, CO,
   MX, PE) and a horizon of 3 to 10 years. The unlevered-beta field is gone:
   the industry chosen in the plan sets the beta of the reference check.

@@ -5,12 +5,13 @@
  * delivery / after-sales), then what all of them cost together.
  */
 
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
 import { ChannelCostCard } from "../planFields";
 import { Card, StepHeader, TextField, WizardFooter } from "../ui";
+import { useLiveWords } from "../../lib/livePreview";
 import { useWizard } from "../../lib/wizardStore";
 import type { StepProps } from "./WelcomeStep";
 
@@ -39,11 +40,11 @@ const emptyChannel = {
 };
 
 const PHASES: Array<{ value: FormData["channels"][number]["channel_type"]; label: string }> = [
-  { value: "awareness", label: "Awareness — cómo se enteran" },
-  { value: "evaluation", label: "Evaluation — cómo evalúan tu propuesta" },
-  { value: "purchase", label: "Purchase — cómo compran" },
-  { value: "delivery", label: "Delivery — cómo les llega el producto" },
-  { value: "after_sales", label: "After-sales — soporte post-venta" },
+  { value: "awareness", label: "Conocimiento: cómo se enteran" },
+  { value: "evaluation", label: "Evaluación: cómo comparan tu propuesta" },
+  { value: "purchase", label: "Compra: cómo compran" },
+  { value: "delivery", label: "Entrega: cómo les llega el producto" },
+  { value: "after_sales", label: "Posventa: cómo los atiendes después" },
 ];
 
 export function ChannelsStep({ goNext, goBack }: StepProps) {
@@ -61,6 +62,7 @@ export function ChannelsStep({ goNext, goBack }: StepProps) {
   });
 
   const arr = useFieldArray({ control, name: "channels" });
+  useLiveWords("channels", (useWatch({ control, name: "channels" }) ?? []).map((c) => c?.name));
   const errors = formState.errors.channels;
 
   const onSubmit = handleSubmit((data) => {
@@ -74,7 +76,7 @@ export function ChannelsStep({ goNext, goBack }: StepProps) {
         step={4}
         total={11}
         title="Canales"
-        subtitle="¿Cómo llega tu propuesta de valor al cliente? Cubre las 5 fases: awareness → evaluation → purchase → delivery → after-sales."
+        subtitle="¿Cómo llega tu propuesta de valor al cliente? Cubre las cinco fases: conocimiento, evaluación, compra, entrega y posventa."
       />
 
       {arr.fields.map((field, idx) => {

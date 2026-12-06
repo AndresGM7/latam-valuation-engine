@@ -209,7 +209,7 @@ export const EMPTY_REVENUE_STREAM: RevenueStream = {
 
 export const EMPTY_KEY_RESOURCE: KeyResource = {
   name: "",
-  resource_type: "physical",
+  resource_type: "",
   description: "",
 };
 
@@ -220,7 +220,7 @@ export const EMPTY_KEY_ACTIVITY: KeyActivity = {
 
 export const EMPTY_KEY_PARTNER: KeyPartner = {
   name: "",
-  partner_type: "supplier",
+  partner_type: "",
   description: "",
 };
 
@@ -257,9 +257,9 @@ export interface ExperimentMeta {
 export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   {
     id: "S1-01",
-    name: "Customer interviews",
+    name: "Entrevistas con clientes",
     description:
-      "10-20 in-depth interviews with people in your target segment. Focus on jobs, pains, gains — not your solution.",
+      "De 10 a 20 entrevistas a fondo con personas de tu segmento. Pregunta por lo que intentan lograr, lo que les molesta y lo que esperan ganar, no por tu solución.",
     stage: "discovery",
     fit_type: "problem_solution",
     cost: "free",
@@ -269,9 +269,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S1-02",
-    name: "Day-in-the-life shadowing",
+    name: "Un día con el cliente",
     description:
-      "Spend a day with a potential customer. Observe what they actually do, not what they say they do.",
+      "Pasa un día con un cliente posible. Observa lo que hace de verdad, no lo que dice que hace.",
     stage: "discovery",
     fit_type: "problem_solution",
     cost: "free",
@@ -281,9 +281,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S1-03",
-    name: "Problem-solution fit survey",
+    name: "Encuesta de problema y solución",
     description:
-      "Survey 50-100 segment members on importance of jobs and satisfaction with current solutions. Calculate opportunity scores.",
+      "Encuesta a 50-100 personas del segmento sobre cuánto les importa cada tarea y qué tan satisfechas están con lo que usan hoy. Calcula un puntaje de oportunidad.",
     stage: "discovery",
     fit_type: "problem_solution",
     cost: "low",
@@ -293,9 +293,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S2-01",
-    name: "Landing page smoke test",
+    name: "Página de prueba",
     description:
-      "Single page describing your value proposition. Drive paid traffic (USD 200-500). Measure sign-up conversion.",
+      "Una sola página que describe tu propuesta de valor. Llévale tráfico pagado (USD 200-500) y mide cuántos dejan sus datos.",
     stage: "validation",
     fit_type: "problem_solution",
     cost: "low",
@@ -305,9 +305,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S2-02",
-    name: "Explainer video A/B test",
+    name: "Prueba A/B de video explicativo",
     description:
-      "Two 60-second videos describing the value proposition. A/B test with target segment. Measure comprehension + relevance.",
+      "Dos videos de 60 segundos que describen la propuesta de valor, mostrados a tu segmento en una prueba A/B. Mide si se entiende y si les importa.",
     stage: "validation",
     fit_type: "problem_solution",
     cost: "medium",
@@ -317,9 +317,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S2-03",
-    name: "Concierge MVP",
+    name: "Servicio a mano",
     description:
-      "Manually deliver the value proposition to 5-10 customers. No tech. Measure satisfaction and willingness to pay.",
+      "Entrega la propuesta de valor a mano a 5-10 clientes, sin tecnología. Mide la satisfacción y cuánto pagarían.",
     stage: "validation",
     fit_type: "product_market",
     cost: "medium",
@@ -329,9 +329,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S2-04",
-    name: "Wizard of Oz MVP",
+    name: "Producto con una persona detrás",
     description:
-      "Customers interact with what looks like a product; a human behind the scenes does the work. Tests the full value chain.",
+      "Los clientes usan lo que parece un producto, pero una persona hace el trabajo por detrás. Prueba la cadena de valor completa.",
     stage: "validation",
     fit_type: "product_market",
     cost: "medium",
@@ -341,9 +341,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S2-05",
-    name: "Single-feature MVP",
+    name: "Producto de una sola función",
     description:
-      "Build the ONE feature that delivers the value proposition. Measure activation, retention, qualitative feedback.",
+      "Construye la ÚNICA función que entrega la propuesta de valor. Mide activación, retención y comentarios de los usuarios.",
     stage: "validation",
     fit_type: "product_market",
     cost: "high",
@@ -353,9 +353,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S2-06",
-    name: "Fake-door test",
+    name: "Puerta falsa",
     description:
-      "Add a button/feature to an existing channel that promises the product. Measure click-through and intent signals before building.",
+      "Agrega en un canal que ya tienes un botón o una función que promete el producto. Mide los clics y las señales de interés antes de construirlo.",
     stage: "validation",
     fit_type: "problem_solution",
     cost: "low",
@@ -365,9 +365,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S2-07",
-    name: "Pricing page test",
+    name: "Prueba de precios",
     description:
-      "Test different price points with target customers using a Van Westendorp or Gabor-Granger analysis.",
+      "Prueba distintos precios con clientes del segmento usando un análisis de Van Westendorp o de Gabor-Granger.",
     stage: "validation",
     fit_type: "business_model",
     cost: "low",
@@ -377,9 +377,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S2-08",
-    name: "Willingness-to-pay survey",
+    name: "Encuesta de disposición a pagar",
     description:
-      "Use Van Westendorp PSM to find the optimal price range. Survey 100+ people in segment.",
+      "Usa el método de Van Westendorp para encontrar el rango de precio adecuado. Encuesta a más de 100 personas del segmento.",
     stage: "validation",
     fit_type: "business_model",
     cost: "low",
@@ -389,9 +389,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S2-09",
-    name: "Conjoint analysis",
+    name: "Análisis conjunto",
     description:
-      "Quantify how customers value different product attributes. Most rigorous pricing research; needs 200+ respondents.",
+      "Mide cuánto valoran los clientes cada atributo del producto. Es el estudio de precios más riguroso; necesita más de 200 respuestas.",
     stage: "validation",
     fit_type: "business_model",
     cost: "medium",
@@ -401,9 +401,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S2-10",
-    name: "Cost structure walk-through",
+    name: "Revisión de la estructura de costos",
     description:
-      "Build a detailed cost model with suppliers and operations. Validate unit economics with real cost data.",
+      "Arma un modelo de costos detallado con proveedores y operaciones. Valida el margen por unidad con costos reales.",
     stage: "validation",
     fit_type: "business_model",
     cost: "free",
@@ -413,9 +413,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S3-01",
-    name: "Pivot or persevere decision",
+    name: "Decidir si pivotar o perseverar",
     description:
-      "After 3+ validation experiments, score fit evidence. If < 60/100 across all 3 fits, consider a pivot.",
+      "Después de 3 o más experimentos de validación, puntúa la evidencia de encaje. Si queda por debajo de 60/100 en los tres encajes, considera un cambio de rumbo.",
     stage: "decide",
     fit_type: "business_model",
     cost: "free",
@@ -425,9 +425,9 @@ export const EXPERIMENT_LIBRARY: ExperimentMeta[] = [
   },
   {
     id: "S3-02",
-    name: "Kill or scale decision",
+    name: "Decidir si cerrar o escalar",
     description:
-      "If strong fit across all 3, prepare for scale: financial model, go-to-market plan, fundraising.",
+      "Si el encaje es fuerte en los tres, prepárate para crecer: modelo financiero, plan de salida al mercado y búsqueda de inversión.",
     stage: "decide",
     fit_type: "business_model",
     cost: "free",

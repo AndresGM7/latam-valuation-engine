@@ -8,7 +8,8 @@
 
 import { useCallback } from "react";
 
-import { Stepper } from "./Stepper";
+import { CanvasMap, Stepper } from "./Stepper";
+import { LivePreviewProvider } from "../lib/livePreview";
 import { WelcomeStep } from "./steps/WelcomeStep";
 import { CustomerSegmentsStep } from "./steps/CustomerSegmentsStep";
 import { ValuePropositionStep } from "./steps/ValuePropositionStep";
@@ -19,7 +20,6 @@ import { KeyBlocksStep } from "./steps/KeyBlocksStep";
 import { CostStructureStep } from "./steps/CostStructureStep";
 import { ExperimentsStep } from "./steps/ExperimentsStep";
 import { ReviewStep } from "./steps/ReviewStep";
-import { WIZARD_STEPS } from "./Stepper";
 
 interface StepProps {
   goNext: () => void;
@@ -53,16 +53,16 @@ export function CanvasWizard({ step, onStepChange }: CanvasWizardProps) {
   const StepComponent = STEP_COMPONENTS[current - 1];
 
   return (
-    <div>
-      <div className="mb-8">
-        <Stepper current={current} />
+    <LivePreviewProvider>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-14">
+        <aside className="hidden lg:sticky lg:top-6 lg:block lg:self-start">
+          <Stepper current={current} />
+        </aside>
+        <div className="min-w-0">
+          <CanvasMap current={current} className="mb-12" />
+          <StepComponent goNext={goNext} goBack={current > 1 ? goBack : undefined} />
+        </div>
       </div>
-      <div className="bg-white rounded-xl border border-navy-100 shadow-card p-6 md:p-10">
-        <StepComponent goNext={goNext} goBack={current > 1 ? goBack : undefined} />
-      </div>
-      <div className="text-center text-xs text-navy-400 mt-6">
-        latam-valuation-engine · CANVAS Wizard · paso {current}/{WIZARD_STEPS.length}
-      </div>
-    </div>
+    </LivePreviewProvider>
   );
 }

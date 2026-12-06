@@ -64,7 +64,7 @@ export function ExperimentsStep({ goNext, goBack }: StepProps) {
       <StepHeader
         step={9}
         total={11}
-        title="Experimentos (Bland & Osterwalder)"
+        title="Experimentos"
         subtitle="Antes de invertir, valida. Selecciona los experimentos que vas a correr para reunir evidencia del encaje más débil."
       />
 
@@ -122,9 +122,9 @@ function ExperimentCard({
       type="button"
       onClick={onToggle}
       className={clsx(
-        "text-left card p-4 transition-all",
+        "card flex flex-col justify-start p-4 text-left transition-colors",
         selected
-          ? "border-navy-900 ring-2 ring-navy-200 bg-navy-50/40"
+          ? "border-accent-500 bg-accent-500/[0.06]"
           : "hover:border-navy-300",
       )}
     >
@@ -133,7 +133,7 @@ function ExperimentCard({
         <div
           className={clsx(
             "w-5 h-5 rounded border flex items-center justify-center text-xs",
-            selected ? "bg-navy-900 border-navy-900 text-white" : "border-navy-300",
+            selected ? "border-accent-500 bg-accent-500 text-[#1a0a05]" : "border-navy-300",
           )}
         >
           {selected && (
@@ -149,11 +149,11 @@ function ExperimentCard({
       </div>
       <h3 className="font-semibold text-navy-900">{exp.name}</h3>
       <p className="text-xs text-navy-600 mt-1">{exp.description}</p>
-      <div className="mt-3 flex flex-wrap gap-2 text-[10px] uppercase tracking-wider">
+      <div className="mt-3 flex flex-wrap gap-2 text-2xs">
         <span className="badge-navy">{STAGE_LABEL[exp.stage]}</span>
         <span className="badge-navy">{FIT_LABEL[exp.fit_type]}</span>
         <span className="badge-navy">{COST_LABEL[exp.cost]}</span>
-        <span className="badge-navy">{exp.duration_days}d</span>
+        <span className="badge-navy">{exp.duration_days} días</span>
         <span className="badge-navy">Evidencia {exp.evidence_strength}/5</span>
       </div>
     </button>
@@ -183,7 +183,7 @@ function ExperimentRow({
       <div
         className={clsx(
           "mt-0.5 w-5 h-5 rounded border flex-shrink-0 flex items-center justify-center text-xs",
-          selected ? "bg-navy-900 border-navy-900 text-white" : "border-navy-300",
+          selected ? "border-accent-500 bg-accent-500 text-[#1a0a05]" : "border-navy-300",
         )}
       >
         {selected && (
@@ -203,11 +203,11 @@ function ExperimentRow({
           <span className="text-xs text-navy-500">{exp.page_reference}</span>
         </div>
         <p className="text-xs text-navy-600 mt-0.5">{exp.description}</p>
-        <div className="mt-1 flex flex-wrap gap-2 text-[10px] uppercase tracking-wider">
+        <div className="mt-1 flex flex-wrap gap-2 text-2xs">
           <span className="badge-navy">{STAGE_LABEL[exp.stage]}</span>
           <span className="badge-navy">{FIT_LABEL[exp.fit_type]}</span>
           <span className="badge-navy">{COST_LABEL[exp.cost]}</span>
-          <span className="badge-navy">{exp.duration_days}d</span>
+          <span className="badge-navy">{exp.duration_days} días</span>
         </div>
       </div>
     </button>

@@ -1,9 +1,17 @@
 /**
- * Top-of-page stepper for the 11-step wizard.
- * Shows: pending / active / completed states with a connecting rail.
+ * The canvas map above every step and the list of steps beside it. The
+ * canvas is the product, so it stays in sight while the user answers; the
+ * block(s) of the current step are lit.
+ *
+ * Neither navigates: steps 2, 3, 4, 6 and 7 keep their answers when the user
+ * presses "Siguiente", so a jump from here would drop what was typed.
  */
 
 import { clsx } from "clsx";
+
+import { BLOCK_GRID, BLOCK_STEP, BLOCK_TITLES, blockFill, type BlockId } from "../lib/canvasBlocks";
+import { useLivePreview } from "../lib/livePreview";
+import { useWizard } from "../lib/wizardStore";
 
 export interface StepMeta {
   id: number;
@@ -12,98 +20,130 @@ export interface StepMeta {
 }
 
 export const WIZARD_STEPS: StepMeta[] = [
-  { id: 1, label: "Bienvenida y metodología", short: "Inicio" },
-  { id: 2, label: "Segmentos de cliente", short: "Clientes" },
+  { id: 1, label: "Tu negocio", short: "Inicio" },
+  { id: 2, label: "Segmentos de clientes", short: "Clientes" },
   { id: 3, label: "Propuesta de valor", short: "Propuesta" },
   { id: 4, label: "Canales", short: "Canales" },
   { id: 5, label: "Relación con clientes", short: "Relación" },
   { id: 6, label: "Fuentes de ingreso", short: "Ingresos" },
-  { id: 7, label: "Recursos, actividades, socios", short: "Recursos" },
+  { id: 7, label: "Recursos, actividades y socios", short: "Recursos" },
   { id: 8, label: "Costos y financiación", short: "Costos" },
   { id: 9, label: "Experimentos", short: "Experimentos" },
   { id: 10, label: "Revisión y encaje", short: "Revisión" },
   { id: 11, label: "Resultados del plan", short: "Resultados" },
 ];
 
+// Names that fit a block on a phone, where the map shows counts instead of entries.
+const SHORT: Record<BlockId, string> = {
+  partners: "socios",
+  activities: "actividades",
+  resources: "recursos",
+  value: "propuesta",
+  relationships: "relación",
+  channels: "canales",
+  segments: "clientes",
+  costs: "costos",
+  revenue: "ingresos",
+};
+
+const two = (n: number) => String(n).padStart(2, "0");
+const MAX_ENTRIES = 3;
+
+/** The canvas as the user has filled it so far; the block(s) of the current step are lit. */
+export function CanvasMap({ current, className }: { current: number; className?: string }) {
+  const { state } = useWizard();
+  const fill = blockFill(state, useLivePreview());
+  const blocks = Object.keys(BLOCK_GRID) as BlockId[];
+  const described = blocks
+    .map((b) => `${BLOCK_TITLES[b]}: ${fill[b].words.length ? fill[b].words.join(", ") : "vacío"}${fill[b].figures ? ", con cifras" : ""}`)
+    .join(". ");
+
+  return (
+    <figure className={clsx("m-0", className)}>
+      <p className="sr-only">Tu lienzo hasta ahora. {described}.</p>
+      <div className="grid grid-cols-10 grid-rows-[repeat(3,minmax(44px,auto))] gap-1 sm:grid-rows-[repeat(3,minmax(76px,auto))]" aria-hidden="true">
+        {blocks.map((b) => {
+          const [col, colSpan, row, rowSpan] = BLOCK_GRID[b];
+          const { words, figures } = fill[b];
+          const lit = BLOCK_STEP[b] === current;
+          const shown = words.slice(0, MAX_ENTRIES);
+          return (
+            <div
+              key={b}
+              style={{ gridColumn: `${col} / span ${colSpan}`, gridRow: `${row} / span ${rowSpan}` }}
+              className={clsx(
+                "relative flex min-w-0 flex-col gap-1 rounded-[3px] border px-1 py-1 transition-colors duration-500 sm:px-2.5 sm:py-2",
+                lit ? "border-accent-500 bg-accent-500/[0.06]" : words.length ? "border-navy-300 bg-navy-900/[0.05]" : "border-navy-100",
+              )}
+            >
+              <span className={clsx("truncate font-mono text-[8.5px] leading-tight sm:text-2xs", lit ? "text-accent-600" : "text-navy-500")}>
+                <span className="sm:hidden">{SHORT[b]}</span>
+                <span className="hidden sm:inline">{BLOCK_TITLES[b]}</span>
+              </span>
+              {b === "costs" ? (
+                <span className="hidden text-xs leading-snug text-navy-400 sm:block">resulta de los demás bloques y del país</span>
+              ) : (
+                <>
+                  <span className={clsx("text-sm leading-none sm:hidden", words.length ? "text-navy-900" : "text-navy-300")}>
+                    {words.length || "·"}
+                  </span>
+                  <ul className="hidden min-w-0 space-y-0.5 sm:block">
+                    {shown.map((w, i) => (
+                      <li key={`${i}-${w}`} className="truncate text-xs leading-snug text-navy-800">
+                        {w}
+                      </li>
+                    ))}
+                    {words.length > MAX_ENTRIES && <li className="font-mono text-2xs text-navy-500">+{words.length - MAX_ENTRIES} más</li>}
+                    {words.length === 0 && <li className="text-xs text-navy-300">·</li>}
+                  </ul>
+                </>
+              )}
+              <span
+                title={figures ? "Cifras del plan indicadas" : undefined}
+                className={clsx(
+                  "absolute bottom-1.5 right-1.5 h-[5px] w-[5px] rounded-full",
+                  figures ? "bg-navy-900" : "border border-navy-300",
+                )}
+              />
+            </div>
+          );
+        })}
+      </div>
+      <figcaption className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-2xs text-navy-500">
+        <span>tu lienzo hasta ahora</span>
+        <span className="inline-flex items-center gap-1.5">
+          <i className="inline-block h-[5px] w-[5px] rounded-full bg-navy-900" /> cifras del plan indicadas
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <i className="inline-block h-2 w-3 rounded-[2px] border border-accent-500" /> lo que respondes en este paso
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** The list of steps, beside the step on a wide screen (each step's header names it on a phone). */
 export function Stepper({ current }: { current: number }) {
   return (
-    <nav aria-label="Progreso del wizard" className="w-full">
-      <ol className="hidden md:flex items-center w-full gap-1">
-        {WIZARD_STEPS.map((step, idx) => {
-          const isComplete = step.id < current;
-          const isActive = step.id === current;
+    <nav aria-label="Progreso" className="w-full">
+      <ol className="hidden border-t border-navy-100 lg:block">
+        {WIZARD_STEPS.map((step) => {
+          const done = step.id < current;
+          const active = step.id === current;
           return (
             <li
               key={step.id}
-              className="flex-1 flex items-center"
-              aria-current={isActive ? "step" : undefined}
+              aria-current={active ? "step" : undefined}
+              className="flex items-baseline gap-3 border-b border-navy-100 py-2"
             >
-              <div className="flex flex-col items-center min-w-0">
-                <div
-                  className={clsx(
-                    "w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold border",
-                    isComplete &&
-                      "bg-navy-900 text-white border-navy-900",
-                    isActive &&
-                      "bg-white text-navy-900 border-navy-900 ring-2 ring-navy-200",
-                    !isComplete &&
-                      !isActive &&
-                      "bg-white text-navy-400 border-navy-200",
-                  )}
-                >
-                  {isComplete ? (
-                    <svg
-                      className="w-3.5 h-3.5"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M16.7 5.3a1 1 0 010 1.4l-8 8a1 1 0 01-1.4 0l-4-4a1 1 0 011.4-1.4L8 12.6l7.3-7.3a1 1 0 011.4 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  ) : (
-                    step.id
-                  )}
-                </div>
-                <span
-                  className={clsx(
-                    "mt-1.5 text-[11px] font-medium truncate max-w-[90px] text-center",
-                    isActive ? "text-navy-900" : "text-navy-500",
-                  )}
-                >
-                  {step.short}
-                </span>
-              </div>
-              {idx < WIZARD_STEPS.length - 1 && (
-                <div
-                  className={clsx(
-                    "flex-1 h-0.5 mx-1 mb-5",
-                    isComplete ? "bg-navy-900" : "bg-navy-200",
-                  )}
-                />
-              )}
+              <span className={clsx("w-5 font-mono text-2xs", active ? "text-accent-500" : "text-navy-400")}>{two(step.id)}</span>
+              <span className={clsx("text-sm", active ? "text-navy-900" : done ? "text-navy-600" : "text-navy-400")}>
+                {step.label}
+              </span>
             </li>
           );
         })}
       </ol>
-
-      {/* Mobile compact indicator */}
-      <div className="md:hidden">
-        <div className="text-xs font-mono uppercase tracking-wider text-navy-500">
-          Paso {current} de {WIZARD_STEPS.length}
-        </div>
-        <div className="mt-2 h-1.5 w-full bg-navy-100 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-navy-900 transition-all"
-            style={{ width: `${(current / WIZARD_STEPS.length) * 100}%` }}
-          />
-        </div>
-        <div className="mt-2 text-sm font-medium text-navy-900">
-          {WIZARD_STEPS[current - 1]?.label}
-        </div>
-      </div>
     </nav>
   );
 }

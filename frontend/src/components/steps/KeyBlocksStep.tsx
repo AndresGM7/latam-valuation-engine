@@ -5,18 +5,19 @@
  * and the terms agreed with suppliers.
  */
 
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
 import { ActivityCostCard, AssetsCard, PartnerTermsCard, StaffCard } from "../planFields";
 import { Card, StepHeader, TextField, WizardFooter } from "../ui";
+import { useLiveWords } from "../../lib/livePreview";
 import { useWizard } from "../../lib/wizardStore";
 import type { StepProps } from "./WelcomeStep";
 
 const resourceSchema = z.object({
   name: z.string().min(1, "Requerido"),
-  resource_type: z.string().default("physical"),
+  resource_type: z.string().default(""),
   description: z.string().default(""),
 });
 const activitySchema = z.object({
@@ -25,7 +26,7 @@ const activitySchema = z.object({
 });
 const partnerSchema = z.object({
   name: z.string().min(1, "Requerido"),
-  partner_type: z.string().default("supplier"),
+  partner_type: z.string().default(""),
   description: z.string().default(""),
 });
 
@@ -37,9 +38,9 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
-const emptyResource = { name: "", resource_type: "physical", description: "" };
+const emptyResource = { name: "", resource_type: "", description: "" };
 const emptyActivity = { name: "", description: "" };
-const emptyPartner = { name: "", partner_type: "supplier", description: "" };
+const emptyPartner = { name: "", partner_type: "", description: "" };
 
 export function KeyBlocksStep({ goNext, goBack }: StepProps) {
   const { state, dispatch } = useWizard();
@@ -66,6 +67,9 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
   const resources = useFieldArray({ control, name: "resources" });
   const activities = useFieldArray({ control, name: "activities" });
   const partners = useFieldArray({ control, name: "partners" });
+  useLiveWords("resources", (useWatch({ control, name: "resources" }) ?? []).map((r) => r?.name));
+  useLiveWords("activities", (useWatch({ control, name: "activities" }) ?? []).map((a) => a?.name));
+  useLiveWords("partners", (useWatch({ control, name: "partners" }) ?? []).map((p) => p?.name));
 
   const errors = formState.errors;
 
@@ -92,14 +96,14 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
         subtitle="Activos indispensables: físicos, intelectuales, humanos, financieros."
       >
         {resources.fields.length === 0 && (
-          <p className="text-sm text-navy-500 italic mb-3">
-            Ejemplos: equipo fundador, patentes, infraestructura cloud, inventario inicial.
+          <p className="mb-3 font-mono text-2xs text-navy-500">
+            Ejemplos: equipo fundador, patentes, servidores en la nube, inventario inicial.
           </p>
         )}
         {resources.fields.map((f, idx) => {
           const err = errors.resources?.[idx];
           return (
-            <div key={f.id} className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-3 pb-3 border-b border-navy-100 last:border-0">
+            <div key={f.id} className="mb-3 grid grid-cols-1 gap-3 border-b border-navy-100 pb-3 last:border-0 md:grid-cols-3">
               <Controller
                 control={control}
                 name={`resources.${idx}.name`}
@@ -109,7 +113,7 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
                     value={field.value ?? ""}
                     onChange={field.onChange}
                     onBlur={field.onBlur}
-                    placeholder="Ej. Plataforma SaaS"
+                    placeholder="Ej. Horno industrial"
                     error={err?.name?.message}
                   />
                 )}
@@ -123,7 +127,7 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
                     value={field.value ?? ""}
                     onChange={field.onChange}
                     onBlur={field.onBlur}
-                    placeholder="physical / intellectual / human / financial"
+                    placeholder="Física, intelectual, humana o financiera"
                   />
                 )}
               />
@@ -140,7 +144,7 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
                   />
                 )}
               />
-              <div className="md:col-span-12 flex justify-end">
+              <div className="flex justify-end md:col-span-full">
                 <button
                   type="button"
                   onClick={() => resources.remove(idx)}
@@ -168,17 +172,17 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
       <Card
         className="mb-6"
         title="Actividades clave"
-        subtitle="Lo que la empresa hace todos los días para entregar la PV."
+        subtitle="Lo que la empresa hace todos los días para cumplir su propuesta de valor."
       >
         {activities.fields.length === 0 && (
-          <p className="text-sm text-navy-500 italic mb-3">
-            Ejemplos: desarrollo de producto, marketing de contenidos, fulfillment.
+          <p className="mb-3 font-mono text-2xs text-navy-500">
+            Ejemplos: desarrollo de producto, marketing de contenidos, preparación y despacho de pedidos.
           </p>
         )}
         {activities.fields.map((f, idx) => {
           const err = errors.activities?.[idx];
           return (
-            <div key={f.id} className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-3 pb-3 border-b border-navy-100 last:border-0">
+            <div key={f.id} className="mb-3 grid grid-cols-1 gap-3 border-b border-navy-100 pb-3 last:border-0 md:grid-cols-2">
               <Controller
                 control={control}
                 name={`activities.${idx}.name`}
@@ -206,7 +210,7 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
                   />
                 )}
               />
-              <div className="md:col-span-12 flex justify-end">
+              <div className="flex justify-end md:col-span-full">
                 <button
                   type="button"
                   onClick={() => activities.remove(idx)}
@@ -232,18 +236,18 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
       {/* KEY PARTNERS */}
       <Card
         className="mb-6"
-        title="Socios / aliados clave"
-        subtitle="Proveedores, distribuidores, JV, etc."
+        title="Socios clave"
+        subtitle="Proveedores, distribuidores, aliados y empresas con las que te asocias."
       >
         {partners.fields.length === 0 && (
-          <p className="text-sm text-navy-500 italic mb-3">
+          <p className="mb-3 font-mono text-2xs text-navy-500">
             Ejemplos: proveedor de logística, agencia de marketing, aliado estratégico.
           </p>
         )}
         {partners.fields.map((f, idx) => {
           const err = errors.partners?.[idx];
           return (
-            <div key={f.id} className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-3 pb-3 border-b border-navy-100 last:border-0">
+            <div key={f.id} className="mb-3 grid grid-cols-1 gap-3 border-b border-navy-100 pb-3 last:border-0 md:grid-cols-3">
               <Controller
                 control={control}
                 name={`partners.${idx}.name`}
@@ -267,7 +271,7 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
                     value={field.value ?? ""}
                     onChange={field.onChange}
                     onBlur={field.onBlur}
-                    placeholder="supplier / distributor / joint_venture"
+                    placeholder="Proveedor, distribuidor o aliado"
                   />
                 )}
               />
@@ -284,7 +288,7 @@ export function KeyBlocksStep({ goNext, goBack }: StepProps) {
                   />
                 )}
               />
-              <div className="md:col-span-12 flex justify-end">
+              <div className="flex justify-end md:col-span-full">
                 <button
                   type="button"
                   onClick={() => partners.remove(idx)}

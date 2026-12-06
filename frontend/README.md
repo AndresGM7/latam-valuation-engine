@@ -24,8 +24,8 @@ The wizard follows the methodology in:
 | Routing      | react-router-dom 6 |
 | API state    | @tanstack/react-query 5 |
 | Forms        | react-hook-form 7 + zod 3 + @hookform/resolvers |
-| Styling      | TailwindCSS 3 (navy/grey McKinsey-style palette, Inter font) |
-| Charts       | recharts 2 (sensitivity tornado) |
+| Styling      | TailwindCSS 3; colors are CSS variables in `src/index.css` (dark screen, white print), Piazzolla + Chivo Mono served from the build |
+| Charts       | hand-drawn SVG (`src/components/Tornado.tsx`, sensitivity tornado on one explicit scale) |
 
 ---
 
@@ -95,7 +95,7 @@ The response shapes live in `src/api/client.ts`; the request body of
 
 Each step is its own file under `src/components/steps/` and is
 mounted by `src/components/CanvasWizard.tsx` (which is itself just an
-orchestrator + stepper). The canvas blocks hold words; the plan's numbers
+orchestrator: the list of steps beside it and the canvas map above each step, which fills with the user's entries as they type). The canvas blocks hold words; the plan's numbers
 are asked under the block they belong to (`src/components/planFields.tsx`)
 and kept in one place, `state.plan`.
 
@@ -137,8 +137,10 @@ frontend/
     ├── api/
     │   └── client.ts        # TypeScript client for the FastAPI backend
     ├── components/
-    │   ├── CanvasWizard.tsx # orchestrator + stepper
-    │   ├── Stepper.tsx      # progress indicator
+    │   ├── CanvasWizard.tsx # orchestrator: step list, canvas map and the current step
+    │   ├── Stepper.tsx      # canvas map (CanvasMap) + list of steps
+    │   ├── CanvasBoard.tsx  # the canvas with the plan's figures, on the results page
+    │   ├── Tornado.tsx      # sensitivity tornado in SVG
     │   ├── ui.tsx           # shared primitives (ProgressBar, Card, Field, ...)
     │   └── steps/
     │       ├── WelcomeStep.tsx
@@ -152,7 +154,10 @@ frontend/
     │       ├── ReviewStep.tsx
     │       └── ResultsStep.tsx
     └── lib/
-        └── wizardStore.tsx  # React context + reducer + fit/financial helpers
+        ├── wizardStore.tsx  # React context + reducer + fit/financial helpers
+        ├── canvasBlocks.ts  # the nine blocks, their grid and how full each one is
+        ├── livePreview.tsx  # words a step is typing, shown in the map before it saves them
+        └── ledger.ts        # the results ledger in Spanish (labels, values with units)
 ```
 
 ---

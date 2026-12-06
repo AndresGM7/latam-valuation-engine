@@ -7,13 +7,14 @@
  * Targets the segment names picked in step 2 — the smallest viable audience.
  */
 
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { clsx } from "clsx";
 
 import { Card, StepHeader, TextField, WizardFooter } from "../ui";
 import { OfferCard } from "../planFields";
+import { useLiveWords } from "../../lib/livePreview";
 import { useWizard } from "../../lib/wizardStore";
 import type { StepProps } from "./WelcomeStep";
 
@@ -70,6 +71,10 @@ export function ValuePropositionStep({ goNext, goBack }: StepProps) {
   });
 
   const vpArr = useFieldArray({ control, name: "value_propositions" });
+  useLiveWords(
+    "value",
+    (useWatch({ control, name: "value_propositions" }) ?? []).map((v) => v?.headline || v?.description),
+  );
   const errs = formState.errors.value_propositions?.[0];
 
   const onSubmit = handleSubmit((data) => {
@@ -92,7 +97,7 @@ export function ValuePropositionStep({ goNext, goBack }: StepProps) {
         step={3}
         total={11}
         title="Propuesta de valor"
-        subtitle="El encaje entre lo que tu cliente intenta lograr (jobs / pains / gains) y lo que tu producto hace al respecto (products / pain relievers / gain creators)."
+        subtitle="Qué ofreces y cómo responde a lo que tu cliente intenta lograr, a lo que le molesta y a lo que espera ganar."
       />
 
       {vpArr.fields.map((field, idx) => (
@@ -103,11 +108,11 @@ export function ValuePropositionStep({ goNext, goBack }: StepProps) {
               name={`value_propositions.${idx}.headline`}
               render={({ field }) => (
                 <TextField
-                  label="Headline (oración única)"
+                  label="La propuesta en una oración"
                   value={field.value ?? ""}
                   onChange={field.onChange}
                   onBlur={field.onBlur}
-                  placeholder="Ej. Conectamos cafeterías specialty con caficultores de finca en 7 días."
+                  placeholder="Ej. Conectamos cafeterías de especialidad con caficultores de finca en 7 días."
                   error={errs?.headline?.message}
                 />
               )}
@@ -127,10 +132,10 @@ export function ValuePropositionStep({ goNext, goBack }: StepProps) {
             />
           </div>
 
-          <div>
+          <div className="mt-5">
             <label className="label">Segmentos objetivo</label>
             {segmentNames.length === 0 ? (
-              <p className="text-sm text-navy-500 italic">
+              <p className="font-mono text-2xs text-navy-500">
                 Aún no definiste segmentos en el paso anterior. Vuelve y agrega al
                 menos uno.
               </p>
@@ -154,18 +159,18 @@ export function ValuePropositionStep({ goNext, goBack }: StepProps) {
             fieldName={`value_propositions.${idx}.products_services`}
             control={control}
             error={errs?.products_services?.message as string | undefined}
-            placeholder="Ej. Plataforma SaaS de procurement de café verde"
+            placeholder="Ej. Plataforma en línea para comprar café verde"
           />
           <StringListInput
-            title="Pain relievers"
-            subtitle="Cómo alivia cada uno de los pains del segmento"
+            title="Cómo alivias lo que le molesta"
+            subtitle="Una respuesta por cada molestia del segmento"
             fieldName={`value_propositions.${idx}.pain_relievers`}
             control={control}
-            placeholder="Ej. Trazabilidad blockchain de finca a puerto"
+            placeholder="Ej. Trazabilidad de cada lote, de la finca al puerto"
           />
           <StringListInput
-            title="Gain creators"
-            subtitle="Cómo creas los outcomes que el cliente desea"
+            title="Cómo creas lo que espera ganar"
+            subtitle="Los beneficios que tu producto le agrega"
             fieldName={`value_propositions.${idx}.gain_creators`}
             control={control}
             placeholder="Ej. Catación virtual mensual con productores"
@@ -238,8 +243,8 @@ function SegmentChip({
             className={clsx(
               "px-3 py-1.5 rounded-full text-sm font-medium border transition-colors",
               selected
-                ? "bg-navy-900 text-white border-navy-900"
-                : "bg-white text-navy-700 border-navy-200 hover:border-navy-400",
+                ? "border-accent-500 bg-accent-500/10 text-accent-700"
+                : "border-navy-200 text-navy-700 hover:border-navy-500",
             )}
           >
             {name}
@@ -270,7 +275,7 @@ function StringListInput({
     <div className="mt-6 pt-6 border-t border-navy-100">
       <div className="flex items-start justify-between mb-3">
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-navy-700">
+          <h3 className="text-base font-medium text-navy-900">
             {title}
           </h3>
           <p className="text-xs text-navy-500">{subtitle}</p>
@@ -285,7 +290,7 @@ function StringListInput({
       </div>
       <div className="space-y-2">
         {arr.fields.length === 0 && (
-          <p className="text-xs text-navy-400 italic">Sin items.</p>
+          <p className="text-xs text-navy-400">Todavía nada anotado.</p>
         )}
         {arr.fields.map((f, i) => (
           <div key={f.id} className="flex gap-2">

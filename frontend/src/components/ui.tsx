@@ -1,6 +1,6 @@
 /**
- * Lightweight reusable UI primitives — kept in one file so the wizard
- * screens read like documents rather than CSS-zoo.
+ * Reusable UI primitives, kept in one file so the wizard screens read like
+ * documents: rules instead of boxes, figures in the serif, labels in mono.
  */
 
 import { clsx } from "clsx";
@@ -20,31 +20,28 @@ export function ProgressBar({
   className?: string;
 }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
-  const fill =
-    tone === "accent"
-      ? "bg-accent-500"
-      : tone === "amber"
-        ? "bg-amber-500"
-        : tone === "red"
-          ? "bg-red-500"
-          : "bg-navy-700";
+  // The accent marks what needs a look (a low score); a healthy bar stays in ink.
+  const fill = tone === "red" || tone === "amber" ? "bg-accent-500" : "bg-navy-900";
   return (
     <div className={clsx("w-full", className)}>
       {label && (
-        <div className="flex justify-between items-center text-xs text-navy-600 mb-1">
+        <div className="mb-2 flex items-baseline justify-between gap-4 text-xs text-navy-600">
           <span>{label}</span>
-          <span className="font-mono">{pct.toFixed(0)}%</span>
+          <span className="font-mono text-navy-900">{pct.toFixed(0)}</span>
         </div>
       )}
-      <div className="w-full bg-navy-100 rounded-full h-2 overflow-hidden">
+      <div className="relative h-[2px] w-full bg-navy-200">
+        <div className={clsx("absolute inset-y-0 left-0 transition-[width] duration-700", fill)} style={{ width: `${pct}%` }} />
         <div
-          className={clsx("h-full transition-all duration-500", fill)}
-          style={{ width: `${pct}%` }}
+          className={clsx("absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full", fill)}
+          style={{ left: `${pct}%` }}
         />
       </div>
     </div>
   );
 }
+
+const two = (n: number) => String(n).padStart(2, "0");
 
 export function StepHeader({
   step,
@@ -58,13 +55,13 @@ export function StepHeader({
   subtitle?: string;
 }) {
   return (
-    <div className="mb-8">
-      <div className="text-xs font-mono uppercase tracking-wider text-navy-500 mb-2">
-        Paso {step} de {total}
-      </div>
+    <header className="mb-10">
+      <p className="eyebrow mb-4">
+        paso {two(step)} / {two(total)}
+      </p>
       <h1 className="section-title">{title}</h1>
-      {subtitle && <p className="section-subtitle max-w-2xl">{subtitle}</p>}
-    </div>
+      {subtitle && <p className="section-subtitle">{subtitle}</p>}
+    </header>
   );
 }
 
@@ -82,23 +79,18 @@ export function WizardFooter({
   nextDisabled?: boolean;
 }) {
   return (
-    <div className="mt-10 pt-6 border-t border-navy-100 flex items-center justify-between">
+    <div className="mt-12 flex items-center justify-between border-t border-navy-200 pt-6">
       <div>
         {onBack && (
-          <button type="button" onClick={onBack} className="btn-ghost">
+          <button type="button" onClick={onBack} className="btn-ghost before:content-['←']">
             {backLabel}
           </button>
         )}
       </div>
       <div>
         {onNext && (
-          <button
-            type="button"
-            onClick={onNext}
-            className="btn-primary"
-            disabled={nextDisabled}
-          >
-            {nextLabel}
+          <button type="button" onClick={onNext} className="btn-primary" disabled={nextDisabled}>
+            {nextLabel} <span aria-hidden="true">→</span>
           </button>
         )}
       </div>
@@ -106,6 +98,7 @@ export function WizardFooter({
   );
 }
 
+/** A section of a step: a rule, a title and its content, without a box around it. */
 export function Card({
   title,
   subtitle,
@@ -120,16 +113,12 @@ export function Card({
   action?: ReactNode;
 }) {
   return (
-    <section className={clsx("card p-6", className)}>
+    <section className={clsx("border-t border-navy-200 pb-4 pt-5", className)}>
       {(title || action) && (
-        <header className="flex items-start justify-between mb-4">
+        <header className="mb-5 flex items-start justify-between gap-4">
           <div>
-            {title && (
-              <h2 className="text-lg font-semibold text-navy-900">{title}</h2>
-            )}
-            {subtitle && (
-              <p className="text-sm text-navy-500 mt-1">{subtitle}</p>
-            )}
+            {title && <h2 className="text-xl font-medium tracking-[-0.01em] text-navy-900">{title}</h2>}
+            {subtitle && <p className="mt-1.5 max-w-2xl text-sm text-navy-600">{subtitle}</p>}
           </div>
           {action}
         </header>
@@ -144,6 +133,7 @@ export function FieldError({ message }: { message?: string }) {
   return <p className="mt-1 text-xs text-red-600">{message}</p>;
 }
 
+/** A readout: a small label in mono, the figure in the serif with digits that line up. */
 export function StatTile({
   label,
   value,
@@ -155,16 +145,18 @@ export function StatTile({
   hint?: string;
   tone?: "navy" | "accent";
 }) {
-  const valueColor = tone === "accent" ? "text-accent-700" : "text-navy-900";
   return (
-    <div className="card p-4">
-      <div className="text-xs uppercase tracking-wider text-navy-500 font-medium">
-        {label}
-      </div>
-      <div className={clsx("mt-2 text-2xl font-semibold font-mono", valueColor)}>
+    <div className="border-t border-navy-200 pt-3">
+      <div className="font-mono text-xs text-navy-500">{label}</div>
+      <div
+        className={clsx(
+          "mt-1.5 text-2xl font-medium tracking-[-0.01em] [font-variant-numeric:tabular-nums]",
+          tone === "accent" ? "text-accent-600" : "text-navy-900",
+        )}
+      >
         {value}
       </div>
-      {hint && <div className="text-xs text-navy-500 mt-1">{hint}</div>}
+      {hint && <div className="mt-1 text-xs leading-snug text-navy-500">{hint}</div>}
     </div>
   );
 }

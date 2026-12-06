@@ -17,6 +17,8 @@ import { CanvasWizard } from "./components/CanvasWizard";
 import { ResultsStep } from "./components/steps/ResultsStep";
 import { WizardProvider } from "./lib/wizardStore";
 
+const REPO_URL = "https://github.com/AndresGM7/latam-valuation-engine";
+
 const STEP_PATH: Record<number, string> = {
   1: "/welcome",
   2: "/segments",
@@ -56,38 +58,23 @@ export default function App() {
 
   return (
     <WizardProvider>
-      <div className="min-h-screen bg-navy-50/40 print:min-h-0">
-        <header className="bg-white border-b border-navy-100 print:hidden">
-          <div className="max-w-6xl mx-auto px-4 md:px-8 py-4 flex items-center justify-between">
-            <Link to="/welcome" className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-md bg-navy-900 text-white flex items-center justify-center font-semibold">
-                LV
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-navy-900 leading-tight">
-                  latam-valuation-engine
-                </div>
-                <div className="text-xs text-navy-500">
-                  CANVAS Wizard · DCF Monte Carlo
-                </div>
-              </div>
+      <div className="flex min-h-screen flex-col print:min-h-0">
+        <header className="mx-auto w-[min(1180px,100%-32px)] print:hidden">
+          <div className="flex items-baseline gap-6 border-b border-navy-100 pb-4 pt-5">
+            <Link to="/welcome" className="mr-auto text-lg font-semibold tracking-[-0.005em] no-underline hover:text-navy-900">
+              Lienzo financiero
             </Link>
-            <nav className="flex items-center gap-3 text-sm">
-              <a
-                href="http://localhost:8000/docs"
-                target="_blank"
-                rel="noreferrer"
-                className="text-navy-600 hover:text-navy-900"
-              >
-                API docs
-              </a>
-              <Link to="/review" className="btn-secondary">
-                Ir a revisión
+            <nav className="flex items-baseline gap-5 font-mono text-xs text-navy-600">
+              <Link to="/review" className="hover:text-navy-900">
+                revisión
               </Link>
+              <a href={REPO_URL} target="_blank" rel="noreferrer" className="hover:text-navy-900">
+                código ↗
+              </a>
             </nav>
           </div>
         </header>
-        <main className="max-w-6xl mx-auto px-4 md:px-8 py-8 print:p-0 print:max-w-none">
+        <main className="mx-auto w-[min(1180px,100%-32px)] flex-1 py-8 md:py-10 print:w-full print:max-w-none print:p-0">
           <Routes>
             <Route path="/" element={<Navigate to="/welcome" replace />} />
             <Route path="/welcome" element={<WizardRoute />} />
@@ -106,12 +93,19 @@ export default function App() {
             <Route path="*" element={<Navigate to="/welcome" replace />} />
           </Routes>
         </main>
-        <footer className="border-t border-navy-100 bg-white print:hidden">
-          <div className="max-w-6xl mx-auto px-4 md:px-8 py-4 text-xs text-navy-500 flex items-center justify-between">
+        <footer className="mx-auto w-[min(1180px,100%-32px)] print:hidden">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-navy-100 py-5 font-mono text-2xs text-navy-500">
+            <span>Una estimación con tus supuestos, no un avalúo.</span>
             <span>
-              Built for entrepreneurs in Latam. Methodology: Osterwalder + Bland.
+              Lienzo adaptado del Business Model Canvas de Business Model Foundry AG (Strategyzer),{" "}
+              <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer" className="underline decoration-navy-300 underline-offset-2 hover:text-navy-900">
+                CC BY-SA 3.0
+              </a>{" "}
+              ·{" "}
+              <a href={REPO_URL} target="_blank" rel="noreferrer" className="underline decoration-navy-300 underline-offset-2 hover:text-navy-900">
+                latam-valuation-engine
+              </a>
             </span>
-            <span className="font-mono">v1.0.0</span>
           </div>
         </footer>
       </div>

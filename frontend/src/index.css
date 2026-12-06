@@ -1,12 +1,47 @@
+@import "@fontsource-variable/piazzolla/wght.css";
+@import "@fontsource-variable/piazzolla/wght-italic.css";
+@import "@fontsource-variable/chivo-mono/wght.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Observatory notebook: dark paper, ivory ink, one coral accent for what matters. */
 :root {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
+  --surface: 19 20 23;
+  --n-50: 16 17 20;
+  --n-100: 42 43 40;
+  --n-200: 69 70 63;
+  --n-300: 98 96 88;
+  --n-400: 138 132 116;
+  --n-500: 160 154 140;
+  --n-600: 182 175 160;
+  --n-700: 207 200 185;
+  --n-800: 222 216 202;
+  --n-900: 236 230 216;
+  --n-950: 245 240 230;
+  --a-50: 43 24 19;
+  --a-200: 106 52 38;
+  --a-300: 140 64 45;
+  --a-500: 255 123 92;
+  --a-600: 255 143 116;
+  --a-700: 255 160 136;
+  --a-800: 255 176 156;
+  --a-900: 255 196 180;
+  --r-50: 45 18 20;
+  --r-200: 110 40 44;
+  --r-500: 236 96 96;
+  --r-600: 242 128 120;
+  --r-700: 246 152 144;
+  --bg: #0b0c0e;
+  --ink: #1a0a05;
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 html,
@@ -15,66 +50,148 @@ body,
   min-height: 100vh;
 }
 
+html,
 body {
-  margin: 0;
-  background-color: #f5f7fa;
-  color: #1f2933;
+  overflow-x: clip;
 }
 
-/* Subtle scrollbar */
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: rgb(var(--n-900));
+  font-family: theme("fontFamily.sans");
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* Static grain: breaks the flat dark fill at no CPU cost. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+a:hover {
+  color: rgb(var(--a-500));
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--a-500));
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: rgb(var(--a-500));
+  color: var(--ink);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
+::-webkit-scrollbar-track {
+  background: transparent;
+}
 ::-webkit-scrollbar-thumb {
-  background: #cbd2d9;
+  background: rgb(var(--n-200));
   border-radius: 4px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #9aa5b1;
+
+/* Every figure lines up by its digits. */
+.font-mono,
+td,
+dd {
+  font-variant-numeric: tabular-nums;
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-navy-900 text-white font-medium rounded-md hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded border-0 bg-accent-500 px-5 text-base font-semibold transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100;
+    color: var(--ink);
+  }
+  .btn-primary:hover {
+    color: var(--ink);
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white text-navy-900 font-medium rounded-md border border-navy-200 hover:bg-navy-50 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded border border-navy-200 bg-transparent px-5 text-base font-medium text-navy-900 transition-colors hover:border-navy-500 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-secondary:hover {
+    color: rgb(var(--n-900));
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-navy-700 font-medium rounded-md hover:bg-navy-100 transition-colors;
+    @apply inline-flex items-center gap-2 border-0 border-b border-navy-200 bg-transparent px-0 pb-px font-mono text-xs text-navy-600 transition-colors hover:border-accent-500 hover:text-navy-900;
   }
   .card {
-    @apply bg-white border border-navy-100 rounded-lg shadow-card;
+    @apply rounded-xl border border-navy-200 bg-navy-50;
   }
   .label {
-    @apply block text-sm font-medium text-navy-700 mb-1.5;
+    @apply mb-1.5 block font-mono text-xs text-navy-600;
   }
   .input {
-    @apply block w-full rounded-md border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder-navy-400 shadow-sm focus:border-navy-500 focus:outline-none focus:ring-1 focus:ring-navy-500 disabled:bg-navy-50;
+    @apply block w-full rounded border border-navy-200 bg-navy-50 px-3 py-2 text-sm text-navy-900 placeholder-navy-400 transition-colors focus:border-accent-500 focus:outline-none focus:ring-1 focus:ring-accent-500/40 disabled:opacity-60;
   }
   .textarea {
-    @apply block w-full rounded-md border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder-navy-400 shadow-sm focus:border-navy-500 focus:outline-none focus:ring-1 focus:ring-navy-500 resize-y min-h-[80px];
+    @apply input min-h-[80px] resize-y;
   }
   .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+    @apply inline-flex items-center rounded border px-1.5 py-px font-mono text-2xs;
   }
   .badge-navy {
-    @apply badge bg-navy-100 text-navy-800;
+    @apply badge border-navy-200 text-navy-600;
   }
   .badge-accent {
-    @apply badge bg-accent-50 text-accent-700;
+    @apply badge border-accent-500/60 text-accent-700;
+  }
+  .eyebrow {
+    @apply font-mono text-xs text-navy-500;
   }
   .section-title {
-    @apply text-2xl font-semibold text-navy-900 tracking-tight;
+    @apply text-3xl font-medium tracking-[-0.015em] text-navy-900 md:text-4xl;
   }
   .section-subtitle {
-    @apply text-base text-navy-500 mt-1;
+    @apply mt-3 max-w-2xl text-base text-navy-600;
   }
 }
 
-/* Print: the page hides everything but the canvas board (print:hidden), which fits one landscape page. */
+/* Print: a white sheet. The page hides everything but the canvas board (print:hidden), which fits one landscape page. */
 @media print {
+  :root {
+    --surface: 255 255 255;
+    --n-50: 245 247 250;
+    --n-100: 228 231 235;
+    --n-200: 203 210 217;
+    --n-300: 154 165 177;
+    --n-400: 123 135 148;
+    --n-500: 97 110 124;
+    --n-600: 82 96 109;
+    --n-700: 62 76 89;
+    --n-800: 50 63 75;
+    --n-900: 31 41 51;
+    --n-950: 12 22 31;
+    --a-50: 255 241 237;
+    --a-200: 255 205 193;
+    --a-300: 250 170 150;
+    --a-500: 214 84 52;
+    --a-600: 190 70 40;
+    --a-700: 168 58 30;
+    --a-800: 140 48 25;
+    --a-900: 110 38 20;
+    --r-50: 254 242 242;
+    --r-200: 254 202 202;
+    --r-500: 239 68 68;
+    --r-600: 220 38 38;
+    --r-700: 185 28 28;
+    --bg: #fff;
+    color-scheme: light;
+  }
+  body::before {
+    display: none;
+  }
   @page {
     size: A4 landscape;
     margin: 7mm;
@@ -99,7 +216,11 @@ body {
     break-before: page;
   }
   .print-board .board-tiles {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px 14px;
+  }
+  .print-board h2 {
+    font-size: 26px;
   }
   .print-board .board-grid {
     display: grid;
@@ -108,7 +229,8 @@ body {
   .print-board .board-block {
     order: 0;
     break-inside: avoid;
-    padding: 5px;
+    padding: 6px 8px;
+    gap: 6px;
   }
   .print-board [data-block="partners"] { grid-column: 1 / 3; grid-row: 1 / 3; }
   .print-board [data-block="activities"] { grid-column: 3 / 5; grid-row: 1; }

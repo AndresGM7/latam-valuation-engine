@@ -5,12 +5,13 @@
  * of the market the business wins and how fast it grows.
  */
 
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
 import { DemandCard } from "../planFields";
 import { Card, StepHeader, TextField, WizardFooter } from "../ui";
+import { useLiveWords } from "../../lib/livePreview";
 import { useWizard } from "../../lib/wizardStore";
 import type { StepProps } from "./WelcomeStep";
 
@@ -56,6 +57,7 @@ export function RevenueStreamsStep({ goNext, goBack }: StepProps) {
   });
 
   const arr = useFieldArray({ control, name: "streams" });
+  useLiveWords("revenue", (useWatch({ control, name: "streams" }) ?? []).map((s) => s?.name));
   const errors = formState.errors.streams;
 
   const onSubmit = handleSubmit((data) => {
@@ -76,7 +78,7 @@ export function RevenueStreamsStep({ goNext, goBack }: StepProps) {
         const err = errors?.[idx];
         const stream = field;
         return (
-          <Card key={stream.id} className="mb-4" title={`Stream ${idx + 1}`}>
+          <Card key={stream.id} className="mb-4" title={`Fuente ${idx + 1}`}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Controller
                 control={control}
@@ -87,7 +89,7 @@ export function RevenueStreamsStep({ goNext, goBack }: StepProps) {
                     value={f.value ?? ""}
                     onChange={f.onChange}
                     onBlur={f.onBlur}
-                    placeholder="Ej. Suscripción mensual Pro"
+                    placeholder="Ej. Suscripción mensual"
                     error={err?.name?.message}
                   />
                 )}

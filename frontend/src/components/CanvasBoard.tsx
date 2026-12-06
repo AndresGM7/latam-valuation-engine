@@ -18,20 +18,10 @@ import type { ReactNode } from "react";
 
 import type { PlanCheck, PlanEvaluation } from "../api/client";
 import type { ScoreTile } from "../lib/fit";
+import { BLOCK_TITLES, type BlockId } from "../lib/canvasBlocks";
 import { RELATIONSHIP_LABELS, type BusinessModel } from "../lib/wizardStore";
 import { checkMessage } from "../lib/checkMessages";
 import { decimalComma, formatNumber, money } from "../lib/format";
-
-export type BlockId =
-  | "partners"
-  | "activities"
-  | "resources"
-  | "value"
-  | "relationships"
-  | "channels"
-  | "segments"
-  | "costs"
-  | "revenue";
 
 /**
  * Block(s) each check of src/core/canvas/analysis.py concerns. An empty list
@@ -71,18 +61,6 @@ export const CHECK_TITLES: Record<string, string> = {
   first_year_sales_vs_comparable_businesses: "Ventas del año 1 y negocios comparables",
 };
 
-const BLOCK_TITLES: Record<BlockId, string> = {
-  partners: "Socios clave",
-  activities: "Actividades clave",
-  resources: "Recursos clave",
-  value: "Propuesta de valor",
-  relationships: "Relación con clientes",
-  channels: "Canales",
-  segments: "Segmentos de clientes",
-  costs: "Estructura de costos",
-  revenue: "Fuentes de ingreso",
-};
-
 // Desktop: the canvas grid (10 columns, 3 rows). Phone: one column in reading order.
 const BLOCK_PLACE: Record<BlockId, string> = {
   partners: "order-8 lg:order-none lg:col-start-1 lg:col-span-2 lg:row-start-1 lg:row-span-2",
@@ -114,8 +92,8 @@ function Badge({ check }: { check: PlanCheck }) {
       type="button"
       onClick={go}
       title={check.message}
-      className={`text-left text-[11px] leading-tight rounded px-1.5 py-0.5 border ${
-        check.level === "notice" ? "bg-amber-50 border-amber-300 text-amber-800" : "bg-navy-50 border-navy-200 text-navy-700"
+      className={`rounded-[2px] border px-1.5 py-0.5 text-left font-mono text-[10.5px] leading-tight transition-colors hover:border-navy-500 ${
+        check.level === "notice" ? "border-accent-500/70 text-accent-700" : "border-navy-200 text-navy-600"
       }`}
     >
       {check.level === "notice" ? "Atención: " : ""}
@@ -138,25 +116,25 @@ function Block({
   emptyCanvas?: string;
 }) {
   return (
-    <section data-block={id} className={`board-block border border-navy-200 rounded-lg p-3 bg-white flex flex-col gap-2 ${BLOCK_PLACE[id]}`}>
-      <h3 className="text-sm font-bold text-navy-900">{BLOCK_TITLES[id]}</h3>
+    <section data-block={id} className={`board-block flex min-w-0 flex-col gap-3 rounded-[3px] border border-navy-200 p-3.5 ${BLOCK_PLACE[id]}`}>
+      <h3 className="text-base font-medium leading-tight text-navy-900">{BLOCK_TITLES[id]}</h3>
       {canvas !== null && (
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-navy-400">En tu lienzo</p>
+          <p className="mb-1 font-mono text-[10px] text-navy-500">en tu lienzo</p>
           {canvas.length ? (
-            <ul className="text-xs text-navy-700 space-y-0.5">
+            <ul className="space-y-0.5 text-sm leading-snug text-navy-800">
               {canvas.map((n) => (
-                <li key={n} title={n} className="break-words print:line-clamp-2">— {n}</li>
+                <li key={n} title={n} className="break-words print:line-clamp-2">{n}</li>
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-navy-400 italic">{emptyCanvas}</p>
+            <p className="text-xs text-navy-400">{emptyCanvas}</p>
           )}
         </div>
       )}
       <div>
-        <p className="text-[10px] uppercase tracking-wider text-navy-400">En el plan financiero</p>
-        <dl className="text-xs text-navy-800 space-y-0.5">{plan}</dl>
+        <p className="mb-1 font-mono text-[10px] text-navy-500">en el plan</p>
+        <dl className="space-y-1 text-xs text-navy-800">{plan}</dl>
       </div>
       {checks.length > 0 && <div className="flex flex-wrap gap-1 mt-auto">{checks.map((c) => <Badge key={c.code} check={c} />)}</div>}
     </section>
@@ -165,19 +143,19 @@ function Block({
 
 function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="flex justify-between gap-2">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-navy-100 pb-1 last:border-0">
       <dt className="text-navy-500">{label}</dt>
-      <dd className="font-mono text-right">{value}</dd>
+      <dd className="ml-auto text-right text-navy-900">{value}</dd>
     </div>
   );
 }
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="border border-navy-100 rounded-lg px-3 py-2 bg-white">
-      <p className="text-[10px] uppercase tracking-wider text-navy-400">{label}</p>
-      <p className="text-base font-bold text-navy-900 font-mono">{value}</p>
-      {hint && <p className="text-[11px] text-navy-500 leading-tight">{hint}</p>}
+    <div className="border-t border-navy-200 pt-2.5">
+      <p className="font-mono text-[10.5px] text-navy-500">{label}</p>
+      <p className="mt-1 text-xl font-medium leading-tight tracking-[-0.01em] text-navy-900 [font-variant-numeric:tabular-nums]">{value}</p>
+      {hint && <p className="mt-1 text-[11.5px] leading-snug text-navy-500">{hint}</p>}
     </div>
   );
 }
@@ -187,6 +165,8 @@ const FIT_LABELS: Record<string, string> = {
   product_market: "Producto-mercado",
   business_model: "Modelo de negocio",
 };
+
+export type { BlockId };
 
 export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model: BusinessModel; fits: ScoreTile[] }) {
   const a = model.plan;
@@ -207,11 +187,11 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
   const range = (d: [number, number]) => (d[0] === d[1] ? `${d[0]} días` : `${d[0]} a ${d[1]} días`);
 
   return (
-    <div className="print-board space-y-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+    <div className="print-board space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-navy-900">Lienzo financiero de {plan.business_name}</h2>
-          <p className="text-xs text-navy-500">
+          <h2 className="text-3xl font-medium tracking-[-0.015em] text-navy-900 md:text-4xl">Lienzo financiero de {plan.business_name}</h2>
+          <p className="mt-2 font-mono text-xs text-navy-500">
             {plan.country} · {cur} nominales · año 1 = {plan.assumptions.first_year} · horizonte de {n} años
           </p>
         </div>
@@ -220,7 +200,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
         </button>
       </div>
 
-      <div className="board-tiles grid grid-cols-2 lg:grid-cols-4 gap-2">
+      <div className="board-tiles grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
         <Tile label="Valor presente neto" value={`${money(m.net_present_value)} ${cur}`} hint={`Del proyecto, al costo de capital de ${ratioPct(m.wacc, 2)}`} />
         <Tile label="Para los dueños" value={`${money(m.owners_net_present_value)} ${cur}`} hint="A su retorno exigido" />
         <Tile
@@ -249,14 +229,14 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
 
       {wholePlan.length > 0 && (
         <div className="flex flex-wrap items-center gap-1">
-          <span className="text-[11px] text-navy-500">Sobre el plan completo:</span>
+          <span className="mr-1 font-mono text-[10.5px] text-navy-500">sobre el plan completo</span>
           {wholePlan.map((c) => (
             <Badge key={c.code} check={c} />
           ))}
         </div>
       )}
 
-      <div className="board-grid flex flex-col gap-2 lg:grid lg:grid-cols-10 lg:auto-rows-auto">
+      <div className="board-grid flex flex-col gap-1.5 lg:grid lg:auto-rows-auto lg:grid-cols-10">
         <Block
           id="segments"
           canvas={names(model.customer_segments.map((s) => s.name))}
@@ -264,7 +244,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
           plan={
             <>
               <Row label="Tamaño del segmento" value={money(a.segment_size)} />
-              <p className="text-[11px] text-navy-500 break-words print:line-clamp-3">Fuente: {a.segment_source}</p>
+              <p className="text-[11px] leading-snug text-navy-500 break-words print:line-clamp-3">Fuente: {a.segment_source}</p>
             </>
           }
         />
@@ -279,7 +259,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
               <Row label="Compras por cliente al año" value={num(a.purchases_per_customer_per_year)} />
               <Row label="Contribución por unidad" value={`${money(m.unit_margin_year1)} ${cur}`} />
               {priceRow && <Row label={`VPN si el precio varía ${decimalComma(priceRow.low)} / ${decimalComma(priceRow.high)}`} value={`${money(priceRow.npv_low)} a ${money(priceRow.npv_high)}`} />}
-              <p className="text-[11px] text-navy-500">Precio del año 1; la contribución descuenta costo variable y distribución.</p>
+              <p className="text-[11px] leading-snug text-navy-500">Precio del año 1; la contribución descuenta costo variable y distribución.</p>
             </>
           }
         />
@@ -321,7 +301,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
               {penetrationRow && (
                 <Row label={`VPN si la penetración es ${decimalComma(penetrationRow.low)} / ${decimalComma(penetrationRow.high)}`} value={`${money(penetrationRow.npv_low)} a ${money(penetrationRow.npv_high)}`} />
               )}
-              <p className="text-[11px] text-navy-500">Caso central; los ingresos son del negocio completo.</p>
+              <p className="text-[11px] leading-snug text-navy-500">Caso central; los ingresos son del negocio completo.</p>
             </>
           }
         />
@@ -339,7 +319,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
                   value={`${money(m.payroll_year1[area] ?? 0)} ${cur}`}
                 />
               ))}
-              <p className="text-[11px] text-navy-500">Nómina del año 1 con cargas del empleador; entre paréntesis, personas.</p>
+              <p className="text-[11px] leading-snug text-navy-500">Nómina del año 1 con cargas del empleador; entre paréntesis, personas.</p>
             </>
           }
         />
@@ -379,7 +359,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
               />
               <Row label="Unidades del caso central (año 1)" value={money(m.units_year1)} />
               <Row label={`Margen operativo del año ${n}`} value={ratioPct(m.operating_margin_last_year)} />
-              <p className="text-[11px] text-navy-500">
+              <p className="text-[11px] leading-snug text-navy-500">
                 Resulta de los bloques de arriba y de los datos del país: costos fijos con nómina y depreciación.
               </p>
             </>
@@ -387,11 +367,11 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
         />
       </div>
 
-      <p className="text-[11px] text-amber-900">
+      <p className="text-[11.5px] text-accent-700">
         Estimación indicativa construida con los supuestos del emprendedor. No es un avalúo ni una opinión de valor, y no
         sirve para fines judiciales, tributarios, contables ni de garantía.
       </p>
-      <p className="text-[11px] text-navy-500">
+      <p className="text-[11.5px] text-navy-500">
         Los montos son del plan completo: no se reparten entre los nombres del lienzo. Las etiquetas son chequeos, no
         veredictos; su detalle y su fuente están en la página de resultados y, al imprimir, en la hoja siguiente. Lienzo
         adaptado del Business Model Canvas de Business Model Foundry AG (Strategyzer), licencia{" "}
@@ -400,7 +380,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
 
       {allChecks.length > 0 && (
         <div className="hidden print:block print-checks">
-          <h3 className="text-sm font-bold text-navy-900 mb-2">Chequeos del plan</h3>
+          <h3 className="mb-2 text-base font-medium text-navy-900">Chequeos del plan</h3>
           <ol className="space-y-1.5 text-[11px] text-navy-800">
             {allChecks.map((c) => (
               <li key={c.code}>

@@ -8,7 +8,7 @@
  */
 
 import { useState } from "react";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { clsx } from "clsx";
@@ -22,6 +22,7 @@ import {
   WizardFooter,
 } from "../ui";
 import { MarketSizeCard } from "../planFields";
+import { useLiveWords } from "../../lib/livePreview";
 import { useWizard } from "../../lib/wizardStore";
 import type { StepProps } from "./WelcomeStep";
 
@@ -105,6 +106,7 @@ export function CustomerSegmentsStep({ goNext, goBack }: StepProps) {
   });
 
   const segmentArr = useFieldArray({ control, name: "segments" });
+  useLiveWords("segments", (useWatch({ control, name: "segments" }) ?? []).map((s) => s?.name));
   const segCount = watch("segments").length;
 
   const onSubmit = handleSubmit((data) => {
@@ -131,8 +133,8 @@ export function CustomerSegmentsStep({ goNext, goBack }: StepProps) {
       <StepHeader
         step={2}
         total={11}
-        title="Segmentos de cliente"
-        subtitle="Hasta 3 segmentos (Seth Godin: smallest viable audience). Para cada uno, identifica los trabajos que intentan hacer, sus pains y sus gains."
+        title="Segmentos de clientes"
+        subtitle="Hasta tres segmentos: empieza por el grupo más pequeño al que puedes servir muy bien. Para cada uno, anota lo que intenta lograr, lo que le molesta y lo que espera ganar."
       />
 
       {segmentArr.fields.map((field, sIdx) => (
@@ -260,11 +262,11 @@ function SegmentCard({
                 onChange={field.onChange}
                 onBlur={field.onBlur}
               >
-                <option value="mass_market">Mass market</option>
+                <option value="mass_market">Mercado masivo</option>
                 <option value="niche">Nicho</option>
                 <option value="segmented">Segmentado</option>
                 <option value="diversified">Diversificado</option>
-                <option value="multi_sided">Multi-sided</option>
+                <option value="multi_sided">Plataforma de varios lados</option>
               </select>
             )}
           />
@@ -273,8 +275,8 @@ function SegmentCard({
 
       {/* JOBS */}
       <SubBlock
-        title="Customer Jobs"
-        subtitle="¿Qué intentan lograr? (functional / social / emotional)"
+        title="Lo que intenta lograr"
+        subtitle="Tareas prácticas, cómo quiere que lo vean y cómo quiere sentirse."
         items={jobs.fields}
         onAdd={() => jobs.append(emptyJob)}
         renderItem={(_j, jIdx) => {
@@ -315,9 +317,9 @@ function SegmentCard({
                       onChange={field.onChange}
                       onBlur={field.onBlur}
                     >
-                      <option value="functional">Functional</option>
+                      <option value="functional">Práctico</option>
                       <option value="social">Social</option>
-                      <option value="emotional">Emotional</option>
+                      <option value="emotional">Emocional</option>
                     </select>
                   )}
                 />
@@ -365,8 +367,8 @@ function SegmentCard({
 
       {/* PAINS */}
       <SubBlock
-        title="Pains"
-        subtitle="Frustraciones, obstáculos, riesgos (severity x frequency)"
+        title="Lo que le molesta"
+        subtitle="Frustraciones, obstáculos y riesgos; la gravedad indica cuánto le pesa."
         items={pains.fields}
         onAdd={() => pains.append(emptyPain)}
         renderItem={(_p, pIdx) => {
@@ -438,8 +440,8 @@ function SegmentCard({
 
       {/* GAINS */}
       <SubBlock
-        title="Gains"
-        subtitle="Beneficios / outcomes que el cliente desea"
+        title="Lo que espera ganar"
+        subtitle="Beneficios y resultados que el cliente busca."
         items={gains.fields}
         onAdd={() => gains.append(emptyGain)}
         renderItem={(_g, gIdx) => {
@@ -493,10 +495,10 @@ function SegmentCard({
                       onChange={field.onChange}
                       onBlur={field.onBlur}
                     >
-                      <option value="required">Required</option>
-                      <option value="expected">Expected</option>
-                      <option value="desired">Desired</option>
-                      <option value="unexpected">Unexpected</option>
+                      <option value="required">Imprescindible</option>
+                      <option value="expected">Esperado</option>
+                      <option value="desired">Deseado</option>
+                      <option value="unexpected">Inesperado</option>
                     </select>
                   )}
                 />
@@ -535,7 +537,7 @@ function SubBlock<T>({
     <div className="mt-6 pt-6 border-t border-navy-100">
       <div className="flex items-start justify-between mb-3">
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-navy-700">
+          <h3 className="text-base font-medium text-navy-900">
             {title}
           </h3>
           <p className="text-xs text-navy-500">{subtitle}</p>
@@ -550,8 +552,8 @@ function SubBlock<T>({
       </div>
       <div className="space-y-3">
         {items.length === 0 && (
-          <p className="text-xs text-navy-400 italic">
-            Aún no has agregado ninguno. Clic en "+ Agregar".
+          <p className="text-xs text-navy-400">
+            Todavía nada anotado.
           </p>
         )}
         {items.map((item, idx) => (
