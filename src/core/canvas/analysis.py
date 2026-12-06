@@ -379,11 +379,17 @@ def _sensitivity(q: Questionnaire, pack: CountryPack) -> list[Sensitivity]:
     return sorted(rows, key=lambda r: r.swing, reverse=True)
 
 
+def _cite(*parts: str | None) -> str:
+    """The parts of a citation that are stated, joined by commas (an assumption may have no locator or date)."""
+    return ", ".join(part for part in parts if part)
+
+
 def _reference(datum: Datum) -> str | None:
     if datum.source is None:
         return datum.note
     source = load_sources()[datum.source]
-    text = f"{source.title}, {source.publisher}, {datum.locator} (as of {datum.as_of}). {source.url}"
+    as_of = f" (as of {datum.as_of})" if datum.as_of else ""
+    text = f"{_cite(source.title, source.publisher, datum.locator)}{as_of}. {source.url}"
     return f"{text} Note: {datum.note}" if datum.note else text
 
 
@@ -581,7 +587,7 @@ def _ledger(q: Questionnaire, pack: CountryPack, a: Assumptions) -> list[LedgerE
         source = load_sources()[datum.source] if datum.source else None
         return LedgerEntry(
             name, used, datum.unit, datum.kind,
-            f"{source.title}, {datum.locator}. {source.url}" if source else None,
+            f"{_cite(source.title, datum.locator)}. {source.url}" if source else None,
             str(datum.as_of) if datum.as_of else None,
             datum.note,
         )
@@ -618,7 +624,7 @@ def _ledger(q: Questionnaire, pack: CountryPack, a: Assumptions) -> list[LedgerE
         source = load_sources()[rule.source] if rule.source else None
         rows.append(LedgerEntry(
             "tax_loss_carryforward", float(rule.years or 0), f"years (0 = no limit); {rule.describe()}", rule.kind,
-            f"{source.title}, {rule.locator}. {source.url}" if source else None,
+            f"{_cite(source.title, rule.locator)}. {source.url}" if source else None,
             str(rule.as_of) if rule.as_of else None,
             rule.note,
         ))

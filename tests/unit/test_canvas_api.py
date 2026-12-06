@@ -111,3 +111,23 @@ class TestCountryRoutes:
 
     def test_unknown_country_is_a_404(self):
         assert CLIENT.get("/api/v1/canvas/countries/zz").status_code == 404
+
+
+@pytest.mark.parametrize("country", ["AR", "BR", "CL", "CO", "MX", "PE"])
+def test_plan_citations_without_locator_omit_it_instead_of_printing_none(country):
+    # An assumption may cite a source with no locator or date; the citation must not print Python's None.
+    body = {k: v for k, v in EXAMPLE.items() if k != "reference_sector"} | {"country": country}
+    response = post(body, iterations=0)
+    assert response.status_code == 200
+    plan = response.json()
+    texts = [row["source"] for row in plan["ledger"]] + [check["reference"] for check in plan["checks"]]
+    assert texts and all("None" not in text for text in texts if text)
+
+
+def test_health_reports_the_version_declared_in_pyproject():
+    import tomllib
+
+    pyproject = tomllib.loads((Path(__file__).resolve().parents[2] / "pyproject.toml").read_text(encoding="utf-8"))
+    response = CLIENT.get("/api/v1/health")
+    assert response.status_code == 200
+    assert response.json()["version"] == pyproject["project"]["version"]

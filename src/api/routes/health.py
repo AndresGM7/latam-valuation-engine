@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from src.api.schemas import HealthResponse
 
@@ -10,5 +10,5 @@ router = APIRouter(prefix="/api/v1", tags=["health"])
 
 
 @router.get("/health", response_model=HealthResponse, summary="Service liveness probe")
-def health() -> HealthResponse:
-    return HealthResponse(status="ok", version="0.1.0", service="latam-valuation-engine")
+def health(request: Request) -> HealthResponse:
+    return HealthResponse(status="ok", version=request.app.version, service="latam-valuation-engine")

@@ -11,6 +11,7 @@ OpenAPI docs:
 from __future__ import annotations
 
 import logging
+from importlib import metadata
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,7 +29,7 @@ app = FastAPI(
         "DCF + Monte Carlo + country-specific WACC for Colombia and Argentina. "
         "Country risk premiums are explicit, dated inputs."
     ),
-    version="0.3.0",
+    version=metadata.version("latam-valuation-engine"),
     contact={
         "name": "Andres Giraldo",
         "url": "https://github.com/AndresGM7/latam-valuation-engine",
