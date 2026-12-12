@@ -3,7 +3,7 @@
 country: PE
 name: Peru
 currency: PEN
-reviewed: 2026-11-30
+reviewed: 2026-12-12
 
 minimum_wage_monthly:
   value: 1230
@@ -47,12 +47,12 @@ expected_inflation_path:
     note: "Twelve months ahead of October 2026, used for calendar year 2027. The source does not say whether it is a median."
 
 latest_inflation:
-  value: 0.0525
+  value: 0.0627
   unit: ratio per year
   kind: fact
   source: pe_bcrp_ipc
-  locator: 'October 2026, metropolitan Lima'
-  as_of: 2026-10-31
+  locator: 'November 2026, metropolitan Lima'
+  as_of: 2026-11-30
 
 employer_cost_factor:
   value: 1.3547
@@ -113,16 +113,16 @@ tax_loss_carryforward:
   note: "System b), which the taxpayer may choose instead, has no time limit but offsets only 50% of each year's net income. Not indexed."
 
 small_business_lending_rate:
-  value: 0.1924
+  value: 0.1923
   unit: ratio per year, effective
   kind: fact
   source: pe_bcrp_tasas_mype
-  locator: 'Banks, small and micro firms, loans of more than 360 days, October 2026'
-  as_of: 2026-10-31
+  locator: 'Banks, small and micro firms, loans of more than 360 days, November 2026'
+  as_of: 2026-11-30
   note: >-
-    The lowest of four published averages for small and micro firms in soles: banks up to 360 days
-    51.68%, banks over 360 days 19.24%, municipal savings banks up to 360 days 33.88% and over 360 days
-    24.05%.
+    The lowest of the published averages for small and micro firms in soles: banks up to 360 days
+    50.74% and over 360 days 19.23% in November. The municipal savings banks had no November figure;
+    in October they were 33.88% up to 360 days and 24.05% over 360 days.
 
 notes:
   - "No official figure for the survival of new firms by age was found: the statistics office publishes quarterly entries and exits only."

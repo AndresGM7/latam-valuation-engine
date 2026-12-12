@@ -138,14 +138,14 @@ one file.
 <!-- BEGIN GENERATED: country-defaults -->
 | Country | Currency | Minimum wage, month | Corporate tax | Tax losses carried forward | Expected inflation by year, then long run | Latest inflation | Employer cost factor | Lives: buildings / machinery / furniture / vehicles / computers | Small-business loan rate | New firms alive at 5 years |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Argentina | ARS | 398,800 | 25.0% | 5 years, indexed | 2026: 30.4%; 2027: 21.9%; 2028: 15.3%; then 15.3% (a) | 33.10% (Oct 2026) | 1.3433 (a) | 50 / 10 (a) / 10 (a) / 5 (a) / 3 (a) | n/a | no official figure found |
-| Brazil | BRL | 1,621 | 34.0% (a) | no time limit, up to 30% of each year's profit | 2026: 5.2%; 2027: 5.2%; 2028: 4.0%; 2029: 4.0%; 2030: 3.9%; then 3.9% (a) | 4.63% (Oct 2026) | 1.4611 (a) | 25 / 10 / 10 / 5 / 5 | n/a | 37.3% |
-| Chile | CLP | 553,553 | 27.0%; 2026: 27.0%; 2027: 25.5%; 2028: 24.0%; 2029: 23.0% | no time limit, indexed | 2026: 4.6%; 2027: 3.2%; 2028: 3.0%; then 3.0% | 4.50% (Oct 2026) | 1.0680 (a) | 50 / 15 / 7 / 7 / 6 | n/a | 49.4% |
-| Colombia | COP | 1,750,905 | 35.0% | 12 years | 3.0% | 6.30% (Oct 2026) | 1.3301 (a) | 45 / 10 / 10 / 10 / 5 | 22.58% | 33.5% |
-| Mexico | MXN | 9,577.22 | 30.0% | 10 years, indexed | 2026: 3.9%; 2027: 3.9%; 2028: 3.8%; then 3.7% | 3.75% (Oct 2026) | 1.2924 (a) | 20 / 10 / 10 / 4 / 3.33 | n/a | 35.7% |
-| Peru | PEN | 1,230 | 29.5% | 4 years | 2027: 3.0%; then 3.0% (a) | 5.25% (Oct 2026) | 1.3547 (a) | 20 / 10 / 10 / 5 / 4 | 19.24% | no official figure found |
+| Argentina | ARS | 406,400 | 25.0% | 5 years, indexed | 2026: 31.1%; 2027: 23.2%; 2028: 17.1%; then 17.1% (a) | 33.10% (Oct 2026) | 1.3433 (a) | 50 / 10 (a) / 10 (a) / 5 (a) / 3 (a) | n/a | no official figure found |
+| Brazil | BRL | 1,621 | 34.0% (a) | no time limit, up to 30% of each year's profit | 2026: 5.2%; 2027: 5.3%; 2028: 4.0%; 2029: 4.0%; 2030: 4.0%; then 4.0% (a) | 4.82% (Nov 2026) | 1.4611 (a) | 25 / 10 / 10 / 5 / 5 | n/a | 37.3% |
+| Chile | CLP | 553,553 | 27.0%; 2026: 27.0%; 2027: 25.5%; 2028: 24.0%; 2029: 23.0% | no time limit, indexed | 2026: 4.6%; 2027: 3.2%; 2028: 3.0%; then 3.0% | 4.80% (Nov 2026) | 1.0680 (a) | 50 / 15 / 7 / 7 / 6 | n/a | 49.4% |
+| Colombia | COP | 1,750,905 | 35.0% | 12 years | 3.0% | 6.62% (Nov 2026) | 1.3301 (a) | 45 / 10 / 10 / 10 / 5 | 22.58% | 33.5% |
+| Mexico | MXN | 9,577.22 | 30.0% | 10 years, indexed | 2026: 4.0%; 2027: 3.9%; 2028: 3.8%; then 3.8% | 3.88% (Nov 2026) | 1.2924 (a) | 20 / 10 / 10 / 4 / 3.33 | n/a | 35.7% |
+| Peru | PEN | 1,230 | 29.5% | 4 years | 2027: 3.0%; then 3.0% (a) | 6.27% (Nov 2026) | 1.3547 (a) | 20 / 10 / 10 / 5 / 4 | 19.23% | no official figure found |
 
-(a) marks an assumption: a figure built or chosen by this project, with its reasoning in the country file. Everything else is a fact with source, locator and date in `data/countries/` and `data/sources/sources.yaml`. Country files reviewed on 2026-11-30.
+(a) marks an assumption: a figure built or chosen by this project, with its reasoning in the country file. Everything else is a fact with source, locator and date in `data/countries/` and `data/sources/sources.yaml`. Country files reviewed on 2026-12-12.
 <!-- END GENERATED: country-defaults -->
 
 How to read these defaults:
@@ -248,7 +248,7 @@ Amounts in COP, nominal. Engine output for the answers in `examples/questionnair
 <!-- BEGIN GENERATED: example-checks -->
 | Level | Check | Reference |
 |---|---|---|
-| context | Prices and costs are indexed at 3.0% a year. The latest twelve-month inflation in Colombia is 6.3%. | Boletín técnico, Índice de Precios al Consumidor, octubre de 2026, DANE, Summary: twelve-month change of the consumer price index (as of 2026-10-31). https://www.dane.gov.co/files/operaciones/IPC/oct2026/bol-IPC-oct2026.pdf |
+| context | Prices and costs are indexed at 3.0% a year. The latest twelve-month inflation in Colombia is 6.6%. | Boletín técnico, Índice de Precios al Consumidor, noviembre de 2026, DANE, Summary: twelve-month change of the consumer price index, November 2026 (as of 2026-11-30). https://www.dane.gov.co/files/operaciones/IPC/nov2026/bol-IPC-nov2026.pdf |
 | context | The owners' required return (30.0%) is at or above the cost of equity of a diversified investor in Colombia (12.7% in COP, from unlevered beta 0.63 of 'Restaurant/Dining' and 3.0% average expected inflation). An owner whose wealth is concentrated in the business usually requires more. | Damodaran country risk premiums and industry betas, January 2026 edition (see THIRD_PARTY.md). |
 | context | The loan rate (32.0%) is at or above the published reference for small-business credit (22.6%). | Certificación del Interés Bancario Corriente, vigencia 1 a 30 de noviembre de 2026 (Resolución 1707 de 2026), Superintendencia Financiera de Colombia, Line "Crédito productivo rural" (as of 2026-11-01). https://www.superfinanciera.gov.co/publicaciones/10116308/superfinanciera-certifica-el-interes-bancario-corriente/ Note: Interés Bancario Corriente certified for 1 to 30 November 2026; it is replaced every month. This is the lowest of the productive-credit lines certified: larger productive credit 28.23%, urban productive credit 39.91% and urban popular productive credit 58.96%. A loan rate under it is below every one of them. |
 | context | Covering the first-year fixed costs takes 17,790 units; the central case sells 19,610 in year 1 (54.5 per day over 360 days). |  |

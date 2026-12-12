@@ -3,7 +3,7 @@
 country: CO
 name: Colombia
 currency: COP
-reviewed: 2026-11-30
+reviewed: 2026-12-12
 
 minimum_wage_monthly:
   value: 1750905
@@ -43,12 +43,12 @@ expected_inflation:
     the near years are probably understated. Override it in the questionnaire if you have the survey.
 
 latest_inflation:
-  value: 0.063
+  value: 0.0662
   unit: ratio per year
   kind: fact
-  source: co_dane_ipc_oct2026
-  locator: 'Summary: twelve-month change of the consumer price index'
-  as_of: 2026-10-31
+  source: co_dane_ipc_nov2026
+  locator: 'Summary: twelve-month change of the consumer price index, November 2026'
+  as_of: 2026-11-30
 
 employer_cost_factor:
   value: 1.3301

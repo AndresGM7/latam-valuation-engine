@@ -74,6 +74,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Country files refreshed on 2026-12-12 against the primary sources, each
+  figure re-read the same day: Argentina (REM of November: 2026-2028 and the
+  long-run rate; minimum wage of 1 December), Brazil (Focus of 4 December;
+  IPCA of November), Chile (CPI of November), Colombia (CPI of November),
+  Mexico (Banxico survey of November; INPC of November; note on the decree of
+  13 November 2026) and Peru (CPI and small-business loan rate of November).
+  Every figure is cited with its table, date and respondents. Nothing
+  newer than the review date is used.
 - The wizard's look: a dark page with ivory text and one coral accent,
   Piazzolla and Chivo Mono served from the build (no request to Google
   Fonts), sections separated by rules instead of nested cards, figures in

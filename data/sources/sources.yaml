@@ -152,12 +152,12 @@ co_inflation_target_2026:
   retrieved: 2026-11-30
   redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
 
-co_dane_ipc_oct2026:
-  title: "Boletín técnico, Índice de Precios al Consumidor, octubre de 2026"
+co_dane_ipc_nov2026:
+  title: "Boletín técnico, Índice de Precios al Consumidor, noviembre de 2026"
   publisher: "DANE"
-  url: "https://www.dane.gov.co/files/operaciones/IPC/oct2026/bol-IPC-oct2026.pdf"
-  published: "2026-11"
-  retrieved: 2026-11-30
+  url: "https://www.dane.gov.co/files/operaciones/IPC/nov2026/bol-IPC-nov2026.pdf"
+  published: "2026-12-07"
+  retrieved: 2026-12-12
   redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
 
 co_sfc_ibc_nov2026:
@@ -220,7 +220,7 @@ mx_banxico_cp151:
   title: "Cuadro CP151, inflación anual (source: INEGI)"
   publisher: "Banco de México, Sistema de Información Económica"
   url: "https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?sector=8&accion=consultarCuadro&idCuadro=CP151&locale=es"
-  retrieved: 2026-11-30
+  retrieved: 2026-12-12
   redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
 
 mx_banxico_informe_pymes_2025:
@@ -312,12 +312,12 @@ cl_ley_21850:
   retrieved: 2026-11-30
   redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
 
-cl_ine_ipc_oct2026:
-  title: "Boletín Índice de Precios al Consumidor, octubre de 2026"
+cl_ine_ipc_nov2026:
+  title: "Boletín Índice de Precios al Consumidor, noviembre de 2026"
   publisher: "Instituto Nacional de Estadísticas (INE)"
-  url: "https://www.ine.gob.cl/docs/default-source/%C3%ADndice-de-precios-al-consumidor/boletines/espa%C3%B1ol/2026/boletin-%C3%ADndice-de-precios-al-consumidor-octubre-2026.pdf?sfvrsn=ac421cd8_4"
-  published: "2026-11"
-  retrieved: 2026-11-30
+  url: "https://www.ine.gob.cl/docs/default-source/%C3%ADndice-de-precios-al-consumidor/boletines/espa%C3%B1ol/2026/boletin-%C3%ADndice-de-precios-al-consumidor-noviembre-2026.pdf"
+  published: "2026-12-07"
+  retrieved: 2026-12-12
   redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
 
 cl_cmf_interes_corriente_nov2026:
@@ -378,15 +378,15 @@ pe_mef_presupuesto_2027:
 pe_bcrp_ipc:
   title: "Serie PN01273PM, índice de precios al consumidor de Lima Metropolitana, variación porcentual a 12 meses"
   publisher: "Banco Central de Reserva del Perú"
-  url: "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01273PM/json/2026-6/2026-11"
-  retrieved: 2026-11-30
+  url: "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01273PM/json/2026-6/2026-12"
+  retrieved: 2026-12-12
   redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
 
 pe_bcrp_tasas_mype:
   title: "Tasas de interés activas promedio por modalidad, pequeña y microempresa, moneda nacional (series PN07843NM, PN07844NM, PN07861NM, PN07862NM)"
   publisher: "Banco Central de Reserva del Perú (source: SBS)"
-  url: "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN07843NM-PN07844NM-PN07861NM-PN07862NM/json/2026-8/2026-10"
-  retrieved: 2026-11-30
+  url: "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN07843NM-PN07844NM-PN07861NM-PN07862NM/json/2026-8/2026-12"
+  retrieved: 2026-12-12
   redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
 
 pe_reglamento_renta_art22:
@@ -433,7 +433,7 @@ br_ibge_ipca:
   title: "IPCA, variação acumulada em 12 meses (tabela 7060, variável 2265)"
   publisher: "IBGE"
   url: "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/-3/variaveis/2265?localidades=N1[all]&classificacao=315[7169]"
-  retrieved: 2026-11-30
+  retrieved: 2026-12-12
   redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
 
 br_bcb_sgs_29975:
@@ -476,13 +476,13 @@ br_ibge_pac_2023:
   retrieved: 2026-11-30
   redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
 
-ar_bcra_rem_2026_10:
-  title: "Relevamiento de Expectativas de Mercado (REM), October 2026, results tables"
+ar_bcra_rem_2026_11:
+  title: "Relevamiento de Expectativas de Mercado (REM), November 2026, results tables"
   publisher: "Banco Central de la República Argentina"
-  url: "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-tablas-2026-10.xlsx"
-  identifier: "Survey of 28-30 October 2026, 45 participants; report https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-2026-10.pdf"
-  published: "2026-11-05"
-  retrieved: 2026-11-30
+  url: "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-tablas-2026-11.xlsx"
+  identifier: "Survey of 26-30 November 2026, 45 participants; report https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-2026-11.pdf"
+  published: "2026-12-04"
+  retrieved: 2026-12-12
   redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
 
 co_et_art147:
@@ -516,21 +516,21 @@ br_lei_9065:
   retrieved: 2026-11-30
   redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
 
-br_bcb_focus_2026_11_27:
+br_bcb_focus_2026_12_04:
   title: "Focus survey of market expectations, IPCA by calendar year (ExpectativasMercadoAnuais)"
   publisher: "Banco Central do Brasil, Olinda open-data API"
-  url: "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$filter=Indicador%20eq%20'IPCA'%20and%20Data%20eq%20'2026-11-27'%20and%20baseCalculo%20eq%200&$format=json"
-  identifier: "Data 2026-11-27, baseCalculo 0; median of 118 to 147 respondents depending on the year"
-  published: "2026-11-27"
-  retrieved: 2026-11-30
+  url: "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$filter=Indicador%20eq%20'IPCA'%20and%20Data%20eq%20'2026-12-04'%20and%20baseCalculo%20eq%200&$format=json"
+  identifier: "Data 2026-12-04, baseCalculo 0; median of 115 to 143 respondents depending on the year"
+  published: "2026-12-04"
+  retrieved: 2026-12-12
   redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
 
-mx_banxico_encuesta_2026_10:
-  title: "Encuesta sobre las Expectativas de los Especialistas en Economía del Sector Privado: octubre de 2026"
+mx_banxico_encuesta_2026_11:
+  title: "Encuesta sobre las Expectativas de los Especialistas en Economía del Sector Privado: noviembre de 2026"
   publisher: "Banco de México"
-  url: "https://www.banxico.org.mx/publicaciones-y-prensa/encuestas-sobre-las-expectativas-de-los-especialis/%7BD4B6ED49-140C-AE4A-7D64-3CA5B1974667%7D.pdf"
-  published: "2026-11-03"
-  retrieved: 2026-11-30
+  url: "https://www.banxico.org.mx/publicaciones-y-prensa/encuestas-sobre-las-expectativas-de-los-especialis/%7BB513CE17-CDAB-AF7A-F415-24AE1870D2FA%7D.pdf"
+  published: "2026-12-01"
+  retrieved: 2026-12-12
   redistribution: "Official statistics. Individual figures are quoted with attribution; the publication is not redistributed."
 
 cl_bcch_eee_2026_11:

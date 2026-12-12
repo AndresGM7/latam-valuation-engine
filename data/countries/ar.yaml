@@ -3,16 +3,16 @@
 country: AR
 name: Argentina
 currency: ARS
-reviewed: 2026-11-30
+reviewed: 2026-12-12
 
 minimum_wage_monthly:
-  value: 398800
+  value: 406400
   unit: ARS/month
   kind: fact
   source: ar_smvm_2026
-  locator: 'Amount in force from 1 November 2026 ("a partir del 1/11/2026")'
-  as_of: 2026-11-01
-  note: "It changes every month: ARS 406,400 from 1 December 2026, and nothing is set after that."
+  locator: 'Amount in force from 1 December 2026 ("a partir del 1/12/2026")'
+  as_of: 2026-12-01
+  note: "It changes every month: ARS 398,800 in November 2026, and nothing is set after December."
 
 corporate_tax_rate:
   value: 0.25
@@ -27,10 +27,10 @@ corporate_tax_rate:
     override this rate. Individuals may use the Monotributo regime; not modelled.
 
 expected_inflation:
-  value: 0.1534
+  value: 0.1705
   unit: ratio per year
   kind: assumption
-  source: ar_bcra_rem_2026_10
+  source: ar_bcra_rem_2026_11
   note: >-
     Long-run rate, used after 2028 and for growth after the horizon. Argentina has no inflation target and
     no survey or official source publishes a market expectation beyond 2028, so the last market median
@@ -40,27 +40,27 @@ expected_inflation:
 
 expected_inflation_path:
   2026:
-    value: 0.3036
+    value: 0.3108
     unit: ratio per year, December on December
     kind: fact
-    source: ar_bcra_rem_2026_10
+    source: ar_bcra_rem_2026_11
     locator: 'Sheet "Cuadros de resultados", row "2026", reference "var. % i.a.; dic-26", median (D16)'
-    as_of: 2026-10-30
-    note: "Median of 45 forecasters surveyed on 28-30 October, before October CPI was published (2.2% a month against 1.8% expected)."
+    as_of: 2026-11-30
+    note: "Median of 45 forecasters surveyed on 26-30 November, before November CPI was published (the survey median for November is 1.8% a month)."
   2027:
-    value: 0.219
+    value: 0.2321
     unit: ratio per year, December on December
     kind: fact
-    source: ar_bcra_rem_2026_10
+    source: ar_bcra_rem_2026_11
     locator: 'Sheet "Cuadros de resultados", row "2027", reference "var. % i.a.; dic-27", median (D17)'
-    as_of: 2026-10-30
+    as_of: 2026-11-30
   2028:
-    value: 0.1534
+    value: 0.1705
     unit: ratio per year, December on December
     kind: fact
-    source: ar_bcra_rem_2026_10
+    source: ar_bcra_rem_2026_11
     locator: 'Sheet "Cuadros de resultados", row "2028", reference "var. % i.a.; dic-28", median (D18)'
-    as_of: 2026-10-30
+    as_of: 2026-11-30
 
 latest_inflation:
   value: 0.331
@@ -125,8 +125,8 @@ tax_loss_carryforward:
 
 notes:
   - >-
-    No loan-rate reference is included. The central bank publishes 30.78% for fixed-rate notes to small and
-    medium firms in October 2026 (variable 1929), but as a nominal annual rate, while the questionnaire asks
+    No loan-rate reference is included. The central bank publishes 31.04% for fixed-rate notes to small and
+    medium firms in November 2026 (variable 1929), but as a nominal annual rate, while the questionnaire asks
     for an effective annual rate and the source does not state the compounding.
   - "No official figure for the survival of new firms by age was found."
   - "The tax authority publishes sales by sector for companies only; the mean is dominated by large firms, so no sales reference is included."

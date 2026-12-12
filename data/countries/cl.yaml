@@ -3,7 +3,7 @@
 country: CL
 name: Chile
 currency: CLP
-reviewed: 2026-11-30
+reviewed: 2026-12-12
 
 minimum_wage_monthly:
   value: 553553
@@ -91,12 +91,12 @@ expected_inflation_path:
     as_of: 2026-11-30
 
 latest_inflation:
-  value: 0.045
+  value: 0.048
   unit: ratio per year
   kind: fact
-  source: cl_ine_ipc_oct2026
+  source: cl_ine_ipc_nov2026
   locator: 'Twelve-month change'
-  as_of: 2026-10-31
+  as_of: 2026-11-30
 
 employer_cost_factor:
   value: 1.068

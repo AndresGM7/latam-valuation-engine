@@ -531,11 +531,11 @@
     "country_defaults": {
       "AR": {
         "minimum_wage_monthly": {
-          "value": 398800.0,
+          "value": 406400.0,
           "unit": "ARS/month",
           "kind": "fact",
           "source": "ar_smvm_2026",
-          "as_of": "2026-11-01"
+          "as_of": "2026-12-01"
         },
         "corporate_tax_rate": {
           "value": 0.25,
@@ -545,10 +545,10 @@
           "as_of": "2026-01-01"
         },
         "expected_inflation": {
-          "value": 0.1534,
+          "value": 0.1705,
           "unit": "ratio per year",
           "kind": "assumption",
-          "source": "ar_bcra_rem_2026_10",
+          "source": "ar_bcra_rem_2026_11",
           "as_of": null
         },
         "employer_cost_factor": {
@@ -559,25 +559,25 @@
           "as_of": null
         },
         "expected_inflation_path.2026": {
-          "value": 0.3036,
+          "value": 0.3108,
           "unit": "ratio per year, December on December",
           "kind": "fact",
-          "source": "ar_bcra_rem_2026_10",
-          "as_of": "2026-10-30"
+          "source": "ar_bcra_rem_2026_11",
+          "as_of": "2026-11-30"
         },
         "expected_inflation_path.2027": {
-          "value": 0.219,
+          "value": 0.2321,
           "unit": "ratio per year, December on December",
           "kind": "fact",
-          "source": "ar_bcra_rem_2026_10",
-          "as_of": "2026-10-30"
+          "source": "ar_bcra_rem_2026_11",
+          "as_of": "2026-11-30"
         },
         "expected_inflation_path.2028": {
-          "value": 0.1534,
+          "value": 0.1705,
           "unit": "ratio per year, December on December",
           "kind": "fact",
-          "source": "ar_bcra_rem_2026_10",
-          "as_of": "2026-10-30"
+          "source": "ar_bcra_rem_2026_11",
+          "as_of": "2026-11-30"
         },
         "depreciation_years.buildings": {
           "value": 50.0,
@@ -638,10 +638,10 @@
           "as_of": null
         },
         "expected_inflation": {
-          "value": 0.03925,
+          "value": 0.04,
           "unit": "ratio per year",
           "kind": "assumption",
-          "source": "br_bcb_focus_2026_11_27",
+          "source": "br_bcb_focus_2026_12_04",
           "as_of": null
         },
         "employer_cost_factor": {
@@ -652,39 +652,39 @@
           "as_of": null
         },
         "expected_inflation_path.2026": {
-          "value": 0.051715,
+          "value": 0.051822,
           "unit": "ratio per year, calendar year",
           "kind": "fact",
-          "source": "br_bcb_focus_2026_11_27",
-          "as_of": "2026-11-27"
+          "source": "br_bcb_focus_2026_12_04",
+          "as_of": "2026-12-04"
         },
         "expected_inflation_path.2027": {
-          "value": 0.051885,
+          "value": 0.05316,
           "unit": "ratio per year, calendar year",
           "kind": "fact",
-          "source": "br_bcb_focus_2026_11_27",
-          "as_of": "2026-11-27"
+          "source": "br_bcb_focus_2026_12_04",
+          "as_of": "2026-12-04"
         },
         "expected_inflation_path.2028": {
-          "value": 0.04,
+          "value": 0.040216,
           "unit": "ratio per year, calendar year",
           "kind": "fact",
-          "source": "br_bcb_focus_2026_11_27",
-          "as_of": "2026-11-27"
+          "source": "br_bcb_focus_2026_12_04",
+          "as_of": "2026-12-04"
         },
         "expected_inflation_path.2029": {
           "value": 0.04,
           "unit": "ratio per year, calendar year",
           "kind": "fact",
-          "source": "br_bcb_focus_2026_11_27",
-          "as_of": "2026-11-27"
+          "source": "br_bcb_focus_2026_12_04",
+          "as_of": "2026-12-04"
         },
         "expected_inflation_path.2030": {
-          "value": 0.03925,
+          "value": 0.04,
           "unit": "ratio per year, calendar year",
           "kind": "fact",
-          "source": "br_bcb_focus_2026_11_27",
-          "as_of": "2026-11-27"
+          "source": "br_bcb_focus_2026_12_04",
+          "as_of": "2026-12-04"
         },
         "depreciation_years.buildings": {
           "value": 25.0,
@@ -722,11 +722,11 @@
           "as_of": "2026-11-30"
         },
         "latest_inflation": {
-          "value": 0.0463,
+          "value": 0.0482,
           "unit": "ratio per year",
           "kind": "fact",
           "source": "br_ibge_ipca",
-          "as_of": "2026-10-31"
+          "as_of": "2026-11-30"
         },
         "survival.1": {
           "value": 0.762,
@@ -885,11 +885,11 @@
           "as_of": "2026-11-30"
         },
         "latest_inflation": {
-          "value": 0.045,
+          "value": 0.048,
           "unit": "ratio per year",
           "kind": "fact",
-          "source": "cl_ine_ipc_oct2026",
-          "as_of": "2026-10-31"
+          "source": "cl_ine_ipc_nov2026",
+          "as_of": "2026-11-30"
         },
         "survival.1": {
           "value": 0.852,
@@ -992,11 +992,11 @@
           "as_of": "2026-11-30"
         },
         "latest_inflation": {
-          "value": 0.063,
+          "value": 0.0662,
           "unit": "ratio per year",
           "kind": "fact",
-          "source": "co_dane_ipc_oct2026",
-          "as_of": "2026-10-31"
+          "source": "co_dane_ipc_nov2026",
+          "as_of": "2026-11-30"
         },
         "small_business_lending_rate": {
           "value": 0.2258,
@@ -1057,11 +1057,11 @@
           "as_of": "2013-12-11"
         },
         "expected_inflation": {
-          "value": 0.037,
+          "value": 0.0375,
           "unit": "ratio per year, average",
           "kind": "fact",
-          "source": "mx_banxico_encuesta_2026_10",
-          "as_of": "2026-10-29"
+          "source": "mx_banxico_encuesta_2026_11",
+          "as_of": "2026-12-01"
         },
         "employer_cost_factor": {
           "value": 1.2924,
@@ -1071,25 +1071,25 @@
           "as_of": null
         },
         "expected_inflation_path.2026": {
+          "value": 0.04,
+          "unit": "ratio per year, December on December",
+          "kind": "fact",
+          "source": "mx_banxico_encuesta_2026_11",
+          "as_of": "2026-12-01"
+        },
+        "expected_inflation_path.2027": {
           "value": 0.0388,
           "unit": "ratio per year, December on December",
           "kind": "fact",
-          "source": "mx_banxico_encuesta_2026_10",
-          "as_of": "2026-10-29"
-        },
-        "expected_inflation_path.2027": {
-          "value": 0.0385,
-          "unit": "ratio per year, December on December",
-          "kind": "fact",
-          "source": "mx_banxico_encuesta_2026_10",
-          "as_of": "2026-10-29"
+          "source": "mx_banxico_encuesta_2026_11",
+          "as_of": "2026-12-01"
         },
         "expected_inflation_path.2028": {
-          "value": 0.0378,
+          "value": 0.038,
           "unit": "ratio per year, December on December",
           "kind": "fact",
-          "source": "mx_banxico_encuesta_2026_10",
-          "as_of": "2026-10-29"
+          "source": "mx_banxico_encuesta_2026_11",
+          "as_of": "2026-12-01"
         },
         "depreciation_years.buildings": {
           "value": 20.0,
@@ -1127,11 +1127,11 @@
           "as_of": "2013-12-11"
         },
         "latest_inflation": {
-          "value": 0.0375,
+          "value": 0.0388,
           "unit": "ratio per year",
           "kind": "fact",
           "source": "mx_banxico_cp151",
-          "as_of": "2026-10-31"
+          "as_of": "2026-11-30"
         },
         "survival.1": {
           "value": 0.6908,
@@ -1248,18 +1248,18 @@
           "as_of": "2026-11-30"
         },
         "latest_inflation": {
-          "value": 0.0525,
+          "value": 0.0627,
           "unit": "ratio per year",
           "kind": "fact",
           "source": "pe_bcrp_ipc",
-          "as_of": "2026-10-31"
+          "as_of": "2026-11-30"
         },
         "small_business_lending_rate": {
-          "value": 0.1924,
+          "value": 0.1923,
           "unit": "ratio per year, effective",
           "kind": "fact",
           "source": "pe_bcrp_tasas_mype",
-          "as_of": "2026-10-31"
+          "as_of": "2026-11-30"
         }
       }
     }
