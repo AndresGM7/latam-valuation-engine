@@ -65,6 +65,12 @@ TABLE_COUNTRIES = [
     (Country.ARGENTINA, "Argentina", "wacc-ar", "🇦🇷"),
 ]
 
+SPANISH_NAMES = {"United States": "Estados Unidos"}
+SPANISH_COUNTRIES = {
+    "ar": "Argentina", "br": "Brasil", "cl": "Chile", "co": "Colombia", "mx": "México", "pe": "Perú",
+}
+SPANISH_MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+
 LABELS = {
     "revenue_base": "Revenue, base year",
     "total_debt": "Debt",
@@ -266,6 +272,11 @@ def methodology_defaults_table() -> str:
 # ------------------------------------------------------------------------ landing
 
 
+def es_decimal(value: float) -> str:
+    """Two decimals with the Spanish decimal comma."""
+    return f"{value:.2f}".replace(".", ",")
+
+
 def landing_wacc_rows() -> str:
     waccs = sample_wacc()
     us = waccs[Country.UNITED_STATES]
@@ -274,13 +285,41 @@ def landing_wacc_rows() -> str:
         r = waccs[country]
         ke_delta = wacc_delta = ""
         if country is not Country.UNITED_STATES:
-            ke_delta = f'<span class="delta">+{r.cost_of_equity_pct - us.cost_of_equity_pct:.2f} pp</span>'
-            wacc_delta = f'<span class="delta">+{r.wacc_pct - us.wacc_pct:.2f} pp</span>'
+            ke_delta = f'<span class="delta">+{es_decimal(r.cost_of_equity_pct - us.cost_of_equity_pct)} p. p.</span>'
+            wacc_delta = f'<span class="delta">+{es_decimal(r.wacc_pct - us.wacc_pct)} p. p.</span>'
         rows.append(
             "          <tr>\n"
-            f'            <td><span class="flag">{flag}</span><span class="country-name">{name}</span></td>\n'
-            f'            <td class="wacc-val {css}">{r.cost_of_equity_pct:.2f}%{ke_delta}</td>\n'
-            f'            <td class="wacc-val {css}">{r.wacc_pct:.2f}%{wacc_delta}</td>\n'
+            f'            <td><span class="flag">{flag}</span><span class="country-name">{SPANISH_NAMES.get(name, name)}</span></td>\n'
+            f'            <td class="wacc-val {css}">{es_decimal(r.cost_of_equity_pct)} %{ke_delta}</td>\n'
+            f'            <td class="wacc-val {css}">{es_decimal(r.wacc_pct)} %{wacc_delta}</td>\n'
+            "          </tr>"
+        )
+    return "\n".join(rows)
+
+
+def landing_country_rows() -> str:
+    rows = []
+    for code in list_country_packs():
+        p = load_country_pack(code)
+        kinds = [d.kind for d in p.data().values()]
+        if p.tax_loss_carryforward is not None:
+            kinds.append(p.tax_loss_carryforward.kind)
+        facts = kinds.count("fact")
+        assumptions = kinds.count("assumption")
+        latest = p.latest_inflation
+        inflation = "n/d"
+        if latest is not None:
+            inflation = f"{latest.value * 100:.1f} % ({SPANISH_MONTHS[latest.as_of.month - 1]} {latest.as_of.year})".replace(".", ",")
+        wage = f"{p.currency} {p.minimum_wage_monthly.value:,.2f}" if not float(p.minimum_wage_monthly.value).is_integer() else f"{p.currency} {p.minimum_wage_monthly.value:,.0f}"
+        wage = wage.replace(",", "\u00a0").replace(".", ",").replace("\u00a0", ".")
+        tax = f"{p.tax_rate_datum(p.default_first_year)[1].value * 100:g} %".replace(".", ",")
+        rows.append(
+            "          <tr>\n"
+            f"            <td>{SPANISH_COUNTRIES.get(code.lower(), p.name)}</td>\n"
+            f'            <td class="num">{wage}</td>\n'
+            f'            <td class="num">{tax}</td>\n'
+            f'            <td class="num">{inflation}</td>\n'
+            f'            <td class="num">{facts} / {assumptions}</td>\n'
             "          </tr>"
         )
     return "\n".join(rows)
@@ -854,6 +893,7 @@ def targets() -> dict[str, dict[str, str]]:
         "README.md": {"default-wacc-table": readme_wacc_table(), "quickstart": readme_quickstart()},
         "docs/methodology.md": {"defaults-table": methodology_defaults_table()},
         "landing/index.html": {
+            "country-rows": landing_country_rows(),
             "wacc-rows": landing_wacc_rows(),
             "python-sample": landing_python_sample(),
             "sample-output": landing_sample_output(),

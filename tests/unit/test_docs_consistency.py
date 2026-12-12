@@ -119,8 +119,9 @@ class TestIndependentSpotChecks:
     @pytest.mark.parametrize(("country", "name", "css"), COUNTRIES)
     def test_landing_cells_quote_engine_output(self, country, name, css):
         r = wacc_from_defaults(country, beta_unlevered=1.2, debt_to_total_capital_pct=30.0)
-        cells = re.findall(rf'<td class="wacc-val {css}">([0-9.]+%)', _read("landing/index.html"))
-        assert cells == [f"{r.cost_of_equity_pct:.2f}%", f"{r.wacc_pct:.2f}%"]
+        cells = re.findall(rf'<td class="wacc-val {css}">([0-9,]+ %)', _read("landing/index.html"))
+        spanish = lambda v: f"{v:.2f}".replace(".", ",") + " %"  # noqa: E731
+        assert cells == [spanish(r.cost_of_equity_pct), spanish(r.wacc_pct)]
 
     def test_methodology_row_quotes_the_default_premiums(self):
         cells = [c.strip() for c in _row(_read("docs/methodology.md"), "total ERP").strip("|").split("|")][-3:]
@@ -144,6 +145,46 @@ class TestIndependentSpotChecks:
         assert f"**{unit} {r.value_per_share:.{decimals}f}**" in _row(text, "Value per share (model output)")
         assert f"{r.wacc.wacc_pct:.2f}%" in _row(text, "WACC, U.S. dollars")
         assert f"{unit} {r.dcf.enterprise_value:,.0f} M" in _row(text, "Enterprise value")
+
+
+class TestLandingCountryRows:
+    """Recomputed from the raw YAML, not from the pack loader the generator uses."""
+
+    NAMES = {"AR": "Argentina", "BR": "Brasil", "CL": "Chile", "CO": "Colombia", "MX": "México", "PE": "Perú"}
+
+    @staticmethod
+    def _kinds(node) -> list[str]:
+        found = []
+        if isinstance(node, dict):
+            if "kind" in node:
+                found.append(node["kind"])
+            for value in node.values():
+                found.extend(TestLandingCountryRows._kinds(value))
+        elif isinstance(node, list):
+            for value in node:
+                found.extend(TestLandingCountryRows._kinds(value))
+        return found
+
+    @pytest.mark.parametrize("code", ["AR", "BR", "CL", "CO", "MX", "PE"])
+    def test_row_quotes_the_country_file(self, code):
+        import yaml
+
+        raw = yaml.safe_load(_read(f"data/countries/{code.lower()}.yaml"))
+        kinds = self._kinds(raw)
+        first_year = raw["reviewed"].year + 1
+        schedule = {y: d["value"] for y, d in (raw.get("corporate_tax_schedule") or {}).items() if y <= first_year}
+        tax = schedule[max(schedule)] if schedule else raw["corporate_tax_rate"]["value"]
+        rows = re.findall(r"<tr>(.*?)</tr>", _read("landing/index.html"), flags=re.S)
+        cells = [
+            [c.strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row)]
+            for row in rows if f"<td>{self.NAMES[code]}</td>" in row
+        ]
+        assert len(cells) == 1
+        cells = cells[0]
+        assert cells[2] == f"{tax * 100:g} %".replace(".", ",")
+        assert cells[4] == f"{kinds.count('fact')} / {kinds.count('assumption')}"
+        wage = raw["minimum_wage_monthly"]["value"]
+        assert re.sub(r"\D", "", cells[1].split()[-1].split(",")[0]) == str(int(wage))
 
 
 class TestLinks:

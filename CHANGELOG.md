@@ -74,6 +74,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The landing page (`landing/`) is rebuilt in Spanish with the identity of the
+  wizard: it presents the canvas wizard (not only the WACC), a table of the
+  parameters of the six countries generated from `data/countries/`, and the
+  limits of the tool. Fonts are served from `landing/fonts/` (no Google Fonts
+  request). The earlier claims about EMBI risk, a "Big 4" audience and a
+  self-serve PDF report are gone.
 - Country files refreshed on 2026-12-12 against the primary sources, each
   figure re-read the same day: Argentina (REM of November: 2026-2028 and the
   long-run rate; minimum wage of 1 December), Brazil (Focus of 4 December;
