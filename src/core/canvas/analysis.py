@@ -462,7 +462,7 @@ def _checks(
             f"The owners' required return ({q.financing.required_return:.1%}) is {verb} the cost of equity of a "
             f"diversified investor in {pack.name} ({rate:.1%} in {money}, from {basis} and {a.average_inflation:.1%} "
             "average expected inflation). An owner whose wealth is concentrated in the business usually requires more.",
-            "Damodaran country risk premiums and industry betas, January 2026 edition (see THIRD_PARTY.md).",
+            "Damodaran country risk premiums (July 2026 edition) and industry betas (January 2026 edition), see THIRD_PARTY.md.",
             {
                 "required_return": q.financing.required_return, "market_return": rate,
                 "average_inflation": a.average_inflation, "industry": q.industry if q.industry in INDUSTRY_BETAS else "",

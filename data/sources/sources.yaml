@@ -55,6 +55,15 @@ damodaran_ctryprem_jan2026:
   retrieved: 2026-11-29
   redistribution: "Author's statement: 'no strings attached' (datahistory.html). Values quoted with attribution; workbook not redistributed."
 
+damodaran_ctryprem_jul2026:
+  title: "Country Default Spreads and Risk Premiums, July 2026 edition (default spreads corrected July 9)"
+  publisher: "Aswath Damodaran, NYU Stern"
+  url: "https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctrypremJuly26.xlsx"
+  identifier: "sheet 'ERPs by country'; SHA-256 8d7237c432bca23cd680f149395aa518a465d0b77bec1fdf788edc7a1748c60a; risk-free 4.45% from ERPJuly26.xlsx, 'Impl premium calculator'!B10"
+  published: "2026-07-10"
+  retrieved: 2026-12-13
+  redistribution: "Author's statement: 'no strings attached' (datahistory.html). Values quoted with attribution; workbook not redistributed."
+
 damodaran_betas_global_jan2024:
   title: "Betas by Sector, Global, January 2024 edition"
   publisher: "Aswath Damodaran, NYU Stern"

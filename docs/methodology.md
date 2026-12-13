@@ -19,19 +19,21 @@ Path A scales the country risk premium by beta; Path B adds it in full. Using a
 total ERP and a separate CRP together counts the premium twice, and the input
 model rejects that combination. Unknown inputs are rejected too.
 
-Defaults (U.S. dollars; Damodaran, January 2026 edition, sheet "ERPs by
-country"; risk-free rate = U.S. Treasury 10-year par yield of 2025-12-31):
+Defaults (U.S. dollars; Damodaran, July 2026 edition, sheet "ERPs by
+country"; risk-free rate = the U.S. Treasury 10-year rate of 4.45% that the same
+edition's implied-premium calculator uses, so the rate and the premiums share one
+valuation date. Today's yield is higher: pass your own `rf` when your valuation date differs):
 
 <!-- BEGIN GENERATED: defaults-table -->
 | Variable | Meaning | Colombia | Argentina | United States |
 |----------|---------|---------:|----------:|--------------:|
-| `rf` | Risk-free rate | 4.18% | 4.18% | 4.18% |
-| total ERP | Mature premium + CRP (column E) | 7.08% | 13.94% | 4.46% |
-| `CRP` | Country risk premium (column F) | 2.85% | 9.71% | 0.23% |
-| default spread | Rating-based (column D) | 1.87% | 6.37% | 0.23% |
-| `kd` | `rf` + default spread | 6.05% | 10.55% | 4.41% |
+| `rf` | Risk-free rate | 4.45% | 4.45% | 4.45% |
+| total ERP | Mature premium + CRP (column E) | 6.92% | 13.48% | 4.42% |
+| `CRP` | Country risk premium (column F) | 2.72% | 9.28% | 0.22% |
+| default spread | Rating-based (column D) | 1.75% | 5.97% | 0.22% |
+| `kd` | `rf` + default spread | 6.20% | 10.42% | 4.67% |
 
-In that edition the mature market premium is 4.23%, and total ERP minus CRP
+In that edition the mature market premium is 4.20%, and total ERP minus CRP
 equals it for every country; a unit test enforces this.
 <!-- END GENERATED: defaults-table -->
 

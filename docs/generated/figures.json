@@ -5,16 +5,16 @@
     "debt_to_total_capital_pct": 30.0,
     "countries": {
       "US": {
-        "wacc_pct": 8.986,
-        "cost_of_equity_pct": 11.344
+        "wacc_pct": 9.1916,
+        "cost_of_equity_pct": 11.5498
       },
       "CO": {
-        "wacc_pct": 11.7097,
-        "cost_of_equity_pct": 15.0427
+        "wacc_pct": 11.7561,
+        "cost_of_equity_pct": 15.0673
       },
       "AR": {
-        "wacc_pct": 19.9548,
-        "cost_of_equity_pct": 25.5679
+        "wacc_pct": 19.6244,
+        "cost_of_equity_pct": 25.1322
       }
     }
   },
@@ -29,11 +29,11 @@
     ],
     "initial_investment": 300.0,
     "iterations": 10000,
-    "wacc_pct": 11.7097,
-    "vpn_mean": 105.0337,
-    "vpn_p05": 55.6624,
-    "vpn_p50": 103.3106,
-    "vpn_p95": 160.4792,
+    "wacc_pct": 11.7561,
+    "vpn_mean": 104.4586,
+    "vpn_p05": 55.1715,
+    "vpn_p50": 102.7365,
+    "vpn_p95": 159.814,
     "prob_vpn_positive": 1.0,
     "tir_mean_over_unique_samples": 0.2214,
     "share_without_unique_tir": 0.0

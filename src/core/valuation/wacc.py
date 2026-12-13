@@ -73,7 +73,7 @@ class WACCInputs(BaseModel):
     )
 
     # Path B: Decomposable components (for AR, VE, or any country with FX risk)
-    mature_erp_pct: float | None = Field(None, ge=0, le=20, description="Mature market ERP (Damodaran, January 2026 edition: 4.23%)")
+    mature_erp_pct: float | None = Field(None, ge=0, le=20, description="Mature market ERP (Damodaran, July 2026 edition: 4.20%)")
     country_risk_premium_pct: float = Field(0.0, ge=0, le=30, description="Country risk premium (Path B only)")
     fx_risk_premium_pct: float = Field(0.0, ge=0, le=30, description="Expected depreciation vs inflation differential (AR only)")
 
@@ -214,13 +214,19 @@ def compute_wacc(inputs: WACCInputs) -> WACCResult:
 # Defaults, all in U.S. dollars and all dated.
 #
 # Premiums: Damodaran, "Country Default Spreads and Risk Premiums", edition dated
-#   2026-01-01 ("Updated Feb 16 for sovereign ratings"), sheet "ERPs by country":
-#   column D rating-based default spread, column E total equity risk premium,
-#   column F country risk premium. File SHA-256 b5200e8a...7109c9, read 2026-11-29.
-#   In that edition total ERP - CRP equals the mature market premium (4.23%) for
-#   every country; `tests/unit/test_wacc.py` enforces it.
-# Risk-free rate: U.S. Treasury 10-year par yield on 2025-12-31 (4.18%), Daily
-#   Treasury Par Yield Curve Rates, https://home.treasury.gov.
+#   2026-07-01 ("Default spreads corrected on July 9, 2026"; file ctrypremJuly26.xlsx,
+#   Last-Modified 2026-07-10), sheet "ERPs by country": column D rating-based default
+#   spread, column E total equity risk premium, column F country risk premium.
+#   File SHA-256 8d7237c4...48c60a, read 2026-12-13. In that edition total ERP - CRP
+#   equals the mature market premium (4.20%, cell E3) for every country;
+#   `tests/unit/test_wacc.py` enforces it. The January 2026 edition (mature premium
+#   4.23%, Mexico rated Baa2) is registered as damodaran_ctryprem_jan2026.
+# Risk-free rate: 4.45%, the U.S. 10-year Treasury rate Damodaran enters in his July
+#   2026 implied-premium calculator (ERPJuly26.xlsx, 'Impl premium calculator'!B10),
+#   so the rate and the premiums share one valuation date. The Treasury par yield was
+#   4.44% on 2026-06-30 and 4.48% on 2026-07-01 (Daily Treasury Par Yield Curve Rates,
+#   https://home.treasury.gov). It is not today's yield: pass your own `rf` when the
+#   valuation date differs.
 # Cost of debt: risk-free rate + the country's rating-based default spread. It is
 #   a dollar rate for a borrower with the sovereign's credit risk; a company with
 #   its own credit spread should pass its own figure.
@@ -229,8 +235,8 @@ def compute_wacc(inputs: WACCInputs) -> WACCResult:
 #   including state taxes).
 # ------------------------------------------------------------
 
-RISK_FREE_RATE_PCT = 4.18
-MATURE_MARKET_ERP_PCT = 4.23
+RISK_FREE_RATE_PCT = 4.45
+MATURE_MARKET_ERP_PCT = 4.20
 
 
 @dataclass
@@ -260,15 +266,15 @@ def _defaults(country: Country, erp: float, crp: float, spread: float, tax: floa
     )
 
 
-# Row numbers refer to sheet "ERPs by country" of the January 2026 edition.
+# Row numbers refer to sheet "ERPs by country" of the July 2026 edition.
 DEFAULTS_2026 = {
-    Country.COLOMBIA: _defaults(Country.COLOMBIA, erp=7.08, crp=2.85, spread=1.87, tax=35.0),  # row 41, Baa3
-    Country.ARGENTINA: _defaults(Country.ARGENTINA, erp=13.94, crp=9.71, spread=6.37, tax=35.0),  # row 13, Caa1
-    Country.UNITED_STATES: _defaults(Country.UNITED_STATES, erp=4.46, crp=0.23, spread=0.23, tax=21.0),  # row 160, Aa1
-    Country.MEXICO: _defaults(Country.MEXICO, erp=6.69, crp=2.46, spread=1.62, tax=30.0),  # row 102, Baa2
-    Country.CHILE: _defaults(Country.CHILE, erp=5.33, crp=1.10, spread=0.72, tax=27.0),  # row 39, A2
-    Country.BRAZIL: _defaults(Country.BRAZIL, erp=7.47, crp=3.24, spread=2.13, tax=34.0),  # row 31, Ba1
-    Country.PERU: _defaults(Country.PERU, erp=6.30, crp=2.07, spread=1.36, tax=29.5),  # row 122, Baa1
+    Country.COLOMBIA: _defaults(Country.COLOMBIA, erp=6.92, crp=2.72, spread=1.75, tax=35.0),  # row 41, Baa3
+    Country.ARGENTINA: _defaults(Country.ARGENTINA, erp=13.48, crp=9.28, spread=5.97, tax=35.0),  # row 13, Caa1
+    Country.UNITED_STATES: _defaults(Country.UNITED_STATES, erp=4.42, crp=0.22, spread=0.22, tax=21.0),  # row 160, Aa1
+    Country.MEXICO: _defaults(Country.MEXICO, erp=6.92, crp=2.72, spread=1.75, tax=30.0),  # row 102, Baa3
+    Country.CHILE: _defaults(Country.CHILE, erp=5.25, crp=1.05, spread=0.67, tax=27.0),  # row 39, A2
+    Country.BRAZIL: _defaults(Country.BRAZIL, erp=7.30, crp=3.10, spread=1.99, tax=34.0),  # row 31, Ba1
+    Country.PERU: _defaults(Country.PERU, erp=6.18, crp=1.98, spread=1.27, tax=29.5),  # row 122, Baa1
 }
 
 

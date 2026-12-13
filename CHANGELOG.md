@@ -74,6 +74,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Default WACC inputs move to Damodaran's July 2026 edition (mature premium
+  4.20%, was 4.23%; file `ctrypremJuly26.xlsx`, SHA-256 in `wacc.py`) with the
+  U.S. Treasury 10-year rate of 4.45% that the same edition uses, so the rate
+  and the premiums share one date (it was 4.18%, the yield of 2025-12-31).
+  Mexico is rated Baa3 in that edition (was Baa2): its default WACC rises and
+  now equals Colombia's premiums. With beta 1.2 and 30% debt, WACC is Colombia
+  11.76% (was 11.71%), Argentina 19.62% (19.95%), United States 9.19% (8.99%).
+  Today's Treasury yield is higher (4.88% on 2026-12-11); pass your own `rf`
+  when your valuation date differs.
 - The landing page (`landing/`) is rebuilt in Spanish with the identity of the
   wizard: it presents the canvas wizard (not only the WACC), a table of the
   parameters of the six countries generated from `data/countries/`, and the

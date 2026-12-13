@@ -275,24 +275,24 @@ footer .links { display: flex; gap: 20px; flex-wrap: wrap; }
 <!-- BEGIN GENERATED: wacc-rows -->
           <tr>
             <td><span class="flag">🇺🇸</span><span class="country-name">Estados Unidos</span></td>
-            <td class="wacc-val wacc-us">11,34 %</td>
-            <td class="wacc-val wacc-us">8,99 %</td>
+            <td class="wacc-val wacc-us">11,55 %</td>
+            <td class="wacc-val wacc-us">9,19 %</td>
           </tr>
           <tr>
             <td><span class="flag">🇨🇴</span><span class="country-name">Colombia</span></td>
-            <td class="wacc-val wacc-co">15,04 %<span class="delta">+3,70 p. p.</span></td>
-            <td class="wacc-val wacc-co">11,71 %<span class="delta">+2,72 p. p.</span></td>
+            <td class="wacc-val wacc-co">15,07 %<span class="delta">+3,52 p. p.</span></td>
+            <td class="wacc-val wacc-co">11,76 %<span class="delta">+2,56 p. p.</span></td>
           </tr>
           <tr>
             <td><span class="flag">🇦🇷</span><span class="country-name">Argentina</span></td>
-            <td class="wacc-val wacc-ar">25,57 %<span class="delta">+14,22 p. p.</span></td>
-            <td class="wacc-val wacc-ar">19,95 %<span class="delta">+10,97 p. p.</span></td>
+            <td class="wacc-val wacc-ar">25,13 %<span class="delta">+13,58 p. p.</span></td>
+            <td class="wacc-val wacc-ar">19,62 %<span class="delta">+10,43 p. p.</span></td>
           </tr>
 <!-- END GENERATED: wacc-rows -->
         </tbody>
       </table>
     </div>
-    <p class="note">WACC es el costo promedio ponderado del capital: lo que le cuesta a la empresa financiarse con deuda y con capital propio. Resultados en dólares. Insumos: primas de riesgo país de Damodaran, edición de enero de 2026, y el rendimiento del bono del Tesoro de EE. UU. a 10 años al 31 de diciembre de 2025. Las correcciones a cifras anteriores están en <a href="https://github.com/AndresGM7/latam-valuation-engine/blob/main/docs/ERRATA.md">docs/ERRATA.md</a>.</p>
+    <p class="note">WACC es el costo promedio ponderado del capital: lo que le cuesta a la empresa financiarse con deuda y con capital propio. Resultados en dólares. Insumos: primas de riesgo país de Damodaran, edición de julio de 2026, y la tasa del bono del Tesoro de EE. UU. a 10 años que él usa en esa edición (4,45 %), de modo que tasa y primas comparten fecha. El rendimiento actual es más alto: si tu fecha de valoración es otra, indica tu propia tasa. Las correcciones a cifras anteriores están en <a href="https://github.com/AndresGM7/latam-valuation-engine/blob/main/docs/ERRATA.md">docs/ERRATA.md</a>.</p>
   </div>
 </section>
 
@@ -331,7 +331,7 @@ wacc = wacc_from_defaults(
     beta_unlevered=1.2,
     debt_to_total_capital_pct=30.0
 )
-# → WACC: 11.71%   Ke: 15.04%
+# → WACC: 11.76%   Ke: 15.07%
 
 # 10,000-iteration project NPV
 flujos = np.array([50, 70, 95, 120, 150])  # USD millions
@@ -346,10 +346,10 @@ print(f"P(VPN>0): {result.prob_exito_vpn_positivo():.0%}")</code></pre>
 <!-- END GENERATED: python-sample -->
         <p class="cap">Salida</p>
 <!-- BEGIN GENERATED: sample-output -->
-          <pre><code>WACC: 11.71%   Ke: 15.04%
-VPN: 105.0M USD
+          <pre><code>WACC: 11.76%   Ke: 15.07%
+VPN: 104.5M USD
 P(VPN>0): 100%
-p05: 55.7M  p50: 103.3M  p95: 160.5M
+p05: 55.2M  p50: 102.7M  p95: 159.8M
 </code></pre>
 <!-- END GENERATED: sample-output -->
       </div>
@@ -367,9 +367,9 @@ for c in [Country.UNITED_STATES, Country.COLOMBIA, Country.ARGENTINA]:
     r = wacc_from_defaults(c, beta_unlevered=1.2, debt_to_total_capital_pct=30.0)
     print(f"{c.value:5s}  Ke={r.cost_of_equity_pct:5.2f}%  WACC={r.wacc_pct:5.2f}%")
 
-# US     Ke=11.34%  WACC= 8.99%
-# CO     Ke=15.04%  WACC=11.71%
-# AR     Ke=25.57%  WACC=19.95%</code></pre>
+# US     Ke=11.55%  WACC= 9.19%
+# CO     Ke=15.07%  WACC=11.76%
+# AR     Ke=25.13%  WACC=19.62%</code></pre>
 <!-- END GENERATED: country-loop -->
     </div>
     <div class="tab-content" id="curl" role="tabpanel" aria-labelledby="t-curl" tabindex="0">
@@ -394,13 +394,13 @@ for c in [Country.UNITED_STATES, Country.COLOMBIA, Country.ARGENTINA]:
     120.0,
     150.0
   ],
-  "wacc_pct": 11.7097,
-  "cost_of_equity_pct": 15.0427,
-  "vpn_mean": 105.0337,
-  "vpn_std": 31.8999,
-  "vpn_p05": 55.6624,
-  "vpn_p50": 103.3106,
-  "vpn_p95": 160.4792,
+  "wacc_pct": 11.7561,
+  "cost_of_equity_pct": 15.0673,
+  "vpn_mean": 104.4586,
+  "vpn_std": 31.8493,
+  "vpn_p05": 55.1715,
+  "vpn_p50": 102.7365,
+  "vpn_p95": 159.814,
   "prob_vpn_positivo": 1.0,
   "prob_tir_supera_wacc": 1.0,
   "tir_proyecto_mean": 0.2214,

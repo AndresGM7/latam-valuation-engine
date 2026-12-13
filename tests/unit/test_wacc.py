@@ -109,12 +109,12 @@ class TestCountryPremiumEffect:
     def test_total_erp_path_scales_the_premium_by_beta(self, beta):
         """Path A with no debt: Ke = rf + beta x total ERP, so the embedded country premium scales with beta.
 
-        Colombia, January 2026: rf 4.18, total ERP 7.08. With beta 1.5 the cost of
-        equity is 4.18 + 1.5 x 7.08 = 14.80; adding the premium outside beta
-        would give 4.18 + 1.5 x 4.23 + 2.85 = 13.375.
+        Colombia, July 2026: rf 4.45, total ERP 6.92. With beta 1.5 the cost of
+        equity is 4.45 + 1.5 x 6.92 = 14.83; adding the premium outside beta
+        would give 4.45 + 1.5 x 4.20 + 2.72 = 13.47.
         """
         r = wacc_from_defaults(Country.COLOMBIA, beta_unlevered=beta, debt_to_total_capital_pct=0.0)
-        assert r.cost_of_equity_pct == pytest.approx(4.18 + beta * 7.08)
+        assert r.cost_of_equity_pct == pytest.approx(4.45 + beta * 6.92)
 
     def test_inputs_altered_after_construction_are_validated_again(self):
         inputs = WACCInputs(
@@ -137,7 +137,7 @@ class TestCountryPremiumEffect:
 
 
 class TestDefaultsMatchTheirSource:
-    """DEFAULTS_2026 quotes Damodaran's January 2026 edition (see wacc.py for cells).
+    """DEFAULTS_2026 quotes Damodaran's July 2026 edition (see wacc.py for cells).
 
     The source workbook is not redistributed, so these tests cannot read it.
     They are a double-entry check: the values below were transcribed from the
@@ -157,16 +157,16 @@ class TestDefaultsMatchTheirSource:
     @pytest.mark.parametrize(
         ("country", "total_erp", "crp", "spread"),
         [
-            (Country.COLOMBIA, 7.08, 2.85, 1.87),
-            (Country.ARGENTINA, 13.94, 9.71, 6.37),
-            (Country.MEXICO, 6.69, 2.46, 1.62),
-            (Country.CHILE, 5.33, 1.10, 0.72),
-            (Country.BRAZIL, 7.47, 3.24, 2.13),
-            (Country.PERU, 6.30, 2.07, 1.36),
-            (Country.UNITED_STATES, 4.46, 0.23, 0.23),
+            (Country.COLOMBIA, 6.92, 2.72, 1.75),
+            (Country.ARGENTINA, 13.48, 9.28, 5.97),
+            (Country.MEXICO, 6.92, 2.72, 1.75),
+            (Country.CHILE, 5.25, 1.05, 0.67),
+            (Country.BRAZIL, 7.30, 3.10, 1.99),
+            (Country.PERU, 6.18, 1.98, 1.27),
+            (Country.UNITED_STATES, 4.42, 0.22, 0.22),
         ],
     )
-    def test_values_transcribed_from_the_january_2026_edition(self, country, total_erp, crp, spread):
+    def test_values_transcribed_from_the_july_2026_edition(self, country, total_erp, crp, spread):
         d = DEFAULTS_2026[country]
         assert (d.equity_risk_premium_pct, d.country_risk_premium_pct, d.default_spread_pct) == (
             total_erp, crp, spread,
