@@ -242,3 +242,16 @@ changes — this engine has opinions about defaults.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Credits
+
+The nine-block canvas this project builds on is the Business Model Canvas,
+created by Alexander Osterwalder and Yves Pigneur (*Business Model
+Generation*, 2010) and published by Strategyzer AG under
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). This project
+extends it: each block asks for quantified inputs, and the engine adds an
+annual projection, a Monte Carlo simulation, a sensitivity analysis and a
+country cost of capital. The adapted board is a modified version of the
+canvas and is shared under the same licence; the code is MIT. This project is
+not affiliated with, sponsored by or endorsed by Strategyzer AG or the
+authors. See [`THIRD_PARTY.md`](THIRD_PARTY.md).

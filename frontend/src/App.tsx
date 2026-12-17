@@ -97,7 +97,7 @@ export default function App() {
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-navy-100 py-5 font-mono text-2xs text-navy-500">
             <span>Una estimación con tus supuestos, no un avalúo.</span>
             <span>
-              Lienzo adaptado del Business Model Canvas de Business Model Foundry AG (Strategyzer),{" "}
+              Lienzo adaptado del Business Model Canvas de Alexander Osterwalder e Yves Pigneur (Strategyzer AG), modificado y sin respaldo de sus autores,{" "}
               <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer" className="underline decoration-navy-300 underline-offset-2 hover:text-navy-900">
                 CC BY-SA 3.0
               </a>{" "}

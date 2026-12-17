@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Credit to the canvas authors: a "Créditos" section on the landing, and the
+  footer of the wizard, the printed canvas note and the README now name Alexander
+  Osterwalder and Yves Pigneur (Strategyzer AG) as the creators of the Business
+  Model Canvas, say that this is a modified version shared under CC BY-SA 3.0,
+  and state that the project is not affiliated with or endorsed by them.
 - Landing: the canvas in the hero is interactive (each block says which
   numbers the wizard asks for it and which country parameters it touches) and
   a new "Explora un país" section lets the reader switch between the six

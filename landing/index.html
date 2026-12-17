@@ -224,7 +224,7 @@ footer .links { display: flex; gap: 20px; flex-wrap: wrap; }
         <button type="button" class="blk b-rs" data-block="revenue" aria-pressed="false"><b>Fuentes de ingresos</b><i>paso 06</i></button>
       </div>
       <div class="block-detail" id="block-detail" aria-live="polite"></div>
-      <p class="board-note">Toca un bloque. Cada uno se llena en un paso del asistente; el resto de los pasos son el inicio, los experimentos, la revisión y los resultados.</p>
+      <p class="board-note">Toca un bloque. Cada uno se llena en un paso del asistente; el resto de los pasos son el inicio, los experimentos, la revisión y los resultados. Lienzo basado en el Business Model Canvas de Osterwalder y Pigneur (<a href="#creditos">créditos</a>).</p>
     </div>
   </div>
 </div>
@@ -239,6 +239,20 @@ footer .links { display: flex; gap: 20px; flex-wrap: wrap; }
       <div class="step"><div class="n">02</div><h3>Cuantifica</h3><p>Los bloques piden las cifras de tu negocio. Salarios, impuestos, inflación y vidas útiles los toma del archivo del país y te los muestra.</p></div>
       <div class="step"><div class="n">03</div><h3>Evalúa</h3><p>Proyección anual, simulación Monte Carlo, gráfico de sensibilidad tipo tornado y verificaciones de coherencia.</p></div>
       <div class="step"><div class="n">04</div><h3>Documenta</h3><p>Un registro de los parámetros del país, cada hecho con su fuente y su fecha y cada supuesto marcado, y un tablero del lienzo que cabe en una hoja A4 apaisada.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="creditos">
+  <div class="wrap">
+    <div class="sec-label">Créditos</div>
+    <h2>El lienzo es de Osterwalder y Pigneur.<br>Este proyecto le suma los números.</h2>
+    <p class="sec-lead">Lo que ves arriba parte del Business Model Canvas. Conviene decir con claridad qué es de ellos y qué se agregó aquí.</p>
+    <div class="limits">
+      <div class="limit"><h3>Lo que es de ellos</h3><p>Los nueve bloques y su disposición son del Business Model Canvas, creado por Alexander Osterwalder e Yves Pigneur y publicado por Strategyzer AG bajo licencia <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Si aún no lo conoces, empieza por su libro <em>Business Model Generation</em>.</p></div>
+      <div class="limit"><h3>Lo que agrega este proyecto</h3><p>A cada bloque le pide las cifras que lo vuelven medible: precio, costos, tamaño de mercado, plazos. Con ellas calcula una proyección anual, una simulación Monte Carlo, un análisis de sensibilidad y el costo de capital según el país.</p></div>
+      <div class="limit"><h3>Misma licencia</h3><p>Esta es una versión modificada del lienzo y se comparte bajo la misma licencia, CC BY-SA 3.0. El código del motor es MIT. El detalle de cada material de terceros está en el archivo de avisos.</p></div>
+      <div class="limit"><h3>Sin afiliación</h3><p>Este proyecto no está afiliado, patrocinado ni respaldado por Strategyzer AG ni por los autores del lienzo. Para el original y sus herramientas, visita <a href="https://www.strategyzer.com">strategyzer.com</a>.</p></div>
     </div>
   </div>
 </section>
@@ -912,8 +926,9 @@ for c in [Country.UNITED_STATES, Country.COLOMBIA, Country.ARGENTINA]:
       </div>
     </div>
     <div style="margin-top:22px; max-width: 100ch;">
-      Lienzo adaptado del Business Model Canvas de Business Model Foundry AG (Strategyzer),
-      <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.
+      Lienzo adaptado del Business Model Canvas, creado por Alexander Osterwalder e Yves Pigneur
+      (Strategyzer AG), <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.
+      Esta versión está modificada y no cuenta con respaldo de sus autores.
       Tipografías Piazzolla y Chivo Mono, licencia SIL Open Font 1.1.
     </div>
   </div>

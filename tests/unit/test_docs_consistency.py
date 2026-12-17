@@ -232,6 +232,18 @@ class TestLandingCountryExplorer:
         assert shown["erp"] == DEFAULTS_2026[Country(code)].equity_risk_premium_pct
 
 
+class TestCanvasAttribution:
+    @pytest.mark.parametrize("path", ["landing/index.html", "frontend/src/App.tsx", "frontend/src/components/CanvasBoard.tsx"])
+    def test_shown_canvas_credits_both_authors_and_the_licence(self, path):
+        text = _read(path)
+        assert "Osterwalder" in text and "Pigneur" in text
+        assert "creativecommons.org/licenses/by-sa/3.0/" in text
+
+    def test_landing_and_readme_deny_endorsement(self):
+        assert "no está afiliado, patrocinado ni respaldado" in _read("landing/index.html")
+        assert "not affiliated with, sponsored by or endorsed by Strategyzer AG" in _read("README.md")
+
+
 class TestLinks:
     def test_relative_markdown_links_resolve(self):
         broken = []
