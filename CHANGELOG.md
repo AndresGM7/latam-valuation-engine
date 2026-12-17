@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Landing: the canvas in the hero is interactive (each block says which
+  numbers the wizard asks for it and which country parameters it touches) and
+  a new "Explora un país" section lets the reader switch between the six
+  countries and see their headline parameters, each marked as fact (with its
+  source link and date) or assumption, plus the default cost of capital. The
+  data is generated from the country files and the engine
+  (`scripts/generate_docs.py`, block `country-data`) and checked against the
+  raw YAML in `tests/unit/test_docs_consistency.py`.
 - A canvas map above every step of the wizard: the nine blocks with what the
   user has written in each, filling in as they type (before the step saves),
   the block(s) of the current step lit and a mark on the blocks whose plan

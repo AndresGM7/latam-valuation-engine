@@ -325,6 +325,63 @@ def landing_country_rows() -> str:
     return "\n".join(rows)
 
 
+def landing_country_data() -> str:
+    """Headline parameters and default WACC of each country as JSON for the landing page explorer."""
+    sources = load_sources()
+    labels = {
+        "minimum_wage_monthly": "Salario mínimo mensual",
+        "corporate_tax_rate": "Impuesto a las sociedades, año 1",
+        "latest_inflation": "Última inflación anual",
+        "expected_inflation": "Inflación esperada de largo plazo",
+        "employer_cost_factor": "Costo total del empleador sobre el salario",
+        "small_business_lending_rate": "Tasa de crédito a pequeñas empresas",
+        "survival.5": "Negocios nuevos que siguen vivos a los 5 años",
+    }
+    countries = {}
+    for code in list_country_packs():
+        p = load_country_pack(code)
+        data = p.data()
+        tax_name, tax = p.tax_rate_datum(p.default_first_year)
+        picked = {**data, "corporate_tax_rate": tax}
+        rows = []
+        for key, label in labels.items():
+            d = picked.get(key)
+            if d is None:
+                continue
+            if key == "employer_cost_factor":
+                shown = f"{d.value:.2f}".replace(".", ",") + " ×"
+            elif key == "minimum_wage_monthly":
+                shown = f"{p.currency} " + (f"{d.value:,.2f}" if not float(d.value).is_integer() else f"{d.value:,.0f}").replace(",", "\u00a0").replace(".", ",").replace("\u00a0", ".")
+            else:
+                shown = f"{d.value * 100:.1f} %".replace(".", ",")
+            src = sources.get(d.source) if d.source else None
+            rows.append({
+                "label": label,
+                "value": shown,
+                "kind": "supuesto" if d.kind == "assumption" else "hecho",
+                "as_of": d.as_of.isoformat() if d.as_of else None,
+                "source": src.title if src else None,
+                "publisher": src.publisher if src else None,
+                "url": src.url if src else None,
+            })
+        w = wacc_from_defaults(Country(code.upper()), beta_unlevered=SAMPLE_BETA, debt_to_total_capital_pct=SAMPLE_DEBT_PCT)
+        countries[code.upper()] = {
+            "name": SPANISH_COUNTRIES.get(code.lower(), p.name),
+            "currency": p.currency,
+            "reviewed": p.reviewed.isoformat(),
+            "file": f"https://github.com/AndresGM7/latam-valuation-engine/blob/main/data/countries/{code.lower()}.yaml",
+            "rows": rows,
+            "wacc": {
+                "cost_of_equity": round(w.cost_of_equity_pct, 2),
+                "wacc": round(w.wacc_pct, 2),
+                "erp": DEFAULTS_2026[Country(code.upper())].equity_risk_premium_pct,
+                "crp": DEFAULTS_2026[Country(code.upper())].country_risk_premium_pct,
+            },
+        }
+    body = json.dumps(countries, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    return '        <script type="application/json" id="country-data">\n' + body + "\n        </script>"
+
+
 def landing_python_sample() -> str:
     wacc, _ = sample_monte_carlo()
     flows = ", ".join(f"{f:.0f}" for f in SAMPLE_FLOWS)
@@ -894,6 +951,7 @@ def targets() -> dict[str, dict[str, str]]:
         "docs/methodology.md": {"defaults-table": methodology_defaults_table()},
         "landing/index.html": {
             "country-rows": landing_country_rows(),
+            "country-data": landing_country_data(),
             "wacc-rows": landing_wacc_rows(),
             "python-sample": landing_python_sample(),
             "sample-output": landing_sample_output(),

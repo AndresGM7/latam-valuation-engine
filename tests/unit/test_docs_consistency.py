@@ -187,6 +187,51 @@ class TestLandingCountryRows:
         assert re.sub(r"\D", "", cells[1].split()[-1].split(",")[0]) == str(int(wage))
 
 
+class TestLandingCountryExplorer:
+    """The explorer's JSON is checked against the raw YAML and the engine, not against the generator."""
+
+    @staticmethod
+    def _data() -> dict:
+        import json
+
+        match = re.search(r'<script type="application/json" id="country-data">(.*?)</script>', _read("landing/index.html"), flags=re.S)
+        assert match
+        return json.loads(match.group(1).replace("<\\/", "</"))
+
+    def test_explorer_lists_the_six_countries(self):
+        assert set(self._data()) == {"AR", "BR", "CL", "CO", "MX", "PE"}
+
+    @pytest.mark.parametrize("code", ["AR", "BR", "CL", "CO", "MX", "PE"])
+    def test_rows_quote_the_country_file_and_the_source_registry(self, code):
+        import yaml
+
+        raw = yaml.safe_load(_read(f"data/countries/{code.lower()}.yaml"))
+        registry = yaml.safe_load(_read("data/sources/sources.yaml"))
+        registry = registry.get("sources", registry)
+        entry = self._data()[code]
+        assert entry["reviewed"] == raw["reviewed"].isoformat()
+        assert entry["rows"], "each country shows at least one parameter"
+        by_label = {r["label"]: r for r in entry["rows"]}
+        wage = by_label["Salario mínimo mensual"]
+        assert re.sub(r"\D", "", wage["value"].split(",")[0]) == str(int(raw["minimum_wage_monthly"]["value"]))
+        assert wage["as_of"] == raw["minimum_wage_monthly"]["as_of"].isoformat()
+        for row in entry["rows"]:
+            assert row["kind"] in {"hecho", "supuesto"}
+            if row["kind"] == "hecho":
+                assert row["url"] in {s["url"] for s in registry.values()}, row
+            else:
+                assert row["url"] is None or row["url"] in {s["url"] for s in registry.values()}
+
+    @pytest.mark.parametrize("code", ["AR", "BR", "CL", "CO", "MX", "PE"])
+    def test_wacc_strip_matches_the_engine(self, code):
+        w = wacc_from_defaults(Country(code), beta_unlevered=1.2, debt_to_total_capital_pct=30.0)
+        shown = self._data()[code]["wacc"]
+        assert shown["wacc"] == pytest.approx(w.wacc_pct, abs=0.005)
+        assert shown["cost_of_equity"] == pytest.approx(w.cost_of_equity_pct, abs=0.005)
+        assert shown["crp"] == DEFAULTS_2026[Country(code)].country_risk_premium_pct
+        assert shown["erp"] == DEFAULTS_2026[Country(code)].equity_risk_premium_pct
+
+
 class TestLinks:
     def test_relative_markdown_links_resolve(self):
         broken = []

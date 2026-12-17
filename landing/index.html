@@ -78,6 +78,35 @@ h1 em { font-style: italic; color: var(--accent); font-weight: 500; }
 .b-kp { grid-column: 1 / 3; grid-row: 1 / 3; } .b-ka { grid-column: 3 / 5; grid-row: 1; } .b-kr { grid-column: 3 / 5; grid-row: 2; }
 .b-vp { grid-column: 5 / 7; grid-row: 1 / 3; } .b-cr { grid-column: 7 / 9; grid-row: 1; } .b-ch { grid-column: 7 / 9; grid-row: 2; }
 .b-cs { grid-column: 9 / 11; grid-row: 1 / 3; } .b-co { grid-column: 1 / 6; grid-row: 3; } .b-rs { grid-column: 6 / 11; grid-row: 3; }
+.blk { appearance: none; text-align: left; cursor: pointer; background: transparent; color: var(--text-3); transition: background .15s, border-color .15s; }
+.blk:hover { border-color: var(--line-2); background: rgba(255,123,92,.07); }
+.blk.lit:hover { background: var(--accent); }
+.blk[aria-pressed="true"]:not(.lit) { border-color: var(--accent); }
+.block-detail { margin-top: 14px; border-left: 2px solid var(--accent); padding: 2px 0 2px 14px; min-height: 96px; }
+.block-detail h3 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.block-detail p { color: var(--text-2); font-size: 15.5px; line-height: 1.5; }
+.block-detail .touches { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); margin-top: 8px; }
+.explorer { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; align-items: start; }
+.picker { display: flex; flex-direction: column; border-top: 1px solid var(--line-2); }
+.picker button { font-family: var(--mono); font-size: 13px; text-align: left; background: none; color: var(--text-2); border: 0; border-bottom: 1px solid var(--line); padding: 14px 4px; cursor: pointer; display: flex; justify-content: space-between; }
+.picker button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.picker button:hover { color: var(--text); }
+.xp-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 24px; border-top: 1px solid var(--line-2); padding-top: 16px; }
+.xp-head h3 { font-size: 28px; font-weight: 600; letter-spacing: -.01em; }
+.xp-head .meta { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+.params { list-style: none; }
+.params li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .9fr) minmax(0, 1.6fr); gap: 8px 20px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.params .v { font-family: var(--mono); font-size: 15px; }
+.params .k { color: var(--text-2); font-size: 16px; }
+.params .s { font-size: 13.5px; color: var(--text-3); line-height: 1.45; }
+.params .s a { color: var(--text-2); }
+.tag { display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--line-2); padding: 1px 6px; margin-right: 8px; color: var(--text-3); }
+.tag.a { border-color: var(--accent); color: var(--accent); }
+.xp-wacc { margin-top: 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line-2); }
+.xp-wacc div { padding: 14px 16px; border-right: 1px solid var(--line); }
+.xp-wacc div:last-child { border-right: 0; }
+.xp-wacc b { display: block; font-family: var(--mono); font-weight: 500; font-size: 24px; color: var(--accent); }
+.xp-wacc span { font-family: var(--mono); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--text-3); }
 .board-note { font-family: var(--mono); font-size: 11px; color: var(--text-3); margin-top: 12px; }
 
 /* secciones */
@@ -130,7 +159,12 @@ footer .links { display: flex; gap: 20px; flex-wrap: wrap; }
   .hero { grid-template-columns: minmax(0, 1fr); padding: 56px 0; gap: 40px; }
   .steps { grid-template-columns: 1fr 1fr; } .step:nth-child(2) { border-right: 0; } .step:nth-child(3) { padding-left: 0; border-top: 1px solid var(--line); }
   .step:nth-child(4) { border-top: 1px solid var(--line); }
-  .dev, .limits { grid-template-columns: minmax(0, 1fr); }
+  .dev, .limits, .explorer { grid-template-columns: minmax(0, 1fr); }
+  .picker { flex-direction: row; flex-wrap: wrap; border-top: 0; gap: 6px; }
+  .picker button { border: 1px solid var(--line-2); padding: 8px 12px; }
+  .picker button[aria-pressed="true"] { border-color: var(--accent); }
+  .params li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .params .s { grid-column: 1 / -1; }
   section { padding: 60px 0; }
 }
 @media (max-width: 560px) {
@@ -140,7 +174,8 @@ footer .links { display: flex; gap: 20px; flex-wrap: wrap; }
   .nav a { white-space: nowrap; }
   .steps { grid-template-columns: minmax(0, 1fr); } .step, .step + .step { padding: 20px 0 8px; border-right: 0; border-top: 1px solid var(--line); }
   .step:first-child { border-top: 0; }
-  .blk { font-size: 9.5px; padding: 8px; } .blk i { display: none; }
+  .blk { font-size: 8px; padding: 7px 4px; letter-spacing: -.02em; } .blk i { display: none; }
+  .xp-wacc div { padding: 12px 10px; } .xp-wacc b { font-size: 18px; white-space: nowrap; } .xp-wacc span { font-size: 9.5px; letter-spacing: .02em; }
   .lead { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -177,18 +212,19 @@ footer .links { display: flex; gap: 20px; flex-wrap: wrap; }
       </div>
     </div>
     <div>
-      <div class="board" role="img" aria-label="Los nueve bloques del lienzo de modelo de negocio; la propuesta de valor aparece resaltada">
-        <div class="blk b-kp"><b>Aliados clave</b><i>paso 07</i></div>
-        <div class="blk b-ka"><b>Actividades</b><i>paso 07</i></div>
-        <div class="blk b-kr"><b>Recursos</b><i>paso 07</i></div>
-        <div class="blk b-vp lit"><b>Propuesta de valor</b><i>paso 03</i></div>
-        <div class="blk b-cr"><b>Relaciones</b><i>paso 05</i></div>
-        <div class="blk b-ch"><b>Canales</b><i>paso 04</i></div>
-        <div class="blk b-cs"><b>Segmentos de clientes</b><i>paso 02</i></div>
-        <div class="blk b-co"><b>Estructura de costos</b><i>paso 08</i></div>
-        <div class="blk b-rs"><b>Fuentes de ingresos</b><i>paso 06</i></div>
+      <div class="board" role="group" aria-label="Los nueve bloques del lienzo. Elige uno para ver qué cifras pide y qué parámetros del país toca.">
+        <button type="button" class="blk b-kp" data-block="partners" aria-pressed="false"><b>Aliados clave</b><i>paso 07</i></button>
+        <button type="button" class="blk b-ka" data-block="activities" aria-pressed="false"><b>Actividades</b><i>paso 07</i></button>
+        <button type="button" class="blk b-kr" data-block="resources" aria-pressed="false"><b>Recursos</b><i>paso 07</i></button>
+        <button type="button" class="blk b-vp lit" data-block="value" aria-pressed="true"><b>Propuesta de valor</b><i>paso 03</i></button>
+        <button type="button" class="blk b-cr" data-block="relationships" aria-pressed="false"><b>Relaciones</b><i>paso 05</i></button>
+        <button type="button" class="blk b-ch" data-block="channels" aria-pressed="false"><b>Canales</b><i>paso 04</i></button>
+        <button type="button" class="blk b-cs" data-block="segments" aria-pressed="false"><b>Segmentos de clientes</b><i>paso 02</i></button>
+        <button type="button" class="blk b-co" data-block="costs" aria-pressed="false"><b>Estructura de costos</b><i>paso 08</i></button>
+        <button type="button" class="blk b-rs" data-block="revenue" aria-pressed="false"><b>Fuentes de ingresos</b><i>paso 06</i></button>
       </div>
-      <p class="board-note">Cada bloque se llena en un paso del asistente; el resto de los pasos son el inicio, los experimentos, la revisión y los resultados.</p>
+      <div class="block-detail" id="block-detail" aria-live="polite"></div>
+      <p class="board-note">Toca un bloque. Cada uno se llena en un paso del asistente; el resto de los pasos son el inicio, los experimentos, la revisión y los resultados.</p>
     </div>
   </div>
 </div>
@@ -266,6 +302,432 @@ footer .links { display: flex; gap: 20px; flex-wrap: wrap; }
       </table>
     </div>
     <p class="note">Valores en moneda local. El año 1 es el año siguiente a la revisión de los datos. Cada fila sale de los archivos de <code>data/countries/</code> y de <code>data/sources/sources.yaml</code>. Los datos oficiales se citan con atribución; los archivos de las fuentes no se redistribuyen.</p>
+  </div>
+</section>
+
+<section id="explorar">
+  <div class="wrap">
+    <div class="sec-label">Explora un país</div>
+    <h2>Cambia de país y mira qué parámetros cambian.</h2>
+    <p class="sec-lead">Estos son los valores que el motor usaría por defecto para un negocio en cada país. Cada uno dice si es un hecho (con su fuente y su fecha) o un supuesto que alguien eligió y explicó.</p>
+    <div class="explorer">
+      <div class="picker" id="picker" role="group" aria-label="País"></div>
+      <div id="xp" aria-live="polite"></div>
+    </div>
+<!-- BEGIN GENERATED: country-data -->
+        <script type="application/json" id="country-data">
+{
+  "AR": {
+    "name": "Argentina",
+    "currency": "ARS",
+    "reviewed": "2026-12-12",
+    "file": "https://github.com/AndresGM7/latam-valuation-engine/blob/main/data/countries/ar.yaml",
+    "rows": [
+      {
+        "label": "Salario mínimo mensual",
+        "value": "ARS 406.400",
+        "kind": "hecho",
+        "as_of": "2026-12-01",
+        "source": "Salario Mínimo, Vital y Móvil, Resolución 4/2026 del Consejo Nacional del Empleo, la Productividad y el Salario Mínimo, Vital y Móvil",
+        "publisher": "República Argentina, Secretaría de Trabajo, Empleo y Seguridad Social",
+        "url": "https://www.argentina.gob.ar/trabajo/consejodelsalario"
+      },
+      {
+        "label": "Impuesto a las sociedades, año 1",
+        "value": "25,0 %",
+        "kind": "hecho",
+        "as_of": "2026-01-01",
+        "source": "Impuesto a las Ganancias, personas jurídicas, escala para ejercicios iniciados a partir del 1 de enero de 2026",
+        "publisher": "Agencia de Recaudación y Control Aduanero (ARCA)",
+        "url": "https://www.arca.gob.ar/gananciasYBienes/ganancias/personas-juridicas/determinacion/documentos/Ganancias-Escala-PJ-2026.pdf"
+      },
+      {
+        "label": "Última inflación anual",
+        "value": "33,1 %",
+        "kind": "hecho",
+        "as_of": "2026-10-31",
+        "source": "Principales variables y tasas de interés de préstamos, API de estadísticas monetarias v4.0",
+        "publisher": "Banco Central de la República Argentina",
+        "url": "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias"
+      },
+      {
+        "label": "Inflación esperada de largo plazo",
+        "value": "17,1 %",
+        "kind": "supuesto",
+        "as_of": null,
+        "source": "Relevamiento de Expectativas de Mercado (REM), November 2026, results tables",
+        "publisher": "Banco Central de la República Argentina",
+        "url": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-tablas-2026-11.xlsx"
+      },
+      {
+        "label": "Costo total del empleador sobre el salario",
+        "value": "1,34 ×",
+        "kind": "supuesto",
+        "as_of": null,
+        "source": "Employer charges and mandatory extra pay in Argentina: Ley 27.541 art. 19; Ley 23.660 art. 16; Ley de Contrato de Trabajo art. 121",
+        "publisher": "República Argentina, Infoleg",
+        "url": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/330000-334999/333564/texact.htm"
+      }
+    ],
+    "wacc": {
+      "cost_of_equity": 25.13,
+      "wacc": 19.62,
+      "erp": 13.48,
+      "crp": 9.28
+    }
+  },
+  "BR": {
+    "name": "Brasil",
+    "currency": "BRL",
+    "reviewed": "2026-12-12",
+    "file": "https://github.com/AndresGM7/latam-valuation-engine/blob/main/data/countries/br.yaml",
+    "rows": [
+      {
+        "label": "Salario mínimo mensual",
+        "value": "BRL 1.621",
+        "kind": "hecho",
+        "as_of": "2026-01-01",
+        "source": "Decreto 12.797 de 23 de dezembro de 2025, salário mínimo",
+        "publisher": "Presidência da República do Brasil",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm"
+      },
+      {
+        "label": "Impuesto a las sociedades, año 1",
+        "value": "34,0 %",
+        "kind": "supuesto",
+        "as_of": null,
+        "source": "IRPJ (Imposto sobre a Renda das Pessoas Jurídicas), orientação tributária",
+        "publisher": "Receita Federal do Brasil",
+        "url": "https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/tributos/IRPJ"
+      },
+      {
+        "label": "Última inflación anual",
+        "value": "4,8 %",
+        "kind": "hecho",
+        "as_of": "2026-11-30",
+        "source": "IPCA, variação acumulada em 12 meses (tabela 7060, variável 2265)",
+        "publisher": "IBGE",
+        "url": "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/-3/variaveis/2265?localidades=N1[all]&classificacao=315[7169]"
+      },
+      {
+        "label": "Inflación esperada de largo plazo",
+        "value": "4,0 %",
+        "kind": "supuesto",
+        "as_of": null,
+        "source": "Focus survey of market expectations, IPCA by calendar year (ExpectativasMercadoAnuais)",
+        "publisher": "Banco Central do Brasil, Olinda open-data API",
+        "url": "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$filter=Indicador%20eq%20'IPCA'%20and%20Data%20eq%20'2026-12-04'%20and%20baseCalculo%20eq%200&$format=json"
+      },
+      {
+        "label": "Costo total del empleador sobre el salario",
+        "value": "1,46 ×",
+        "kind": "supuesto",
+        "as_of": null,
+        "source": "Employer charges and mandatory extra pay in Brazil: Lei 8.212/1991 art. 22; Lei 8.036/1990 art. 15; Lei 4.090/1962 art. 1; Lei 9.424/1996 art. 15; Constituição Federal art. 7, XVII",
+        "publisher": "Presidência da República do Brasil",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm"
+      },
+      {
+        "label": "Negocios nuevos que siguen vivos a los 5 años",
+        "value": "37,3 %",
+        "kind": "hecho",
+        "as_of": "2022-12-31",
+        "source": "Demografia das Empresas e Estatísticas de Empreendedorismo 2022",
+        "publisher": "IBGE",
+        "url": "https://biblioteca.ibge.gov.br/visualizacao/livros/liv102143.pdf"
+      }
+    ],
+    "wacc": {
+      "cost_of_equity": 15.69,
+      "wacc": 12.26,
+      "erp": 7.3,
+      "crp": 3.1
+    }
+  },
+  "CL": {
+    "name": "Chile",
+    "currency": "CLP",
+    "reviewed": "2026-12-12",
+    "file": "https://github.com/AndresGM7/latam-valuation-engine/blob/main/data/countries/cl.yaml",
+    "rows": [
+      {
+        "label": "Salario mínimo mensual",
+        "value": "CLP 553.553",
+        "kind": "hecho",
+        "as_of": "2026-05-01",
+        "source": "Ingreso Mínimo Mensual (Ley 21.830)",
+        "publisher": "Dirección del Trabajo, Gobierno de Chile",
+        "url": "https://www.dt.gob.cl/portal/1628/w3-article-60141.html"
+      },
+      {
+        "label": "Impuesto a las sociedades, año 1",
+        "value": "25,5 %",
+        "kind": "hecho",
+        "as_of": "2026-10-17",
+        "source": "Ley 21.850",
+        "publisher": "Biblioteca del Congreso Nacional de Chile",
+        "url": "https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=21850"
+      },
+      {
+        "label": "Última inflación anual",
+        "value": "4,8 %",
+        "kind": "hecho",
+        "as_of": "2026-11-30",
+        "source": "Boletín Índice de Precios al Consumidor, noviembre de 2026",
+        "publisher": "Instituto Nacional de Estadísticas (INE)",
+        "url": "https://www.ine.gob.cl/docs/default-source/%C3%ADndice-de-precios-al-consumidor/boletines/espa%C3%B1ol/2026/boletin-%C3%ADndice-de-precios-al-consumidor-noviembre-2026.pdf"
+      },
+      {
+        "label": "Inflación esperada de largo plazo",
+        "value": "3,0 %",
+        "kind": "hecho",
+        "as_of": "2026-11-30",
+        "source": "Encuesta de Expectativas Económicas, expectativas de inflación (cuadro EXE_BCCH_01)",
+        "publisher": "Banco Central de Chile, Base de Datos Estadísticos",
+        "url": "https://si3.bcentral.cl/Siete/ES/Siete/Cuadro/CAP_EXP_ECO/MN_EXP_EC11/EXE_BCCH_01"
+      },
+      {
+        "label": "Costo total del empleador sobre el salario",
+        "value": "1,07 ×",
+        "kind": "supuesto",
+        "as_of": null,
+        "source": "Employer charges in Chile: Ley 19.728 art. 5; Ley 16.744 art. 15; Ley 21.735 art. 1 and transitional art. 4",
+        "publisher": "Biblioteca del Congreso Nacional de Chile",
+        "url": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=184979"
+      },
+      {
+        "label": "Negocios nuevos que siguen vivos a los 5 años",
+        "value": "49,4 %",
+        "kind": "hecho",
+        "as_of": "2013-12-31",
+        "source": "Boletín Dinámica Empresarial 2005-2014",
+        "publisher": "Ministerio de Economía, Fomento y Turismo de Chile",
+        "url": "https://www.economia.gob.cl/wp-content/uploads/2016/02/Bolet%C3%ADn-Din%C3%A1mica-Empresarial-2005-2014.pdf"
+      }
+    ],
+    "wacc": {
+      "cost_of_equity": 12.72,
+      "wacc": 10.03,
+      "erp": 5.25,
+      "crp": 1.05
+    }
+  },
+  "CO": {
+    "name": "Colombia",
+    "currency": "COP",
+    "reviewed": "2026-12-12",
+    "file": "https://github.com/AndresGM7/latam-valuation-engine/blob/main/data/countries/co.yaml",
+    "rows": [
+      {
+        "label": "Salario mínimo mensual",
+        "value": "COP 1.750.905",
+        "kind": "hecho",
+        "as_of": "2026-01-01",
+        "source": "Decreto 1469 de 2025, salario mínimo legal mensual para 2026",
+        "publisher": "República de Colombia (copy in the normograma of the Ministerio de Relaciones Exteriores)",
+        "url": "https://cancilleria.gov.co/normograma/compilacion/docs/decreto_1469_2025.htm"
+      },
+      {
+        "label": "Impuesto a las sociedades, año 1",
+        "value": "35,0 %",
+        "kind": "hecho",
+        "as_of": "2026-11-15",
+        "source": "Estatuto Tributario, artículo 240 (consolidated text)",
+        "publisher": "Secretaría General del Senado de la República de Colombia",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr010.html"
+      },
+      {
+        "label": "Última inflación anual",
+        "value": "6,6 %",
+        "kind": "hecho",
+        "as_of": "2026-11-30",
+        "source": "Boletín técnico, Índice de Precios al Consumidor, noviembre de 2026",
+        "publisher": "DANE",
+        "url": "https://www.dane.gov.co/files/operaciones/IPC/nov2026/bol-IPC-nov2026.pdf"
+      },
+      {
+        "label": "Inflación esperada de largo plazo",
+        "value": "3,0 %",
+        "kind": "hecho",
+        "as_of": "2026-01-01",
+        "source": "Decreto de ajuste de avalúos catastrales para 2026 (quotes the letter of the board of the Banco de la República with the inflation target)",
+        "publisher": "República de Colombia, hosted by the Departamento Nacional de Planeación",
+        "url": "https://colaboracion.dnp.gov.co/CDT/Normatividad/3.%20Decreto%20Ajuste%20de%20avalu%CC%81os%20Catastrales%202026.pdf"
+      },
+      {
+        "label": "Costo total del empleador sobre el salario",
+        "value": "1,33 ×",
+        "kind": "supuesto",
+        "as_of": null,
+        "source": "Employer charges and mandatory extra pay in Colombia: Código Sustantivo del Trabajo arts. 249 and 306; Ley 100 de 1993 art. 20; Ley 21 de 1982 art. 12; Decreto 1295 de 1994 art. 18; Estatuto Tributario art. 114-1",
+        "publisher": "Secretaría General del Senado de la República de Colombia",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/codigo_sustantivo_trabajo_pr008.html"
+      },
+      {
+        "label": "Tasa de crédito a pequeñas empresas",
+        "value": "22,6 %",
+        "kind": "hecho",
+        "as_of": "2026-11-01",
+        "source": "Certificación del Interés Bancario Corriente, vigencia 1 a 30 de noviembre de 2026 (Resolución 1707 de 2026)",
+        "publisher": "Superintendencia Financiera de Colombia",
+        "url": "https://www.superfinanciera.gov.co/publicaciones/10116308/superfinanciera-certifica-el-interes-bancario-corriente/"
+      },
+      {
+        "label": "Negocios nuevos que siguen vivos a los 5 años",
+        "value": "33,5 %",
+        "kind": "hecho",
+        "as_of": "2022-12-31",
+        "source": "La supervivencia empresarial en Colombia",
+        "publisher": "Confecámaras",
+        "url": "https://confecamaras.org.co/estudio/la-supervivencia-empresarial-en-colombia/"
+      }
+    ],
+    "wacc": {
+      "cost_of_equity": 15.07,
+      "wacc": 11.76,
+      "erp": 6.92,
+      "crp": 2.72
+    }
+  },
+  "MX": {
+    "name": "México",
+    "currency": "MXN",
+    "reviewed": "2026-12-12",
+    "file": "https://github.com/AndresGM7/latam-valuation-engine/blob/main/data/countries/mx.yaml",
+    "rows": [
+      {
+        "label": "Salario mínimo mensual",
+        "value": "MXN 9.577,22",
+        "kind": "hecho",
+        "as_of": "2026-01-01",
+        "source": "Tabla de salarios mínimos generales y profesionales vigentes a partir del 1 de enero de 2026",
+        "publisher": "Comisión Nacional de los Salarios Mínimos (CONASAMI)",
+        "url": "https://www.gob.mx/cms/uploads/attachment/file/1041076/Tabla_de_Salarios_M_nimos_2026.pdf"
+      },
+      {
+        "label": "Impuesto a las sociedades, año 1",
+        "value": "30,0 %",
+        "kind": "hecho",
+        "as_of": "2013-12-11",
+        "source": "Decreto que expide la Ley del Impuesto sobre la Renta, Diario Oficial de la Federación del 11 de diciembre de 2013",
+        "publisher": "Secretaría de Gobernación, Diario Oficial de la Federación",
+        "url": "https://dof.gob.mx/nota_detalle.php?codigo=5325371&fecha=11/12/2013"
+      },
+      {
+        "label": "Última inflación anual",
+        "value": "3,9 %",
+        "kind": "hecho",
+        "as_of": "2026-11-30",
+        "source": "Cuadro CP151, inflación anual (source: INEGI)",
+        "publisher": "Banco de México, Sistema de Información Económica",
+        "url": "https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?sector=8&accion=consultarCuadro&idCuadro=CP151&locale=es"
+      },
+      {
+        "label": "Inflación esperada de largo plazo",
+        "value": "3,8 %",
+        "kind": "hecho",
+        "as_of": "2026-12-01",
+        "source": "Encuesta sobre las Expectativas de los Especialistas en Economía del Sector Privado: noviembre de 2026",
+        "publisher": "Banco de México",
+        "url": "https://www.banxico.org.mx/publicaciones-y-prensa/encuestas-sobre-las-expectativas-de-los-especialis/%7BB513CE17-CDAB-AF7A-F415-24AE1870D2FA%7D.pdf"
+      },
+      {
+        "label": "Costo total del empleador sobre el salario",
+        "value": "1,29 ×",
+        "kind": "supuesto",
+        "as_of": null,
+        "source": "Tables and Figures for: Measuring the Cost of Salaried Labor in Latin America and the Caribbean (Alaimo, Bosch, Gualavisí and Villa, 2017)",
+        "publisher": "Inter-American Development Bank, Open Data",
+        "url": "https://data.iadb.org/dataset/tables-and-figures-for-measuring-the-cost-of-salaried-labor-in-latin-americ"
+      },
+      {
+        "label": "Negocios nuevos que siguen vivos a los 5 años",
+        "value": "35,7 %",
+        "kind": "hecho",
+        "as_of": "2019-12-31",
+        "source": "Estudio sobre la Demografía de los Negocios 2021, nota técnica",
+        "publisher": "INEGI",
+        "url": "https://inegi.org.mx/contenidos/programas/dn/2021/doc/Nota_Demo_Negocios.pdf"
+      }
+    ],
+    "wacc": {
+      "cost_of_equity": 15.25,
+      "wacc": 11.97,
+      "erp": 6.92,
+      "crp": 2.72
+    }
+  },
+  "PE": {
+    "name": "Perú",
+    "currency": "PEN",
+    "reviewed": "2026-12-12",
+    "file": "https://github.com/AndresGM7/latam-valuation-engine/blob/main/data/countries/pe.yaml",
+    "rows": [
+      {
+        "label": "Salario mínimo mensual",
+        "value": "PEN 1.230",
+        "kind": "hecho",
+        "as_of": "2026-10-01",
+        "source": "Decreto Supremo 015-2026-TR, Remuneración Mínima Vital",
+        "publisher": "República del Perú, Diario Oficial El Peruano",
+        "url": "https://busquedas.elperuano.pe/dispositivo/EX/2559163-1"
+      },
+      {
+        "label": "Impuesto a las sociedades, año 1",
+        "value": "29,5 %",
+        "kind": "hecho",
+        "as_of": "2026-11-30",
+        "source": "Tasas para la determinación del Impuesto a la Renta anual",
+        "publisher": "SUNAT",
+        "url": "https://orientacion.sunat.gob.pe/2900-03-tasas-para-la-determinacion-del-impuesto-a-la-renta-anual"
+      },
+      {
+        "label": "Última inflación anual",
+        "value": "6,3 %",
+        "kind": "hecho",
+        "as_of": "2026-11-30",
+        "source": "Serie PN01273PM, índice de precios al consumidor de Lima Metropolitana, variación porcentual a 12 meses",
+        "publisher": "Banco Central de Reserva del Perú",
+        "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01273PM/json/2026-6/2026-12"
+      },
+      {
+        "label": "Inflación esperada de largo plazo",
+        "value": "3,0 %",
+        "kind": "supuesto",
+        "as_of": null,
+        "source": "Serie PD12912AM, expectativa de inflación a 12 meses (encuesta de expectativas macroeconómicas)",
+        "publisher": "Banco Central de Reserva del Perú",
+        "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD12912AM/json/2026-8/2026-10"
+      },
+      {
+        "label": "Costo total del empleador sobre el salario",
+        "value": "1,35 ×",
+        "kind": "supuesto",
+        "as_of": null,
+        "source": "Employer charges and mandatory extra pay in Peru: EsSalud contribution (SUNAT guidance) and the two yearly gratificaciones with their extraordinary bonus (Sunafil, in El Peruano)",
+        "publisher": "SUNAT",
+        "url": "https://orientacion.sunat.gob.pe/node/496"
+      },
+      {
+        "label": "Tasa de crédito a pequeñas empresas",
+        "value": "19,2 %",
+        "kind": "hecho",
+        "as_of": "2026-11-30",
+        "source": "Tasas de interés activas promedio por modalidad, pequeña y microempresa, moneda nacional (series PN07843NM, PN07844NM, PN07861NM, PN07862NM)",
+        "publisher": "Banco Central de Reserva del Perú (source: SBS)",
+        "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN07843NM-PN07844NM-PN07861NM-PN07862NM/json/2026-8/2026-12"
+      }
+    ],
+    "wacc": {
+      "cost_of_equity": 14.11,
+      "wacc": 11.08,
+      "erp": 6.18,
+      "crp": 1.98
+    }
+  }
+}
+        </script>
+<!-- END GENERATED: country-data -->
   </div>
 </section>
 
@@ -478,6 +940,66 @@ document.querySelector('.tabs').addEventListener('keydown', e => {
   next.focus();
   next.click();
 });
+
+const BLOCKS = {
+  segments: ["Segmentos de clientes", "Quiénes son tus clientes y cuántos podrían ser: el tamaño del mercado de cada segmento.", "Toca: tamaño de mercado"],
+  value: ["Propuesta de valor", "Qué vendes y a qué precio: el precio y el costo variable de cada unidad. De aquí sale el margen que sostiene todo el plan.", "Toca: precio, costo variable"],
+  channels: ["Canales", "Cómo llegas al cliente y cuánto cuesta cada canal.", "Toca: costo por canal"],
+  relationships: ["Relaciones con clientes", "Qué tipo de relación tienes con cada segmento y en cuántos días te pagan.", "Toca: plazos de cobro"],
+  revenue: ["Fuentes de ingresos", "Qué parte del mercado alcanzas y a qué ritmo crece. Ingresos = mercado × penetración × precio.", "Toca: penetración, crecimiento, inflación esperada del país"],
+  resources: ["Recursos clave", "Los activos y las personas que necesitas. Las personas se costean con el salario mínimo y el costo del empleador del país; los activos se deprecian según las vidas útiles fiscales del país.", "Toca: salario mínimo, costo del empleador, vidas útiles"],
+  activities: ["Actividades clave", "La capacidad que necesitas para producir lo que vendes y los gastos fijos de operar.", "Toca: capacidad, gastos fijos"],
+  partners: ["Aliados clave", "Proveedores y socios, con sus plazos de pago.", "Toca: condiciones con proveedores"],
+  costs: ["Estructura de costos", "Reúne todo lo anterior y añade la industria, el primer año y la financiación. El país pone el impuesto, la inflación y el costo de capital.", "Toca: impuesto, inflación, WACC"]
+};
+const detail = document.getElementById('block-detail');
+function showBlock(id) {
+  const [title, text, touches] = BLOCKS[id];
+  detail.replaceChildren();
+  const h = document.createElement('h3'); h.textContent = title;
+  const p = document.createElement('p'); p.textContent = text;
+  const m = document.createElement('p'); m.className = 'touches'; m.textContent = touches;
+  detail.append(h, p, m);
+  document.querySelectorAll('.board .blk').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.block === id)));
+}
+document.querySelectorAll('.board .blk').forEach(b => b.addEventListener('click', () => showBlock(b.dataset.block)));
+showBlock('value');
+
+const DATA = JSON.parse(document.getElementById('country-data').textContent);
+const picker = document.getElementById('picker');
+const xp = document.getElementById('xp');
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function fmtDate(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-'); const M = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']; return `${Number(d)} ${M[Number(m) - 1]} ${y}`; }
+function showCountry(code) {
+  const c = DATA[code];
+  picker.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.code === code)));
+  xp.replaceChildren();
+  const head = el('div', 'xp-head');
+  head.append(el('h3', null, c.name), el('span', 'meta', `Moneda local: ${c.currency} · datos revisados el ${fmtDate(c.reviewed)}`));
+  const list = el('ul', 'params');
+  c.rows.forEach(r => {
+    const li = el('li');
+    li.append(el('span', 'k', r.label));
+    const v = el('span', 'v'); v.append(el('span', r.kind === 'supuesto' ? 'tag a' : 'tag', r.kind), document.createTextNode(r.value));
+    const s = el('span', 's');
+    if (r.kind === 'supuesto') { const a = el('a', null, 'Supuesto del proyecto: su razonamiento está en el archivo del país'); a.href = c.file; a.rel = 'noreferrer'; s.append(a); }
+    else {
+      if (r.url) { const a = el('a', null, r.publisher || r.source); a.href = r.url; a.rel = 'noreferrer'; s.append(a); }
+      else s.append(document.createTextNode(r.source || ''));
+      if (r.as_of) s.append(document.createTextNode(` · ${fmtDate(r.as_of)}`));
+    }
+    li.append(v, s); list.append(li);
+  });
+  const w = c.wacc, fmt = n => String(n.toFixed(2)).replace('.', ',') + ' %';
+  const wacc = el('div', 'xp-wacc');
+  [['Prima de riesgo país', fmt(w.crp)], ['Costo del capital propio', fmt(w.cost_of_equity)], ['WACC (dólares)', fmt(w.wacc)]].forEach(([k, v]) => { const d = el('div'); d.append(el('b', null, v), el('span', null, k)); wacc.append(d); });
+  xp.append(head, list, wacc);
+}
+Object.keys(DATA).forEach(code => {
+  const b = el('button', null, DATA[code].name); b.type = 'button'; b.dataset.code = code; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => showCountry(code)); picker.append(b);
+});
+showCountry('CO');
 </script>
 </body>
 </html>
