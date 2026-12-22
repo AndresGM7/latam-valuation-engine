@@ -480,10 +480,10 @@
     "seed": 2026,
     "currency": "COP",
     "metrics": {
-      "net_present_value": 180025163.309913,
-      "owners_net_present_value": 137143450.275504,
+      "net_present_value": 185466663.977369,
+      "owners_net_present_value": 140989534.488732,
       "wacc": 0.254,
-      "project_irr": 0.936604,
+      "project_irr": 0.946986,
       "project_irr_status": "unique",
       "initial_outlay": 46528766.0,
       "debt": 23264383.0,
@@ -499,9 +499,9 @@
       "units_per_day_year1": 54.471667,
       "unit_margin_year1": 11760.0,
       "break_even_units_year1": 17789.441723,
-      "operating_margin_last_year": 0.164297,
-      "terminal_value_share": 0.500832,
-      "survival_weighted_npv": 28350316.334753,
+      "operating_margin_last_year": 0.164446,
+      "terminal_value_share": 0.506341,
+      "survival_weighted_npv": 29450444.646949,
       "business_model_fit": {
         "score": 99.0,
         "contribution_margin": 0.9800000000000001,
@@ -512,29 +512,29 @@
     },
     "simulation": {
       "iterations": 2000,
-      "npv_mean": 162198126.031686,
-      "npv_std": 170660252.144688,
+      "npv_mean": 167226215.126376,
+      "npv_std": 173779389.040295,
       "npv_percentiles": {
-        "p5": -148669906.736143,
-        "p25": 28724381.026314,
-        "p50": 201985035.016006,
-        "p75": 311391116.0501,
-        "p95": 372457359.804312
+        "p5": -149677372.693473,
+        "p25": 31273721.23289,
+        "p50": 208115996.366076,
+        "p75": 319227354.822227,
+        "p95": 381158423.949378
       },
-      "share_npv_positive": 0.781,
+      "share_npv_positive": 0.784,
       "share_npv_positive_interval": [
-        0.762345,
-        0.798577
+        0.765429,
+        0.801482
       ],
-      "share_owners_npv_positive": 0.7645,
-      "project_irr_median": 1.048308,
-      "share_project_irr_unique": 0.937,
+      "share_owners_npv_positive": 0.766,
+      "project_irr_median": 1.059844,
+      "share_project_irr_unique": 0.9365,
       "peak_funding_monthly_percentiles": {
         "p5": 38160024.001611,
         "p25": 43687651.289849,
         "p50": 49490219.216958,
-        "p75": 72678195.864395,
-        "p95": 204553238.990963
+        "p75": 72628103.688184,
+        "p95": 205666050.602552
       }
     },
     "country_defaults": {
@@ -952,11 +952,11 @@
           "as_of": "2026-11-15"
         },
         "expected_inflation": {
-          "value": 0.03,
-          "unit": "ratio per year",
+          "value": 0.033,
+          "unit": "ratio per year, December on December",
           "kind": "fact",
-          "source": "co_inflation_target_2026",
-          "as_of": "2026-01-01"
+          "source": "co_banrep_eme_2026_12",
+          "as_of": "2026-12-16"
         },
         "employer_cost_factor": {
           "value": 1.3301,
@@ -964,6 +964,27 @@
           "kind": "assumption",
           "source": "co_labour_charges",
           "as_of": null
+        },
+        "expected_inflation_path.2026": {
+          "value": 0.0686,
+          "unit": "ratio per year, December on December",
+          "kind": "fact",
+          "source": "co_banrep_eme_2026_12",
+          "as_of": "2026-12-16"
+        },
+        "expected_inflation_path.2027": {
+          "value": 0.0531,
+          "unit": "ratio per year, December on December",
+          "kind": "fact",
+          "source": "co_banrep_eme_2026_12",
+          "as_of": "2026-12-16"
+        },
+        "expected_inflation_path.2028": {
+          "value": 0.04,
+          "unit": "ratio per year, December on December",
+          "kind": "fact",
+          "source": "co_banrep_eme_2026_12",
+          "as_of": "2026-12-16"
         },
         "depreciation_years.buildings": {
           "value": 45.0,

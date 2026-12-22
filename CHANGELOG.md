@@ -133,6 +133,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Colombia: expected inflation now follows the median answers of the Banco de la
+  República monthly expectations survey of December 2026 (published 16 December):
+  6.86 % for 2026, 5.31 % for 2027, 4.00 % for 2028 and 3.30 % for the long run
+  (the 3 % target stays in the note). The values were transcribed by a research
+  assistant from the bank's file and have not been opened with the maintainer's
+  own tools, and the bank's legal notice reserves commercial use, so this data
+  stays in the free tool. The country review date moves to 22 December 2026.
 - Amounts of money now always show two decimals in the wizard and on the
   landing ("COP 1.750.905,00", "BRL 1.621,00"), so a figure such as 1.621 is
   never read as one thousand six hundred twenty-one when the reader expects a

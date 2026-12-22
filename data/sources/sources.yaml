@@ -161,6 +161,15 @@ co_inflation_target_2026:
   retrieved: 2026-11-30
   redistribution: "Official legal text. Individual provisions are quoted; the text is not redistributed."
 
+co_banrep_eme_2026_12:
+  title: "Encuesta mensual de expectativas de analistas económicos (EME), diciembre de 2026, resultados de inflación (res_inf_dic2026.xlsx)"
+  publisher: "Banco de la República (Colombia)"
+  url: "https://www.banrep.gov.co/es/contenidos/encuestas-expectativas-economicas"
+  identifier: "Survey of 9-11 December 2026, all participating entities; file res_inf_dic2026.xlsx. The bank's site blocks automated reading: the figures were transcribed from that file by a research assistant on 2026-12-22 and not opened by the maintainer's tools"
+  published: "2026-12-16"
+  retrieved: 2026-12-22
+  redistribution: "Official statistics. Medians are quoted unaltered with the source and the date of consulting, as the bank's legal notice (last modified 2026-06-03) allows for statistical series. The same notice prohibits commercial or promotional use and transformation of its contents without prior written authorization, which has not been requested: use in this free tool only, and not in a paid layer."
+
 co_dane_ipc_nov2026:
   title: "Boletín técnico, Índice de Precios al Consumidor, noviembre de 2026"
   publisher: "DANE"

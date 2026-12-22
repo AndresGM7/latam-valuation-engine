@@ -3,7 +3,7 @@
 country: CO
 name: Colombia
 currency: COP
-reviewed: 2026-12-12
+reviewed: 2026-12-22
 
 minimum_wage_monthly:
   value: 1750905
@@ -29,18 +29,42 @@ corporate_tax_rate:
     (arts. 903-916), which taxes gross income at lower rates; it is not modelled.
 
 expected_inflation:
-  value: 0.03
-  unit: ratio per year
+  value: 0.033
+  unit: ratio per year, December on December
   kind: fact
-  source: co_inflation_target_2026
-  locator: 'Recitals: letter of the board of the Banco de la República'
-  as_of: 2026-01-01
+  source: co_banrep_eme_2026_12
+  locator: 'Table of inflation results, "%Anual en dic./2031", median, December 2026 survey'
+  as_of: 2026-12-16
   note: >-
-    Inflation target of the Banco de la República for 2026, as quoted in a government decree: the bank's
-    own site blocks automated reading. Twelve-month inflation is well above it (see latest_inflation). The
-    other country files use the official survey of forecasters for the coming years; Colombia's survey could
-    not be read (the bank's pages require a sign-in or a captcha), so the target is used for every year and
-    the near years are probably understated. Override it in the questionnaire if you have the survey.
+    Long-run rate, used from 2029 and for growth after the horizon: the analysts' median for December 2031
+    (five years ahead; 33 answers). It is the rate of one year, not an average of 2029 to 2031. The Banco de la
+    República's target is 3% (letter of its board quoted in the 2026 cadastral decree, source co_inflation_target_2026).
+    The figures of this file come from the bank's file as transcribed by a research assistant; the bank's site
+    blocks automated reading. Override them in the questionnaire if you have the file.
+
+expected_inflation_path:
+  2026:
+    value: 0.0686
+    unit: ratio per year, December on December
+    kind: fact
+    source: co_banrep_eme_2026_12
+    locator: 'Table of inflation results, "% Anual en dic/2026", median, December 2026 survey'
+    as_of: 2026-12-16
+    note: "Median of 39 analysts surveyed on 9-11 December, with eleven months of the year already known (November twelve-month inflation: 6.62%)."
+  2027:
+    value: 0.0531
+    unit: ratio per year, December on December
+    kind: fact
+    source: co_banrep_eme_2026_12
+    locator: 'Table of inflation results, "%Anual en dic./2027", median, December 2026 survey'
+    as_of: 2026-12-16
+  2028:
+    value: 0.04
+    unit: ratio per year, December on December
+    kind: fact
+    source: co_banrep_eme_2026_12
+    locator: 'Table of inflation results, "%Anual en dic./2028", median, December 2026 survey'
+    as_of: 2026-12-16
 
 latest_inflation:
   value: 0.0662

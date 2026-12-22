@@ -141,11 +141,11 @@ one file.
 | Argentina | ARS | 406,400 | 25.0% | 5 years, indexed | 2026: 31.1%; 2027: 23.2%; 2028: 17.1%; then 17.1% (a) | 33.10% (Oct 2026) | 1.3433 (a) | 50 / 10 (a) / 10 (a) / 5 (a) / 3 (a) | n/a | no official figure found |
 | Brazil | BRL | 1,621 | 34.0% (a) | no time limit, up to 30% of each year's profit | 2026: 5.2%; 2027: 5.3%; 2028: 4.0%; 2029: 4.0%; 2030: 4.0%; then 4.0% (a) | 4.82% (Nov 2026) | 1.4611 (a) | 25 / 10 / 10 / 5 / 5 | n/a | 37.3% |
 | Chile | CLP | 553,553 | 27.0%; 2026: 27.0%; 2027: 25.5%; 2028: 24.0%; 2029: 23.0% | no time limit, indexed | 2026: 4.6%; 2027: 3.2%; 2028: 3.0%; then 3.0% | 4.80% (Nov 2026) | 1.0680 (a) | 50 / 15 / 7 / 7 / 6 | n/a | 49.4% |
-| Colombia | COP | 1,750,905 | 35.0% | 12 years | 3.0% | 6.62% (Nov 2026) | 1.3301 (a) | 45 / 10 / 10 / 10 / 5 | 22.58% | 33.5% |
+| Colombia | COP | 1,750,905 | 35.0% | 12 years | 2026: 6.9%; 2027: 5.3%; 2028: 4.0%; then 3.3% | 6.62% (Nov 2026) | 1.3301 (a) | 45 / 10 / 10 / 10 / 5 | 22.58% | 33.5% |
 | Mexico | MXN | 9,577.22 | 30.0% | 10 years, indexed | 2026: 4.0%; 2027: 3.9%; 2028: 3.8%; then 3.8% | 3.88% (Nov 2026) | 1.2924 (a) | 20 / 10 / 10 / 4 / 3.33 | n/a | 35.7% |
 | Peru | PEN | 1,230 | 29.5% | 4 years | 2027: 3.0%; then 3.0% (a) | 6.27% (Nov 2026) | 1.3547 (a) | 20 / 10 / 10 / 5 / 4 | 19.23% | no official figure found |
 
-(a) marks an assumption: a figure built or chosen by this project, with its reasoning in the country file. Everything else is a fact with source, locator and date in `data/countries/` and `data/sources/sources.yaml`. Country files reviewed on 2026-12-12.
+(a) marks an assumption: a figure built or chosen by this project, with its reasoning in the country file. Everything else is a fact with source, locator and date in `data/countries/` and `data/sources/sources.yaml`. Country files reviewed on 2026-12-12, 2026-12-22.
 <!-- END GENERATED: country-defaults -->
 
 How to read these defaults:
@@ -170,9 +170,11 @@ How to read these defaults:
   expects, marked as an assumption. Argentina's market median falls from 30.4%
   in 2026 to 15.3% in 2028 and is held there: no market expectation beyond 2028
   is published, and the government's budget path (10% in 2028, 6% in 2029) is a
-  policy assumption, not an expectation. Colombia's survey could not be read
-  automatically, so its file uses the 3% target for every year, which probably
-  understates the near years. A questionnaire can replace any path with one
+  policy assumption, not an expectation. Colombia's path is the median of the
+  Banco de la República's monthly survey of December 2026 (6.86% for 2026, 5.31%
+  for 2027, 4.00% for 2028, then 3.30%, the figure for December 2031); the bank's
+  site blocks automated reading, so the figures were transcribed from its file by
+  a research assistant and are to be checked against it. A questionnaire can replace any path with one
   rate (`inflation`).
 - **Employer cost factor** is the yearly cost of an employee divided by twelve
   gross monthly salaries. Each factor is built from the statutory charges that
@@ -203,22 +205,22 @@ Amounts in COP, nominal. Engine output for the answers in `examples/questionnair
 | | Year 0 | Year 1 | Year 2 | Year 3 | Year 4 | Year 5 |
 |---|---:|---:|---:|---:|---:|---:|
 | Units sold |  | 19,610 | 21,179 | 22,873 | 24,703 | 26,679 |
-| Revenue |  | 470,635,200 | 523,534,596 | 582,379,885 | 647,839,384 | 720,656,531 |
-| Operating profit |  | 21,407,413 | 41,229,003 | 63,781,106 | 89,385,709 | 118,401,443 |
-| Capital expenditure | 53,000,000 | 0 | 0 | 0 | 0 | 6,753,053 |
-| Free cash flow | -46,528,766 | 20,542,185 | 33,507,974 | 48,257,787 | 65,001,947 | 66,198,858 |
+| Revenue |  | 470,635,200 | 528,617,457 | 589,746,779 | 657,945,097 | 734,029,868 |
+| Operating profit |  | 21,407,413 | 41,686,566 | 64,662,546 | 90,872,080 | 120,708,125 |
+| Capital expenditure | 53,000,000 | 0 | 0 | 0 | 0 | 6,878,370 |
+| Free cash flow | -46,528,766 | 20,612,075 | 33,836,796 | 48,868,382 | 66,013,018 | 67,389,000 |
 
 | Central case | |
 |---|---:|
-| Net present value at the cost of capital (25.40%) | 180,025,163 |
-| Present value of the owners' flows at their required return | 137,143,450 |
+| Net present value at the cost of capital (25.40%) | 185,466,664 |
+| Present value of the owners' flows at their required return | 140,989,534 |
 | Initial outlay (assets plus first-year working capital) | 46,528,766 |
 | Largest cumulative cash shortfall | 46,528,766 |
 | Year in which cumulative cash flow turns positive | 2 |
 | Units to cover first-year fixed costs | 17,789 |
 | Units sold in year 1 | 19,610 (54.5 a day) |
-| Share of the value that comes after year 5 | 50.1% |
-| Net present value weighted by the survival of new firms | 28,350,316 |
+| Share of the value that comes after year 5 | 50.6% |
+| Net present value weighted by the survival of new firms | 29,450,445 |
 <!-- END GENERATED: example-central -->
 
 <!-- BEGIN GENERATED: example-uncertainty -->
@@ -226,39 +228,42 @@ Amounts in COP, nominal. Engine output for the answers in `examples/questionnair
 
 | Net present value | |
 |---|---:|
-| 5th percentile | -148,669,907 |
-| 25th percentile | 28,724,381 |
-| Median | 201,985,035 |
-| 75th percentile | 311,391,116 |
-| 95th percentile | 372,457,360 |
-| Mean | 162,198,126 |
-| Share of cases with a positive value | 78.1% (95% interval 76.2% to 79.9%) |
-| Share of cases in which the owners earn more than their required return | 76.4% |
+| 5th percentile | -149,677,373 |
+| 25th percentile | 31,273,721 |
+| Median | 208,115,996 |
+| 75th percentile | 319,227,355 |
+| 95th percentile | 381,158,424 |
+| Mean | 167,226,215 |
+| Share of cases with a positive value | 78.4% (95% interval 76.5% to 80.1%) |
+| Share of cases in which the owners earn more than their required return | 76.6% |
 
 | Driver, one at a time | Low | High | Net present value at low | at high |
 |---|---:|---:|---:|---:|
-| first-year penetration | 1.50% | 3.50% | -212,674,390 | 371,114,175 |
-| yearly growth of customers | 0.0% | 20.0% | 30,123,683 | 284,481,596 |
-| price | -10% | +10% | 97,289,291 | 262,667,546 |
-| variable cost share | 40.5% | 49.5% | 254,038,659 | 106,011,668 |
-| payroll | -10% | +10% | 220,564,222 | 139,486,104 |
-| required return of the owners | 28.0% | 32.0% | 193,110,699 | 168,124,044 |
+| first-year penetration | 1.50% | 3.50% | -214,770,352 | 379,317,784 |
+| yearly growth of customers | 0.0% | 20.0% | 31,450,507 | 292,291,875 |
+| price | -10% | +10% | 101,018,197 | 269,821,640 |
+| variable cost share | 40.5% | 49.5% | 261,013,937 | 109,919,391 |
+| payroll | -10% | +10% | 226,785,394 | 144,147,934 |
+| required return of the owners | 28.0% | 32.0% | 199,034,901 | 173,141,064 |
 <!-- END GENERATED: example-uncertainty -->
 
 <!-- BEGIN GENERATED: example-checks -->
 | Level | Check | Reference |
 |---|---|---|
-| context | Prices and costs are indexed at 3.0% a year. The latest twelve-month inflation in Colombia is 6.6%. | Boletín técnico, Índice de Precios al Consumidor, noviembre de 2026, DANE, Summary: twelve-month change of the consumer price index, November 2026 (as of 2026-11-30). https://www.dane.gov.co/files/operaciones/IPC/nov2026/bol-IPC-nov2026.pdf |
-| context | The owners' required return (30.0%) is at or above the cost of equity of a diversified investor in Colombia (12.8% in COP, from unlevered beta 0.63 of 'Restaurant/Dining' and 3.0% average expected inflation). An owner whose wealth is concentrated in the business usually requires more. | Damodaran country risk premiums (July 2026 edition) and industry betas (January 2026 edition), see THIRD_PARTY.md. |
+| context | Prices and costs are indexed at 5.3% in 2027 and 3.3% in 2031. The latest twelve-month inflation in Colombia is 6.6%. | Boletín técnico, Índice de Precios al Consumidor, noviembre de 2026, DANE, Summary: twelve-month change of the consumer price index, November 2026 (as of 2026-11-30). https://www.dane.gov.co/files/operaciones/IPC/nov2026/bol-IPC-nov2026.pdf |
+| context | The calendar year of year 1 was not stated, so it is taken as 2027, the year after the data for Colombia was reviewed (2026-12-22). Expected inflation follow that calendar; state `first_year` if the plan starts in another year. |  |
+| context | The owners' required return (30.0%) is at or above the cost of equity of a diversified investor in Colombia (13.7% in COP, from unlevered beta 0.63 of 'Restaurant/Dining' and 3.8% average expected inflation). An owner whose wealth is concentrated in the business usually requires more. | Damodaran country risk premiums (July 2026 edition) and industry betas (January 2026 edition), see THIRD_PARTY.md. |
 | context | The loan rate (32.0%) is at or above the published reference for small-business credit (22.6%). | Certificación del Interés Bancario Corriente, vigencia 1 a 30 de noviembre de 2026 (Resolución 1707 de 2026), Superintendencia Financiera de Colombia, Line "Crédito productivo rural" (as of 2026-11-01). https://www.superfinanciera.gov.co/publicaciones/10116308/superfinanciera-certifica-el-interes-bancario-corriente/ Note: Interés Bancario Corriente certified for 1 to 30 November 2026; it is replaced every month. This is the lowest of the productive-credit lines certified: larger productive credit 28.23%, urban productive credit 39.91% and urban popular productive credit 58.96%. A loan rate under it is below every one of them. |
 | context | Covering the first-year fixed costs takes 17,790 units; the central case sells 19,610 in year 1 (54.5 per day over 360 days). |  |
-| context | In Colombia, 34% of new firms are still operating after 5 years. Weighting every year's flow by the share of firms still alive gives a net present value of 28,350,316 COP, against 180,025,163 if the plan holds. | La supervivencia empresarial en Colombia, Confecámaras, First paragraph (as of 2022-12-31). https://confecamaras.org.co/estudio/la-supervivencia-empresarial-en-colombia/ Note: Firms registered in the chambers of commerce in 2017 that were active at the end of 2022 (formal firms only). Years 1 to 4 are interpolated at a constant yearly rate. |
+| context | In Colombia, 34% of new firms are still operating after 5 years. Weighting every year's flow by the share of firms still alive gives a net present value of 29,450,445 COP, against 185,466,664 if the plan holds. | La supervivencia empresarial en Colombia, Confecámaras, First paragraph (as of 2022-12-31). https://confecamaras.org.co/estudio/la-supervivencia-empresarial-en-colombia/ Note: Firms registered in the chambers of commerce in 2017 that were active at the end of 2022 (formal firms only). Years 1 to 4 are interpolated at a constant yearly rate. |
 | notice | The operating margin of year 5 is 16.4%. The 184 listed companies of 'Restaurant/Dining' in emerging markets earn 4.2% in aggregate. They are not small businesses, but a margin several times theirs needs a reason the plan can name. | Aswath Damodaran, NYU Stern, operating and net margins by industry, emerging markets, updated 2026-01-05 (see THIRD_PARTY.md). |
 | context | First-year revenue in the central case is 11.5 times the reference for 'micro_food_and_accommodation' (40,899,869 COP/year). | Encuesta de Micronegocios (EMICRON) 2024, anexos, DANE, Sheet I.2, row "Alojamiento y servicios de comida": sales (H22) over number of micro-businesses (B22) (as of 2024-12-31). https://www.dane.gov.co/files/operaciones/EMICRON/anex-EMICRON-2024.xlsx Note: Mean, not median: total sales over the number of micro-businesses (up to 9 people, formal and informal), 2024 pesos. |
 
 | Country parameter used | Value | Kind | Source or reasoning |
 |---|---:|---|---|
-| `expected_inflation` | 0.03 ratio per year | fact | Decreto de ajuste de avalúos catastrales para 2026 (quotes the letter of the board of the Banco de la República with the inflation target), Recitals: letter of the board of the Banco de la República. https://colaboracion.dnp.gov.co/CDT/Normatividad/3.%20Decreto%20Ajuste%20de%20avalu%CC%81os%20Catastrales%202026.pdf |
+| `expected_inflation_path.2027` | 0.0531 ratio per year, December on December | fact | Encuesta mensual de expectativas de analistas económicos (EME), diciembre de 2026, resultados de inflación (res_inf_dic2026.xlsx), Table of inflation results, "%Anual en dic./2027", median, December 2026 survey. https://www.banrep.gov.co/es/contenidos/encuestas-expectativas-economicas |
+| `expected_inflation_path.2028` | 0.04 ratio per year, December on December | fact | Encuesta mensual de expectativas de analistas económicos (EME), diciembre de 2026, resultados de inflación (res_inf_dic2026.xlsx), Table of inflation results, "%Anual en dic./2028", median, December 2026 survey. https://www.banrep.gov.co/es/contenidos/encuestas-expectativas-economicas |
+| `expected_inflation` | 0.033 ratio per year, December on December | fact | Encuesta mensual de expectativas de analistas económicos (EME), diciembre de 2026, resultados de inflación (res_inf_dic2026.xlsx), Table of inflation results, "%Anual en dic./2031", median, December 2026 survey. https://www.banrep.gov.co/es/contenidos/encuestas-expectativas-economicas |
 | `corporate_tax_rate` | 0.35 ratio | fact | Estatuto Tributario, artículo 240 (consolidated text), Article 240, first paragraph. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr010.html |
 | `tax_loss_carryforward` | 12 years (0 = no limit); 12 years | fact | Estatuto Tributario, artículo 147 (consolidated text), Article 147, first paragraph: losses offset against ordinary net income of the twelve following tax periods. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr006.html |
 | `employer_cost_factor` | 1.3301 ratio | assumption | Employer charges and mandatory extra pay in Colombia: Código Sustantivo del Trabajo arts. 249 and 306; Ley 100 de 1993 art. 20; Ley 21 de 1982 art. 12; Decreto 1295 de 1994 art. 18; Estatuto Tributario art. 114-1. http://www.secretariasenado.gov.co/senado/basedoc/codigo_sustantivo_trabajo_pr008.html |
@@ -266,7 +271,7 @@ Amounts in COP, nominal. Engine output for the answers in `examples/questionnair
 | `depreciation_years.computers` | 5 years | fact | Estatuto Tributario, artículo 137 (consolidated text), Article 137, paragraph 1: "Equipo de computación", 20%. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr005.html |
 | `depreciation_years.furniture` | 10 years | fact | Estatuto Tributario, artículo 137 (consolidated text), Article 137, paragraph 1: "Muebles y enseres", 10%. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr005.html |
 | `depreciation_years.machinery` | 10 years | fact | Estatuto Tributario, artículo 137 (consolidated text), Article 137, paragraph 1: "Maquinaria, equipos", 10%. http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario_pr005.html |
-| `terminal_growth` | 0.03 ratio | assumption | Equal to the expected inflation after the horizon: the business then grows with prices and not in volume. |
+| `terminal_growth` | 0.033 ratio | assumption | Equal to the expected inflation after the horizon: the business then grows with prices and not in volume. |
 <!-- END GENERATED: example-checks -->
 
 Read together, the tables say more than the headline value does. The central
