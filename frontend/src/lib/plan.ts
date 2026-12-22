@@ -39,6 +39,8 @@ export interface PlanRole {
 
 export interface PlanAnswers {
   first_year: number | null;
+  start_month: number; // 1 = January
+  seasonality: number[]; // 12 weights, January first
   segment_size: number;
   segment_source: string;
   penetration_min_pct: number;
@@ -70,6 +72,8 @@ export interface PlanAnswers {
 
 export const EMPTY_PLAN: PlanAnswers = {
   first_year: null,
+  start_month: 1,
+  seasonality: Array<number>(12).fill(1),
   segment_size: 0,
   segment_source: "",
   penetration_min_pct: 0,
@@ -141,6 +145,11 @@ export function planProblems(plan: PlanAnswers): string[] {
   const text = (v: string) => v.trim().length <= MAX_TEXT;
 
   add(plan.first_year === null || within(plan.first_year, 2000, 2100), "El año 1 va de 2000 a 2100.");
+  add(Number.isInteger(plan.start_month) && within(plan.start_month, 1, 12), "El mes de inicio va de 1 (enero) a 12 (diciembre).");
+  add(
+    plan.seasonality.length === 12 && plan.seasonality.every((w) => within(w, 0, 1_000_000)) && plan.seasonality.some((w) => w > 0),
+    "La estacionalidad necesita 12 pesos mensuales, de 0 a 1.000.000, y al menos un mes con peso mayor que cero.",
+  );
   add(Number.isInteger(plan.segment_size) && within(plan.segment_size, 1, MAX_COUNT), "Indica cuántas personas o empresas hay en tu segmento (un número entero positivo).");
   add(plan.segment_source.trim().length >= 3 && text(plan.segment_source), "Indica de dónde sale el tamaño del segmento (de 3 a 500 caracteres).");
   add(
@@ -206,6 +215,7 @@ export function toQuestionnaire(identity: QuestionnaireIdentity, plan: PlanAnswe
     country: identity.country,
     horizon_years: Math.max(3, Math.min(10, Math.round(identity.horizon_years))),
     ...(plan.first_year ? { first_year: plan.first_year } : {}),
+    ...(plan.start_month !== 1 ? { start_month: plan.start_month } : {}),
     ...(identity.industry ? { industry: identity.industry } : {}),
     market: {
       segment_size: Math.round(plan.segment_size),
@@ -218,6 +228,7 @@ export function toQuestionnaire(identity: QuestionnaireIdentity, plan: PlanAnswe
       yearly_growth_max: ratio(plan.growth_max_pct),
       purchases_per_customer_per_year: plan.purchases_per_customer_per_year,
       ...(plan.capacity_units_per_year > 0 ? { capacity_units_per_year: plan.capacity_units_per_year } : {}),
+      ...(plan.seasonality.every((w) => w === plan.seasonality[0]) ? {} : { seasonality: plan.seasonality }),
     },
     offer: {
       price: plan.price,

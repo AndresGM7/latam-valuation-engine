@@ -62,6 +62,7 @@ export interface PlanSimulation {
   share_owners_npv_positive: number;
   project_irr_median: number | null;
   share_project_irr_unique: number;
+  peak_funding_monthly_percentiles?: Record<"p5" | "p25" | "p50" | "p75" | "p95", number>;
 }
 
 /** Heuristic 0-100 score of the plan's own numbers; each part goes from 0 to 1. */
@@ -81,6 +82,8 @@ export interface PlanMetrics {
   debt: number;
   equity: number;
   peak_funding_need: number;
+  peak_funding_need_monthly: number;
+  peak_funding_month: number;
   payback_year: number | null;
   units_year1: number;
   payroll_year1: Record<"production" | "admin" | "sales", number>;
@@ -116,6 +119,15 @@ export interface PlanEvaluation {
     capital_expenditure: number[];
     free_cash_flow: number[];
     investor_cash_flow: number[];
+  };
+  monthly: {
+    calendar_month: number[];
+    revenue: number[];
+    operating_cash_flow: number[];
+    free_cash_flow: number[];
+    cumulative_cash: number[];
+    peak_funding_need: number;
+    peak_funding_month: number;
   };
   metrics: PlanMetrics;
   simulation: PlanSimulation | null;

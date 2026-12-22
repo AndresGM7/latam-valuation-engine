@@ -9,7 +9,7 @@ import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
-import { DemandCard } from "../planFields";
+import { DemandCard, SeasonalityCard } from "../planFields";
 import { Card, StepHeader, TextField, WizardFooter } from "../ui";
 import { useLiveWords } from "../../lib/livePreview";
 import { useWizard } from "../../lib/wizardStore";
@@ -161,6 +161,7 @@ export function RevenueStreamsStep({ goNext, goBack }: StepProps) {
       </div>
 
       <DemandCard />
+      <SeasonalityCard />
 
       <WizardFooter onBack={goBack} onNext={() => onSubmit()} />
     </form>

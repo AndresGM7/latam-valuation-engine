@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { api } from "../api/client";
 import { RELATION_PRESETS, ROTATION_PRESETS, type Area, type AssetClass, type PlanAnswers } from "../lib/plan";
+import { MONTH_NAMES, SEASON_PRESETS, presetOf } from "../lib/seasonality";
 import { useWizard } from "../lib/wizardStore";
 import { Card, NumberField, TextField } from "./ui";
 
@@ -171,6 +172,63 @@ export function DemandCard() {
           quieres, indica la parte del mercado que esperas ganar.
         </p>
       )}
+    </Card>
+  );
+}
+
+export function SeasonalityCard() {
+  const { plan, set } = usePlan();
+  const preset = presetOf(plan.seasonality);
+  return (
+    <Card
+      className="mb-6"
+      title="Cómo se reparten tus ventas en el año"
+      subtitle="Reparte las ventas de cada año entre sus meses; no cambia el total del año. Sirve para ver en qué mes te falta más caja. Los puntos de partida son formas aproximadas, no mediciones: reemplázalas con las ventas por mes de tu negocio o de uno parecido."
+    >
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div>
+          <label className="label" htmlFor="season-preset">Punto de partida</label>
+          <select
+            id="season-preset"
+            className="input"
+            value={preset?.id ?? "custom"}
+            onChange={(e) => {
+              const chosen = SEASON_PRESETS.find((p) => p.id === e.target.value);
+              if (chosen) set({ seasonality: [...chosen.weights] });
+            }}
+          >
+            {SEASON_PRESETS.map((p) => (
+              <option key={p.id} value={p.id}>{p.label}</option>
+            ))}
+            {!preset && <option value="custom">Personalizada</option>}
+          </select>
+          <p className="mt-1 text-xs text-navy-500">{preset?.note ?? "Pesos que ajustaste tú."}</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="start-month">Mes en que empieza el año 1</label>
+          <select id="start-month" className="input" value={plan.start_month} onChange={(e) => set({ start_month: Number(e.target.value) })}>
+            {MONTH_NAMES.map((name, i) => (
+              <option key={name} value={i + 1}>{name}</option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-navy-500">Ubica los meses fuertes dentro de tu año de operación.</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+        {MONTH_NAMES.map((name, i) => (
+          <NumberField
+            key={name}
+            label={name}
+            value={plan.seasonality[i]}
+            min={0}
+            step={0.1}
+            onChange={(v) => set({ seasonality: plan.seasonality.map((w, j) => (j === i ? v : w)) })}
+          />
+        ))}
+      </div>
+      <p className="mt-3 text-xs text-navy-500">
+        Solo importa la proporción entre meses: 2 frente a 1 es el doble de ventas. Un mes en 0 no vende.
+      </p>
     </Card>
   );
 }

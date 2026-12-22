@@ -49,6 +49,8 @@ const fullPlan = {
   growth_max_pct: 25,
   purchases_per_customer_per_year: 12,
   capacity_units_per_year: 20000,
+  start_month: 4,
+  seasonality: [0.8, 0.7, 0.8, 0.8, 1, 1.4, 1, 0.8, 0.8, 0.9, 1.2, 1.8],
   price: 18000,
   variable_cost_pct: 45,
   assets: [
@@ -221,6 +223,16 @@ for (const s of samples) {
     }
   }
   if (s.plan && s.plan.capacity_units_per_year > 0 && !("capacity_units_per_year" in s.body.market)) missing.push("body market.capacity_units_per_year");
+  if (s.plan && s.plan.seasonality.some((w) => w !== s.plan.seasonality[0]) && !Array.isArray(s.body.market.seasonality)) missing.push("body market.seasonality");
+  if (s.plan && s.plan.start_month !== 1 && s.body.start_month !== s.plan.start_month) missing.push("body start_month");
+  if (s.plan && s.plan.seasonality.every((w) => w === s.plan.seasonality[0]) && "seasonality" in s.body.market) missing.push("a flat season is not sent");
+  const mo = data.monthly;
+  const monthsExpected = data.yearly.revenue.length * 12 + 1;
+  for (const k of ["calendar_month", "revenue", "operating_cash_flow", "free_cash_flow", "cumulative_cash"]) {
+    const want = k === "calendar_month" ? monthsExpected - 1 : monthsExpected;
+    if (!Array.isArray(mo?.[k]) || mo[k].length !== want) missing.push(`monthly.${k} with ${want} entries`);
+  }
+  if (mo && !(mo.peak_funding_need >= data.metrics.peak_funding_need - 1e-6)) missing.push("monthly low is not above the yearly low");
   if (missing.length) {
     console.error(`FAIL ${s.label}: answer lacks ${missing.join(", ")}`);
     failed = true;

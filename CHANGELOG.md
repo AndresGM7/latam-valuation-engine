@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Monthly view of the plan. Each year's sales are spread over its twelve months
+  with a seasonality the user states (12 weights, January first, plus the month
+  in which year 1 starts) and with prices rising inside the year. The months add
+  up to each yearly figure, so the net present value and the yearly plan do not
+  change; what is new is the month in which the business needs the most cash
+  (`peak_funding_need_monthly`, `peak_funding_month`, and its range in the
+  simulation), the monthly series in the response (`monthly`) and a chart and
+  table in the results. The wizard offers starting shapes for food, appliances,
+  apparel and cars; they are illustrative, not measured, and the user is asked
+  to replace them with the sales of a comparable business. Not modelled:
+  customers arriving during the year and months of delay between a sale and the
+  cash. Taxes, working capital and purchases of assets are spread evenly over
+  the months of their year.
 - Wizard visuals, in step with the landing: translucent glass panels for the
   figure tiles and the printed board's screen version, a slow drifting light
   behind the page, a short fade-in when the step changes, and a highlighted

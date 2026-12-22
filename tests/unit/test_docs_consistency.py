@@ -334,6 +334,22 @@ class TestWizardMotion:
         assert re.search(r"@media screen\s*\{\s*\.glass\s*\{", css)
 
 
+class TestSeasonPresets:
+    def test_every_wizard_preset_has_twelve_usable_weights_and_the_first_is_flat(self):
+        text = _read("frontend/src/lib/seasonality.ts")
+        weights = [
+            [float(x) for x in row.split(",")]
+            for row in re.findall(r"weights: \[([\d.,\s]+)\]", text)
+        ]
+        assert len(weights) == 4
+        assert all(len(w) == 12 and min(w) >= 0 and sum(w) > 0 for w in weights)
+        assert "label: \"Sin estacionalidad\"" in text and "weights: FLAT_SEASON" in text
+
+    def test_the_presets_are_described_as_illustrative_not_measured(self):
+        text = _read("frontend/src/lib/seasonality.ts")
+        assert "not measurements" in text
+
+
 class TestLinks:
     def test_relative_markdown_links_resolve(self):
         broken = []

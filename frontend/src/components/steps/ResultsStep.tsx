@@ -16,6 +16,7 @@ import { useMemo } from "react";
 import { Card, ProgressBar, StatTile } from "../ui";
 import { CanvasBoard, CHECK_TITLES } from "../CanvasBoard";
 import { Tornado } from "../Tornado";
+import { MonthlyChart, monthName } from "../MonthlyChart";
 import { count, decimalComma, formatNumber, money } from "../../lib/format";
 import { checkMessage } from "../../lib/checkMessages";
 import { ledgerLabel, ledgerNote, ledgerValue } from "../../lib/ledger";
@@ -103,6 +104,15 @@ export function ResultsStep() {
         <StatTile label="Valor presente neto" value={`${money(central)} ${cur}`} hint="Caso central, al costo de capital" />
         <StatTile label="Para los dueños" value={`${money(m.owners_net_present_value)} ${cur}`} hint="Lo que ponen y reciben, a su retorno exigido" />
         <StatTile label="Mayor faltante de caja" value={`${money(m.peak_funding_need)} ${cur}`} hint={m.payback_year ? `El flujo de caja libre acumulado deja de ser negativo en el año ${m.payback_year}` : "El flujo de caja libre acumulado sigue negativo al final del horizonte"} />
+        <StatTile
+          label="Punto más bajo de la caja, mes a mes"
+          value={`${money(m.peak_funding_need_monthly)} ${cur}`}
+          hint={
+            m.peak_funding_month === 0
+              ? "Es la inversión inicial: después de ella la caja no vuelve a caer más"
+              : `En el mes ${m.peak_funding_month} (${monthName(plan.monthly.calendar_month[m.peak_funding_month - 1])}); no es menor que el faltante anual`
+          }
+        />
         <StatTile label="Unidades para cubrir costos fijos" value={m.break_even_units_year1 === null ? "sin margen" : count(Math.ceil(m.break_even_units_year1))} hint={`El caso central vende ${count(m.units_year1)} en el año 1 (${formatNumber(m.units_per_day_year1, 1)} por día)`} />
         <StatTile label="Peso del valor después del horizonte" value={pct(m.terminal_value_share, 0)} hint="Valor presente de lo que llega después del último año, sobre el de todos los flujos desde el año 1: depende de que el negocio siga" />
         <StatTile label="Ponderado por supervivencia" value={m.survival_weighted_npv === null ? "sin dato del país" : `${money(m.survival_weighted_npv)} ${cur}`} hint="Cada año pesa por la parte de empresas nuevas que siguen abiertas" />
@@ -138,6 +148,50 @@ export function ResultsStep() {
             </tbody>
           </table>
         </div>
+      </Card>
+
+      <Card
+        title="Mes a mes"
+        subtitle={`Las ventas de cada año repartidas por mes con la estacionalidad que indicaste y los precios subiendo dentro del año. Los meses suman el año; los impuestos, el capital de trabajo y las compras de activos se reparten parejo (el resto, en la nota de abajo). Montos en ${cur} nominales.`}
+      >
+        <div className="overflow-x-auto">
+          <MonthlyChart
+            revenue={plan.monthly.revenue}
+            cumulativeCash={plan.monthly.cumulative_cash}
+            lowMonth={m.peak_funding_month}
+            currency={cur}
+          />
+        </div>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-navy-200 text-left font-mono text-2xs font-normal text-navy-500">
+                <th className="py-2">Mes del año 1</th>
+                <th className="py-2 text-right">Ventas</th>
+                <th className="py-2 text-right">Resultado operativo de caja</th>
+                <th className="py-2 text-right">Caja acumulada</th>
+              </tr>
+            </thead>
+            <tbody className="[font-variant-numeric:tabular-nums]">
+              {plan.monthly.revenue.slice(1, 13).map((r, i) => (
+                <tr key={i} className="border-b border-navy-100">
+                  <td className="py-2 pr-4 text-navy-600">{i + 1} · {monthName(plan.monthly.calendar_month[i])}</td>
+                  <td className="py-2 text-right">{money(r)}</td>
+                  <td className={`py-2 text-right ${plan.monthly.operating_cash_flow[i + 1] < 0 ? "text-red-600" : ""}`}>{money(plan.monthly.operating_cash_flow[i + 1])}</td>
+                  <td className={`py-2 text-right ${plan.monthly.cumulative_cash[i + 1] < 0 ? "text-red-600" : ""}`}>{money(plan.monthly.cumulative_cash[i + 1])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs text-navy-500">
+          Resultado operativo de caja: ventas menos costos variables, de distribución y fijos, antes de impuestos y de capital de trabajo.
+          No incluye clientes que van llegando durante el año (todos los del año están desde su primer mes) ni meses de demora entre
+          una venta y su cobro. La estacionalidad cambia el mes de mayor necesidad de caja, no el valor presente neto.
+          {sim?.peak_funding_monthly_percentiles && (
+            <> En la simulación, el punto más bajo de la caja va de {money(sim.peak_funding_monthly_percentiles.p5)} (percentil 5) a {money(sim.peak_funding_monthly_percentiles.p95)} (percentil 95) {cur}.</>
+          )}
+        </p>
       </Card>
 
       {sim && (
