@@ -6,7 +6,7 @@
  */
 
 import type { PlanLedgerEntry } from "../api/client";
-import { formatNumber } from "./format";
+import { decimalComma, formatNumber, money } from "./format";
 
 const LABELS: Record<string, string> = {
   expected_inflation: "Inflación de largo plazo",
@@ -60,12 +60,20 @@ function carryforward(detail: string): string {
     .join(", ");
 }
 
+/** The engine writes its notes in English; the screen shows them in Spanish. */
+export function ledgerNote(note: string | null | undefined): string | null {
+  if (!note) return null;
+  const set = note.match(/^Set in the questionnaire; the country default is (.+)\.$/);
+  if (set) return `Definido en el cuestionario; el valor del país es ${decimalComma(set[1])}.`;
+  return note;
+}
+
 /** The value and its unit as one readable phrase. */
 export function ledgerValue(row: PlanLedgerEntry): string {
   const { name, value, unit } = row;
   if (name === "employer_cost_factor") return `${formatNumber(value, 4)} × el salario`;
   const monthly = unit.match(/^([A-Z]{3})\/month$/);
-  if (monthly) return `${formatNumber(value, 2)} ${monthly[1]} al mes`;
+  if (monthly) return `${money(value)} ${monthly[1]} al mes`;
   if (unit === "ratio") return `${formatNumber(value * 100, 2)} %`;
   const perYear = unit.match(/^ratio per year(?:, (.+))?$/);
   if (perYear) {

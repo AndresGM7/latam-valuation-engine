@@ -307,6 +307,16 @@ class TestMoneyTwoDecimals:
 
         assert json.loads(out) == ["1.621,00", "1.750.905,00", "0,50", "0,00", "1.234.567,89", "1.621", "2.000"]
 
+    def test_results_table_counts_units_as_whole_numbers_and_amounts_as_money(self):
+        text = _read("frontend/src/components/steps/ResultsStep.tsx")
+        assert '["Unidades vendidas", [null, ...plan.yearly.units], count]' in text
+        assert '["Ingresos", [null, ...plan.yearly.revenue], money]' in text
+
+    def test_ledger_monthly_amounts_use_the_money_helper_and_notes_are_spanish(self):
+        text = _read("frontend/src/lib/ledger.ts")
+        assert "`${money(value)} ${monthly[1]} al mes`" in text
+        assert "Definido en el cuestionario" in text
+
     def test_review_step_does_not_use_the_locale_formatter(self):
         assert "toLocaleString" not in _read("frontend/src/components/steps/ReviewStep.tsx")
 

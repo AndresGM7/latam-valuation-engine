@@ -5,7 +5,7 @@
  * are drawn from the same function as the bars.
  */
 
-import { formatNumber } from "../lib/format";
+import { formatNumber, money } from "../lib/format";
 
 export interface TornadoRow {
   driver: string;
@@ -64,10 +64,10 @@ export function Tornado({ rows, currency }: { rows: TornadoRow[]; currency: stri
               {r.driver}
             </text>
             <rect x={lo.x} y={y + 8} width={lo.width} height={ROW - 16} className="fill-navy-300" data-value={r.low}>
-              <title>{`Valor bajo: ${label(r.low)} ${currency}`}</title>
+              <title>{`Valor bajo: ${money(r.low)} ${currency}`}</title>
             </rect>
             <rect x={hi.x} y={y + 8} width={hi.width} height={ROW - 16} className="fill-navy-900" data-value={r.high}>
-              <title>{`Valor alto: ${label(r.high)} ${currency}`}</title>
+              <title>{`Valor alto: ${money(r.high)} ${currency}`}</title>
             </rect>
           </g>
         );

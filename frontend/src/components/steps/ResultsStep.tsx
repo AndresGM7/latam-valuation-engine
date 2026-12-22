@@ -18,7 +18,7 @@ import { CanvasBoard, CHECK_TITLES } from "../CanvasBoard";
 import { Tornado } from "../Tornado";
 import { count, decimalComma, formatNumber, money } from "../../lib/format";
 import { checkMessage } from "../../lib/checkMessages";
-import { ledgerLabel, ledgerValue } from "../../lib/ledger";
+import { ledgerLabel, ledgerNote, ledgerValue } from "../../lib/ledger";
 import { BUSINESS_FIT_PARTS, type ScoreTile } from "../../lib/fit";
 import { computeCanvasFitScores, type BusinessModel } from "../../lib/wizardStore";
 import type { PlanEvaluation } from "../../api/client";
@@ -119,17 +119,19 @@ export function ResultsStep() {
               </tr>
             </thead>
             <tbody className="[font-variant-numeric:tabular-nums]">
-              {[
-                ["Unidades vendidas", [null, ...plan.yearly.units]],
-                ["Ingresos", [null, ...plan.yearly.revenue]],
-                ["Utilidad operativa", [null, ...plan.yearly.operating_profit]],
-                ["Inversión en activos", plan.yearly.capital_expenditure],
-                ["Flujo de caja libre", plan.yearly.free_cash_flow],
-              ].map(([label, values]) => (
-                <tr key={label as string} className="border-b border-navy-100">
-                  <td className="py-2 pr-4 text-navy-600">{label as string}</td>
-                  {(values as (number | null)[]).map((v, i) => (
-                    <td key={i} className={`py-2 text-right ${v !== null && v < 0 ? "text-red-600" : ""}`}>{v === null ? "" : money(v)}</td>
+              {(
+                [
+                  ["Unidades vendidas", [null, ...plan.yearly.units], count],
+                  ["Ingresos", [null, ...plan.yearly.revenue], money],
+                  ["Utilidad operativa", [null, ...plan.yearly.operating_profit], money],
+                  ["Inversión en activos", plan.yearly.capital_expenditure, money],
+                  ["Flujo de caja libre", plan.yearly.free_cash_flow, money],
+                ] as [string, (number | null)[], (v: number) => string][]
+              ).map(([label, values, show]) => (
+                <tr key={label} className="border-b border-navy-100">
+                  <td className="py-2 pr-4 text-navy-600">{label}</td>
+                  {values.map((v, i) => (
+                    <td key={i} className={`py-2 text-right ${v !== null && v < 0 ? "text-red-600" : ""}`}>{v === null ? "" : show(v)}</td>
                   ))}
                 </tr>
               ))}
@@ -224,7 +226,7 @@ export function ResultsStep() {
                   <td className="py-2 pr-4 text-navy-600">{ledgerLabel(row.name)}</td>
                   <td className="py-2 pr-4 text-navy-900">{ledgerValue(row)}</td>
                   <td className="py-2 pr-4 font-mono text-2xs text-navy-500">{row.kind === "fact" ? "dato" : row.kind === "override" ? "propio" : "supuesto"}</td>
-                  <td className="py-2 break-words text-xs text-navy-500">{row.source ?? row.note ?? ""}</td>
+                  <td className="py-2 break-words text-xs text-navy-500">{row.source ?? ledgerNote(row.note) ?? ""}</td>
                 </tr>
               ))}
             </tbody>

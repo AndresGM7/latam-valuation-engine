@@ -135,7 +135,7 @@ export function Stepper({ current }: { current: number }) {
               key={step.id}
               aria-current={active ? "step" : undefined}
               className={clsx(
-                "flex items-baseline gap-3 border-b border-navy-100 py-2 pl-0 transition-[padding,background-color] duration-300",
+                "flex items-baseline gap-3 border-b border-navy-100 py-2 pl-0 transition-[padding,background-color] duration-300 motion-reduce:transition-none",
                 active && "bg-accent-500/[0.07] pl-2",
               )}
             >
