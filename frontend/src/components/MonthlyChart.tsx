@@ -15,7 +15,7 @@ const LINE_H = 130;
 const GAP = 26;
 const TOP = 6;
 
-const compact = (v: number): string => {
+export const compact = (v: number): string => {
   const a = Math.abs(v);
   if (a >= 1e9) return `${formatNumber(v / 1e9, 1)} mil M`;
   if (a >= 1e6) return `${formatNumber(v / 1e6, 1)} M`;

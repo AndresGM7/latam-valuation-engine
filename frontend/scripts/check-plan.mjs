@@ -226,6 +226,21 @@ for (const s of samples) {
   if (s.plan && s.plan.seasonality.some((w) => w !== s.plan.seasonality[0]) && !Array.isArray(s.body.market.seasonality)) missing.push("body market.seasonality");
   if (s.plan && s.plan.start_month !== 1 && s.body.start_month !== s.plan.start_month) missing.push("body start_month");
   if (s.plan && s.plan.seasonality.every((w) => w === s.plan.seasonality[0]) && "seasonality" in s.body.market) missing.push("a flat season is not sent");
+  const so = data.solidity;
+  const n = data.yearly.revenue.length;
+  const lens = { loan: ["payment", "interest", "principal"], costs: ["cost_of_goods_sold", "payroll", "other_operating", "distribution", "depreciation", "interest", "taxes", "net_income"], ratios: ["gross_margin", "operating_margin", "net_margin", "interest_coverage", "debt_service_coverage"] };
+  for (const [block, keys] of Object.entries(lens)) {
+    for (const k of keys) if (!Array.isArray(so?.[block]?.[k]) || so[block][k].length !== n) missing.push(`solidity.${block}.${k} with ${n} entries`);
+  }
+  if (!Array.isArray(so?.loan?.balance) || so.loan.balance.length !== n + 1) missing.push("solidity.loan.balance with n+1 entries");
+  for (const k of ["price_index", "business", "business_real", "owners", "owners_real"]) {
+    if (!Array.isArray(so?.value?.[k]) || so.value[k].length !== n + 1) missing.push(`solidity.value.${k} with n+1 entries`);
+  }
+  if (!Array.isArray(so?.inflation) || !so.inflation.some((r) => r.shift === 0)) missing.push("solidity.inflation with the central row");
+  for (let t = 0; t < n; t++) {
+    const parts = lens.costs.slice(0, 7).reduce((a, k) => a + so.costs[k][t], 0) + so.costs.net_income[t];
+    if (Math.abs(parts - data.yearly.revenue[t]) > 1e-6 * Math.max(1, Math.abs(data.yearly.revenue[t]))) missing.push(`solidity.costs of year ${t + 1} add up to the sales`);
+  }
   const mo = data.monthly;
   const monthsExpected = data.yearly.revenue.length * 12 + 1;
   for (const k of ["calendar_month", "revenue", "operating_cash_flow", "free_cash_flow", "cumulative_cash"]) {

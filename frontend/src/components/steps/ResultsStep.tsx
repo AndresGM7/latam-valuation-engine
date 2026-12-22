@@ -17,6 +17,7 @@ import { Card, ProgressBar, StatTile } from "../ui";
 import { CanvasBoard, CHECK_TITLES } from "../CanvasBoard";
 import { Tornado } from "../Tornado";
 import { MonthlyChart, monthName } from "../MonthlyChart";
+import { SolidityPanel } from "../SolidityPanel";
 import { count, decimalComma, formatNumber, money } from "../../lib/format";
 import { checkMessage } from "../../lib/checkMessages";
 import { ledgerLabel, ledgerNote, ledgerValue } from "../../lib/ledger";
@@ -193,6 +194,8 @@ export function ResultsStep() {
           )}
         </p>
       </Card>
+
+      <SolidityPanel plan={plan} />
 
       {sim && (
         <Card title="Rango simulado" subtitle={`Valor presente neto en ${cur}, en ${count(sim.iterations)} escenarios con penetración, crecimiento, precio y plazos de pago al azar dentro de los rangos que diste.`}>

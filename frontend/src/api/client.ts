@@ -96,6 +96,30 @@ export interface PlanMetrics {
   business_model_fit: BusinessModelFit;
 }
 
+/** What the plan says about its own strength (src/core/canvas/solidity.py). Years are 1..n; value series run from year 0. */
+export interface PlanSolidity {
+  loan: { disbursed: number; rate: number; balance: number[]; payment: number[]; interest: number[]; principal: number[] };
+  costs: {
+    cost_of_goods_sold: number[];
+    payroll: number[];
+    other_operating: number[];
+    distribution: number[];
+    depreciation: number[];
+    interest: number[];
+    taxes: number[];
+    net_income: number[];
+  };
+  value: { price_index: number[]; business: number[]; business_real: number[]; owners: number[]; owners_real: number[] };
+  ratios: {
+    gross_margin: (number | null)[];
+    operating_margin: (number | null)[];
+    net_margin: (number | null)[];
+    interest_coverage: (number | null)[];
+    debt_service_coverage: (number | null)[];
+  };
+  inflation: { shift: number; average_inflation: number; npv_rates_as_stated: number; npv_rates_adjusted: number }[];
+}
+
 /** POST /api/v1/canvas/plan (src/core/canvas/analysis.py, Evaluation.to_dict). */
 export interface PlanEvaluation {
   business_name: string;
@@ -129,6 +153,7 @@ export interface PlanEvaluation {
     peak_funding_need: number;
     peak_funding_month: number;
   };
+  solidity: PlanSolidity;
   metrics: PlanMetrics;
   simulation: PlanSimulation | null;
   sensitivity: PlanSensitivity[];

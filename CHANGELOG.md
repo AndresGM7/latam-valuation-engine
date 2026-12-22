@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- "Solidez del plan" in the results: the loan split into capital, interest and
+  payment with the balance still owed; where each year's sales go (cost of goods
+  sold, payroll, other expenses, distribution, depreciation, interest, taxes);
+  the value of the business at the end of each year, in the money of each year
+  and in the prices of year 1, and net of the debt still owed; the net present
+  value if inflation were two or four points higher or lower in every year, with
+  the owners' return and the loan rate left as stated and moved along with
+  inflation; and margins and two coverage ratios (interest and payment). Every
+  chart comes with a table and a note on how to read it. The new `solidity`
+  block of the response is read from the yearly plan: no new assumption enters
+  the valuation.
 - Monthly view of the plan. Each year's sales are spread over its twelve months
   with a seasonality the user states (12 weights, January first, plus the month
   in which year 1 starts) and with prices rising inside the year. The months add
