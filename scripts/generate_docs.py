@@ -277,6 +277,11 @@ def es_decimal(value: float) -> str:
     return f"{value:.2f}".replace(".", ",")
 
 
+def es_money(value: float, currency: str) -> str:
+    """An amount with two decimals, period for thousands and comma for decimals."""
+    return f"{currency} {value:,.2f}".replace(",", "\u00a0").replace(".", ",").replace("\u00a0", ".")
+
+
 def landing_wacc_rows() -> str:
     waccs = sample_wacc()
     us = waccs[Country.UNITED_STATES]
@@ -310,8 +315,7 @@ def landing_country_rows() -> str:
         inflation = "n/d"
         if latest is not None:
             inflation = f"{latest.value * 100:.1f} % ({SPANISH_MONTHS[latest.as_of.month - 1]} {latest.as_of.year})".replace(".", ",")
-        wage = f"{p.currency} {p.minimum_wage_monthly.value:,.2f}" if not float(p.minimum_wage_monthly.value).is_integer() else f"{p.currency} {p.minimum_wage_monthly.value:,.0f}"
-        wage = wage.replace(",", "\u00a0").replace(".", ",").replace("\u00a0", ".")
+        wage = es_money(p.minimum_wage_monthly.value, p.currency)
         tax = f"{p.tax_rate_datum(p.default_first_year)[1].value * 100:g} %".replace(".", ",")
         rows.append(
             "          <tr>\n"
@@ -351,7 +355,7 @@ def landing_country_data() -> str:
             if key == "employer_cost_factor":
                 shown = f"{d.value:.2f}".replace(".", ",") + " ×"
             elif key == "minimum_wage_monthly":
-                shown = f"{p.currency} " + (f"{d.value:,.2f}" if not float(d.value).is_integer() else f"{d.value:,.0f}").replace(",", "\u00a0").replace(".", ",").replace("\u00a0", ".")
+                shown = es_money(d.value, p.currency)
             else:
                 shown = f"{d.value * 100:.1f} %".replace(".", ",")
             src = sources.get(d.source) if d.source else None

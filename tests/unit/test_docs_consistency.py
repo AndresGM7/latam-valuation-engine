@@ -262,6 +262,55 @@ class TestCustomerStepWording:
             assert phrase.lower() not in text.lower(), (path, phrase)
 
 
+class TestMoneyTwoDecimals:
+    """Amounts keep one convention (period for thousands, comma for decimals) and show two decimals."""
+
+    AMOUNT = re.compile(r"^[A-Z]{3} \d{1,3}(\.\d{3})*,\d{2}$")
+
+    def test_landing_table_wages_show_two_decimals(self):
+        rows = re.findall(r"<tr>(.*?)</tr>", _read("landing/index.html"), flags=re.S)
+        wages = [
+            re.findall(r"<td[^>]*>(.*?)</td>", row)[1].strip()
+            for row in rows if re.search(r"<td>(Argentina|Brasil|Chile|Colombia|México|Perú)</td>", row)
+        ]
+        assert len(wages) == 6
+        assert all(self.AMOUNT.match(w) for w in wages), wages
+
+    def test_landing_explorer_wages_show_two_decimals(self):
+        import json
+
+        match = re.search(r'<script type="application/json" id="country-data">(.*?)</script>', _read("landing/index.html"), flags=re.S)
+        assert match
+        data = json.loads(match.group(1).replace("<\\/", "</"))
+        wages = [r["value"] for c in data.values() for r in c["rows"] if r["label"] == "Salario mínimo mensual"]
+        assert len(wages) == 6
+        assert all(self.AMOUNT.match(w) for w in wages), wages
+
+    def test_wizard_money_helper_shows_two_decimals_and_counts_none(self, tmp_path):
+        import shutil
+
+        node = shutil.which("node")
+        typescript = ROOT / "frontend/node_modules/typescript/lib/typescript.js"
+        if node is None or not typescript.exists():
+            pytest.skip("node or the frontend dependencies are not installed")
+        script = (
+            "const ts=require(process.argv[1]);const fs=require('fs');"
+            "const js=ts.transpileModule(fs.readFileSync(process.argv[2],'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;"
+            "const m={exports:{}};new Function('module','exports',js)(m,m.exports);const f=m.exports;"
+            "console.log(JSON.stringify([f.money(1621),f.money(1750905),f.money(0.5),f.money(-0.001),f.money(1234567.891),f.count(1621.4),f.count(2000)]));"
+        )
+        out = subprocess.run(
+            [node, "-e", script, str(typescript), str(ROOT / "frontend/src/lib/format.ts")],
+            capture_output=True, text=True, check=True,
+        ).stdout
+        import json
+
+        assert json.loads(out) == ["1.621,00", "1.750.905,00", "0,50", "0,00", "1.234.567,89", "1.621", "2.000"]
+
+    def test_review_step_does_not_use_the_locale_formatter(self):
+        assert "toLocaleString" not in _read("frontend/src/components/steps/ReviewStep.tsx")
+
+
 class TestLinks:
     def test_relative_markdown_links_resolve(self):
         broken = []

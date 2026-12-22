@@ -15,9 +15,10 @@ import { Card, ProgressBar, StepHeader, WizardFooter, StatTile } from "../ui";
 import { useWizard, computeCanvasFitScores } from "../../lib/wizardStore";
 import { planProblems, toQuestionnaire } from "../../lib/plan";
 import type { StepProps } from "./WelcomeStep";
+import { count, formatNumber, money } from "../../lib/format";
 import { api, describeApiError, type PlanEvaluation } from "../../api/client";
 
-const number = (v: number) => v.toLocaleString("es", { maximumFractionDigits: 2 });
+const pct = (v: number) => formatNumber(v, 2);
 
 export function ReviewStep({ goBack }: StepProps) {
   const { state } = useWizard();
@@ -100,16 +101,16 @@ export function ReviewStep({ goBack }: StepProps) {
         className="mb-6"
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <StatTile label="Segmento" value={number(plan.segment_size)} hint={plan.segment_source || "fuente sin indicar"} />
+          <StatTile label="Segmento" value={count(plan.segment_size)} hint={plan.segment_source || "fuente sin indicar"} />
           <StatTile
             label="Clientes del año 1"
-            value={`${number(customersYear1[0])} a ${number(customersYear1[1])}`}
-            hint={`Penetración ${number(plan.penetration_min_pct)} % a ${number(plan.penetration_max_pct)} %, techo ${number(plan.penetration_ceiling_pct)} %`}
+            value={`${count(customersYear1[0])} a ${count(customersYear1[1])}`}
+            hint={`Penetración ${pct(plan.penetration_min_pct)} % a ${pct(plan.penetration_max_pct)} %, techo ${pct(plan.penetration_ceiling_pct)} %`}
           />
-          <StatTile label="Precio por unidad" value={number(plan.price)} hint={`Costo variable ${number(plan.variable_cost_pct)} % del precio`} />
+          <StatTile label="Precio por unidad" value={money(plan.price)} hint={`Costo variable ${pct(plan.variable_cost_pct)} % del precio`} />
           <StatTile label="Activos" value={plan.assets.length} hint="clases y cantidades en el paso 7" />
           <StatTile label="Cargos" value={plan.staff.length} hint="salario mensual más aportes y prestaciones del país" />
-          <StatTile label="Deuda" value={`${number(plan.debt_pct)} %`} hint={`Tasa ${number(plan.loan_rate_pct)} % e.a., retorno exigido ${number(plan.required_return_pct)} %`} />
+          <StatTile label="Deuda" value={`${pct(plan.debt_pct)} %`} hint={`Tasa ${pct(plan.loan_rate_pct)} % e.a., retorno exigido ${pct(plan.required_return_pct)} %`} />
         </div>
       </Card>
 

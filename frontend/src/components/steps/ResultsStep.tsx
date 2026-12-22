@@ -16,7 +16,7 @@ import { useMemo } from "react";
 import { Card, ProgressBar, StatTile } from "../ui";
 import { CanvasBoard, CHECK_TITLES } from "../CanvasBoard";
 import { Tornado } from "../Tornado";
-import { decimalComma, formatNumber, money } from "../../lib/format";
+import { count, decimalComma, formatNumber, money } from "../../lib/format";
 import { checkMessage } from "../../lib/checkMessages";
 import { ledgerLabel, ledgerValue } from "../../lib/ledger";
 import { BUSINESS_FIT_PARTS, type ScoreTile } from "../../lib/fit";
@@ -103,7 +103,7 @@ export function ResultsStep() {
         <StatTile label="Valor presente neto" value={`${money(central)} ${cur}`} hint="Caso central, al costo de capital" />
         <StatTile label="Para los dueños" value={`${money(m.owners_net_present_value)} ${cur}`} hint="Lo que ponen y reciben, a su retorno exigido" />
         <StatTile label="Mayor faltante de caja" value={`${money(m.peak_funding_need)} ${cur}`} hint={m.payback_year ? `El flujo de caja libre acumulado deja de ser negativo en el año ${m.payback_year}` : "El flujo de caja libre acumulado sigue negativo al final del horizonte"} />
-        <StatTile label="Unidades para cubrir costos fijos" value={m.break_even_units_year1 === null ? "sin margen" : money(Math.ceil(m.break_even_units_year1))} hint={`El caso central vende ${money(m.units_year1)} en el año 1 (${formatNumber(m.units_per_day_year1, 1)} por día)`} />
+        <StatTile label="Unidades para cubrir costos fijos" value={m.break_even_units_year1 === null ? "sin margen" : count(Math.ceil(m.break_even_units_year1))} hint={`El caso central vende ${count(m.units_year1)} en el año 1 (${formatNumber(m.units_per_day_year1, 1)} por día)`} />
         <StatTile label="Peso del valor después del horizonte" value={pct(m.terminal_value_share, 0)} hint="Valor presente de lo que llega después del último año, sobre el de todos los flujos desde el año 1: depende de que el negocio siga" />
         <StatTile label="Ponderado por supervivencia" value={m.survival_weighted_npv === null ? "sin dato del país" : `${money(m.survival_weighted_npv)} ${cur}`} hint="Cada año pesa por la parte de empresas nuevas que siguen abiertas" />
       </div>
@@ -139,7 +139,7 @@ export function ResultsStep() {
       </Card>
 
       {sim && (
-        <Card title="Rango simulado" subtitle={`Valor presente neto en ${cur}, en ${money(sim.iterations)} escenarios con penetración, crecimiento, precio y plazos de pago al azar dentro de los rangos que diste.`}>
+        <Card title="Rango simulado" subtitle={`Valor presente neto en ${cur}, en ${count(sim.iterations)} escenarios con penetración, crecimiento, precio y plazos de pago al azar dentro de los rangos que diste.`}>
           <div className="overflow-x-auto mb-4">
             <table className="w-full text-sm">
               <thead>

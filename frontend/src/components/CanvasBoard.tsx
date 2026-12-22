@@ -21,7 +21,7 @@ import type { ScoreTile } from "../lib/fit";
 import { BLOCK_TITLES, type BlockId } from "../lib/canvasBlocks";
 import { RELATIONSHIP_LABELS, type BusinessModel } from "../lib/wizardStore";
 import { checkMessage } from "../lib/checkMessages";
-import { decimalComma, formatNumber, money } from "../lib/format";
+import { count, decimalComma, formatNumber, money } from "../lib/format";
 
 /**
  * Block(s) each check of src/core/canvas/analysis.py concerns. An empty list
@@ -243,7 +243,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
           checks={checksOf("segments")}
           plan={
             <>
-              <Row label="Tamaño del segmento" value={money(a.segment_size)} />
+              <Row label="Tamaño del segmento" value={count(a.segment_size)} />
               <p className="text-[11px] leading-snug text-navy-500 break-words print:line-clamp-3">Fuente: {a.segment_source}</p>
             </>
           }
@@ -295,7 +295,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
               <Row label="Penetración del año 1" value={`${num(a.penetration_min_pct, 2)} a ${num(a.penetration_max_pct, 2)} % del segmento`} />
               <Row label="Techo de penetración" value={`${num(a.penetration_ceiling_pct, 2)} %`} />
               <Row label="Crecimiento anual de clientes" value={`${num(a.growth_min_pct)} a ${num(a.growth_max_pct)} % (más probable ${num(a.growth_mode_pct)} %)`} />
-              <Row label="Unidades del año 1" value={money(m.units_year1)} />
+              <Row label="Unidades del año 1" value={count(m.units_year1)} />
               <Row label="Ingresos del año 1" value={`${money(plan.yearly.revenue[0])} ${cur}`} />
               <Row label={`Ingresos del año ${n}`} value={`${money(plan.yearly.revenue[n - 1])} ${cur}`} />
               {penetrationRow && (
@@ -329,7 +329,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
           checks={checksOf("activities")}
           plan={
             <>
-              <Row label="Capacidad" value={a.capacity_units_per_year > 0 ? `${money(a.capacity_units_per_year)} unidades/año` : "sin indicar"} />
+              <Row label="Capacidad" value={a.capacity_units_per_year > 0 ? `${count(a.capacity_units_per_year)} unidades/año` : "sin indicar"} />
               <Row label="Administración" value={`${money(a.admin_monthly)} ${cur}/mes`} />
               <Row label="Otros gastos de venta" value={`${money(a.sales_monthly)} ${cur}/mes`} />
             </>
@@ -355,9 +355,9 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
             <>
               <Row
                 label="Unidades para cubrir costos fijos (año 1)"
-                value={m.break_even_units_year1 === null ? "sin margen" : money(Math.ceil(m.break_even_units_year1))}
+                value={m.break_even_units_year1 === null ? "sin margen" : count(Math.ceil(m.break_even_units_year1))}
               />
-              <Row label="Unidades del caso central (año 1)" value={money(m.units_year1)} />
+              <Row label="Unidades del caso central (año 1)" value={count(m.units_year1)} />
               <Row label={`Margen operativo del año ${n}`} value={ratioPct(m.operating_margin_last_year)} />
               <p className="text-[11px] leading-snug text-navy-500">
                 Resulta de los bloques de arriba y de los datos del país: costos fijos con nómina y depreciación.

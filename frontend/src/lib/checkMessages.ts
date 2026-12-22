@@ -8,7 +8,7 @@
  */
 
 import type { PlanCheck } from "../api/client";
-import { formatNumber, money } from "./format";
+import { count, formatNumber, money } from "./format";
 
 type Values = Record<string, number | string>;
 interface Context {
@@ -68,14 +68,14 @@ export const CHECK_MESSAGES: Record<string, (v: Values, c: Context) => string> =
     "El resultado depende sobre todo de que el negocio siga operando, y creciendo con los precios, cuando el plan termina.",
   no_margin_per_unit: () => "El costo variable más la distribución se llevan todo el precio: cada unidad vendida pierde dinero.",
   break_even_above_ceiling: (v) =>
-    `Cubrir los costos fijos del año 1 exige ${money(n(v.break_even_units))} unidades, más que las ${money(n(v.ceiling_units))} ` +
+    `Cubrir los costos fijos del año 1 exige ${count(n(v.break_even_units))} unidades, más que las ${count(n(v.ceiling_units))} ` +
     "que el negocio puede vender con su techo de penetración y su capacidad.",
   break_even: (v) =>
-    `Cubrir los costos fijos del año 1 exige ${money(n(v.break_even_units))} unidades; el caso central vende ` +
-    `${money(n(v.units_year1))} en el año 1 (${formatNumber(n(v.units_per_day), 1)} por día en ${v.days_in_year} días).`,
+    `Cubrir los costos fijos del año 1 exige ${count(n(v.break_even_units))} unidades; el caso central vende ` +
+    `${count(n(v.units_year1))} en el año 1 (${formatNumber(n(v.units_per_day), 1)} por día en ${v.days_in_year} días).`,
   capacity_not_stated: () =>
     "No se indicó capacidad, así que el plan supone que el personal y los activos listados alcanzan para entregar todo lo que se demanda.",
-  capacity_binds: (v) => `En el caso central la demanda llega a la capacidad indicada de ${money(n(v.capacity))} unidades al año.`,
+  capacity_binds: (v) => `En el caso central la demanda llega a la capacidad indicada de ${count(n(v.capacity))} unidades al año.`,
   survival_of_new_firms: (v, c) =>
     `En ${c.country}, el ${pct(v.surviving_share, 0)} de las empresas nuevas sigue operando después de ${v.age_years} años. ` +
     `Si el flujo de cada año se pondera por la parte de empresas que siguen vivas, el valor presente neto es ` +

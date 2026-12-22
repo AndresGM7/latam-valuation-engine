@@ -99,6 +99,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Amounts of money now always show two decimals in the wizard and on the
+  landing ("COP 1.750.905,00", "BRL 1.621,00"), so a figure such as 1.621 is
+  never read as one thousand six hundred twenty-one when the reader expects a
+  decimal point. The separators do not follow the country: they stay as in
+  Colombia and Argentina (period for thousands, comma for decimals). Counts
+  (units, people, scenarios) stay whole numbers and percentages keep their
+  precision. The review step stopped using the browser's Spanish locale, which
+  left four-digit numbers without a thousands separator.
 - The customer step and the value proposition step no longer use the
   "jobs / pains / gains" headings or the pain-reliever / gain-creator wording:
   each segment answers three questions of its own ("¿Qué necesita resolver o
