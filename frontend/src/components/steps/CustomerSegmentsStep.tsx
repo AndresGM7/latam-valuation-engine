@@ -134,7 +134,7 @@ export function CustomerSegmentsStep({ goNext, goBack }: StepProps) {
         step={2}
         total={11}
         title="Segmentos de clientes"
-        subtitle="Hasta tres segmentos: empieza por el grupo más pequeño al que puedes servir muy bien. Para cada uno, anota lo que intenta lograr, lo que le molesta y lo que espera ganar."
+        subtitle="Hasta tres segmentos: empieza por el grupo más pequeño al que puedes servir muy bien. Para cada uno, responde tres preguntas sobre tu cliente."
       />
 
       {segmentArr.fields.map((field, sIdx) => (
@@ -275,8 +275,8 @@ function SegmentCard({
 
       {/* JOBS */}
       <SubBlock
-        title="Lo que intenta lograr"
-        subtitle="Tareas prácticas, cómo quiere que lo vean y cómo quiere sentirse."
+        title="¿Qué necesita resolver o lograr?"
+        subtitle="Tareas prácticas, la imagen que quiere dar y cómo quiere sentirse."
         items={jobs.fields}
         onAdd={() => jobs.append(emptyJob)}
         renderItem={(_j, jIdx) => {
@@ -367,8 +367,8 @@ function SegmentCard({
 
       {/* PAINS */}
       <SubBlock
-        title="Lo que le molesta"
-        subtitle="Frustraciones, obstáculos y riesgos; la gravedad indica cuánto le pesa."
+        title="¿Qué le frustra o le cuesta hoy?"
+        subtitle="Obstáculos, costos y riesgos; la gravedad indica cuánto le pesa."
         items={pains.fields}
         onAdd={() => pains.append(emptyPain)}
         renderItem={(_p, pIdx) => {
@@ -440,8 +440,8 @@ function SegmentCard({
 
       {/* GAINS */}
       <SubBlock
-        title="Lo que espera ganar"
-        subtitle="Beneficios y resultados que el cliente busca."
+        title="¿Qué resultado o beneficio busca?"
+        subtitle="Lo que haría que tu cliente quedara satisfecho."
         items={gains.fields}
         onAdd={() => gains.append(emptyGain)}
         renderItem={(_g, gIdx) => {

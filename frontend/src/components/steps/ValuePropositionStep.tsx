@@ -1,8 +1,8 @@
 /**
  * Step 3 — Value Proposition.
  *
- * Lets the entrepreneur fill out the VPD block (products/services,
- * pain relievers, gain creators) and the headline + alternatives.
+ * Lets the entrepreneur fill out the value block (products/services, what
+ * the product relieves and creates for the customer) and the headline + alternatives.
  *
  * Targets the segment names picked in step 2 — the smallest viable audience.
  */
@@ -97,7 +97,7 @@ export function ValuePropositionStep({ goNext, goBack }: StepProps) {
         step={3}
         total={11}
         title="Propuesta de valor"
-        subtitle="Qué ofreces y cómo responde a lo que tu cliente intenta lograr, a lo que le molesta y a lo que espera ganar."
+        subtitle="Qué ofreces y cómo responde a lo que tu cliente necesita, a lo que le frustra y al beneficio que busca."
       />
 
       {vpArr.fields.map((field, idx) => (
@@ -162,15 +162,15 @@ export function ValuePropositionStep({ goNext, goBack }: StepProps) {
             placeholder="Ej. Plataforma en línea para comprar café verde"
           />
           <StringListInput
-            title="Cómo alivias lo que le molesta"
-            subtitle="Una respuesta por cada molestia del segmento"
+            title="¿Qué alivia tu producto?"
+            subtitle="Una respuesta por cada frustración del segmento"
             fieldName={`value_propositions.${idx}.pain_relievers`}
             control={control}
             placeholder="Ej. Trazabilidad de cada lote, de la finca al puerto"
           />
           <StringListInput
-            title="Cómo creas lo que espera ganar"
-            subtitle="Los beneficios que tu producto le agrega"
+            title="¿Qué beneficio crea?"
+            subtitle="Lo que tu producto le agrega a tu cliente"
             fieldName={`value_propositions.${idx}.gain_creators`}
             control={control}
             placeholder="Ej. Catación virtual mensual con productores"

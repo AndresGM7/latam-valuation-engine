@@ -245,6 +245,23 @@ class TestCanvasAttribution:
         assert "not affiliated with, sponsored by or endorsed by Strategyzer AG" in _read("README.md")
 
 
+class TestCustomerStepWording:
+    RETIRED = ("Value Proposition Canvas", "perfil del cliente", "mapa de valor", "trabajos, dolores y ganancias",
+               "Lo que intenta lograr", "Lo que le molesta", "Lo que espera ganar", "pains addressed", "pain relievers")
+
+    @pytest.mark.parametrize("path", [
+        "frontend/src/components/steps/CustomerSegmentsStep.tsx",
+        "frontend/src/components/steps/ValuePropositionStep.tsx",
+        "frontend/src/components/steps/ReviewStep.tsx",
+        "frontend/src/lib/wizardStore.tsx",
+        "landing/index.html",
+    ])
+    def test_visible_text_avoids_the_strategyzer_value_proposition_wording(self, path):
+        text = _read(path)
+        for phrase in self.RETIRED:
+            assert phrase.lower() not in text.lower(), (path, phrase)
+
+
 class TestLinks:
     def test_relative_markdown_links_resolve(self):
         broken = []

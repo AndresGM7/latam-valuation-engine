@@ -57,7 +57,7 @@ export function ReviewStep({ goBack }: StepProps) {
 
       <Card
         title="Encaje del lienzo"
-        subtitle="Puntajes heurísticos de lo escrito: trabajos, dolores y ganancias, propuesta de valor y canales. El tercer encaje, de modelo de negocio, sale del plan al calcular."
+        subtitle="Puntajes heurísticos de lo escrito: lo que necesita tu cliente, lo que le frustra y el beneficio que busca, más la propuesta de valor y los canales. El tercer encaje, de modelo de negocio, sale del plan al calcular."
         className="mb-6"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

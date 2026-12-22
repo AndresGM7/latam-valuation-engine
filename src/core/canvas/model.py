@@ -336,13 +336,13 @@ def compute_problem_solution_fit(business_model: BusinessModel) -> FitScore:
                 score += job.importance / 5.0
             # Opportunity score = importance - satisfaction
             if job.opportunity_score() >= 1.5:
-                notes.append(f"Gran oportunidad: '{job.description}' (opportunity={job.opportunity_score():.1f})")
+                notes.append(f"Gran oportunidad: '{job.description}' (brecha de {job.opportunity_score():.1f} entre importancia y satisfacción)")
         for pain in seg.profile.pains:
             total += 1
             if pain.severity >= 4 and pain.frequency >= 3:
                 evidence += 1
                 score += 0.8
-                notes.append(f"Pain extremo: '{pain.description}'")
+                notes.append(f"Frustración fuerte: '{pain.description}'")
         for gain in seg.profile.gains:
             total += 1
             if gain.relevance >= 4:
@@ -351,7 +351,7 @@ def compute_problem_solution_fit(business_model: BusinessModel) -> FitScore:
 
     if total == 0:
         return FitScore(fit_type=FitType.PROBLEM_SOLUTION, score=0, confidence="low",
-                        notes=["No jobs, pains, or gains defined."])
+                        notes=["Sin necesidades, frustraciones ni beneficios definidos."])
 
     # Normalize: best possible is each item scoring 1.0
     raw_pct = 100.0 * score / total

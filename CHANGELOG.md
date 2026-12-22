@@ -99,6 +99,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The customer step and the value proposition step no longer use the
+  "jobs / pains / gains" headings or the pain-reliever / gain-creator wording:
+  each segment answers three questions of its own ("¿Qué necesita resolver o
+  lograr?", "¿Qué le frustra o le cuesta hoy?", "¿Qué resultado o beneficio
+  busca?") and the value proposition answers "¿Qué alivia tu producto?" and
+  "¿Qué beneficio crea?". The fit notes are in Spanish. The data model and the
+  API field names are unchanged; what changed is the step titles and the notes.
 - Spanish copy made neutral for Latin America: "hoja A4 horizontal" (not
   "apaisada"), "Impuesto de renta a empresas" (not "a las sociedades"),
   "aportes y prestaciones del empleador" (not "cargas"), "envíos" (not

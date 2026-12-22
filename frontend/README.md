@@ -103,7 +103,7 @@ and kept in one place, `state.plan`.
 |---|----------------------------|---------|
 | 1 | `WelcomeStep.tsx`          | Name, country, horizon + methodology overview |
 | 2 | `CustomerSegmentsStep.tsx` | Up to 3 segments × {jobs / pains / gains}; market size and its source |
-| 3 | `ValuePropositionStep.tsx` | Headline, products, pain relievers, gain creators; price, variable cost, purchases per customer |
+| 3 | `ValuePropositionStep.tsx` | Headline, products, what the product relieves and creates for the customer; price, variable cost, purchases per customer |
 | 4 | `ChannelsStep.tsx`         | Channels across awareness → after-sales; distribution share and marketing budget |
 | 5 | `RelationshipsStep.tsx`    | Relationship types per segment; sales on credit and days to collect |
 | 6 | `RevenueStreamsStep.tsx`   | How money comes in; penetration, ceiling and growth |

@@ -657,7 +657,7 @@ export function computeProblemSolutionFit(model: BusinessModel): FitScore {
       const opp = job.importance - job.satisfaction;
       if (opp >= 1.5) {
         notes.push(
-          `Gran oportunidad: "${job.description}" (opportunity=${opp.toFixed(1)})`,
+          `Gran oportunidad: "${job.description}" (brecha de ${opp.toFixed(1)} entre importancia y satisfacción)`,
         );
       }
     }
@@ -666,7 +666,7 @@ export function computeProblemSolutionFit(model: BusinessModel): FitScore {
       if (pain.severity >= 4 && pain.frequency >= 3) {
         evidence += 1;
         score += 0.8;
-        notes.push(`Pain extremo: "${pain.description}"`);
+        notes.push(`Frustración fuerte: "${pain.description}"`);
       }
     }
     for (const gain of seg.gains) {
@@ -684,7 +684,7 @@ export function computeProblemSolutionFit(model: BusinessModel): FitScore {
       score: 0,
       evidence_count: 0,
       confidence: "low",
-      notes: ["No jobs, pains, or gains defined."],
+      notes: ["Sin necesidades, frustraciones ni beneficios definidos."],
     };
   }
 
@@ -728,7 +728,7 @@ export function computeProductMarketFit(model: BusinessModel): FitScore {
     total += 1;
     score += Math.min(1, addressedPains / addressablePains);
     notes.push(
-      `${addressedPains}/${addressablePains} pains addressed by pain relievers.`,
+      `${addressedPains}/${addressablePains} frustraciones atendidas por tu propuesta.`,
     );
   }
 
@@ -736,7 +736,7 @@ export function computeProductMarketFit(model: BusinessModel): FitScore {
   total += 1;
   if (model.value_propositions.some((vp) => vp.products_services.length > 0)) {
     score += 1;
-    notes.push("Products/services definidos.");
+    notes.push("Productos o servicios definidos.");
   } else {
     notes.push("Sin productos/servicios definidos.");
   }
