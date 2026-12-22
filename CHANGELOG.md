@@ -14,8 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   comparison bars; a slow drifting background light; a sticky blurred header;
   an automatic tour of the nine blocks with a pause button (stops on the first
   click and is off under `prefers-reduced-motion`); numbers that count up when
-  the country changes; sections that fade in on scroll. Without JavaScript, or
-  with reduced motion, the page shows everything statically.
+  the country changes; sections that fade in on scroll. With reduced motion
+  the tour, the count-up and the fade-in are off; without JavaScript the country
+  table and the text stay, and the interactive explorer, the tour and the bars
+  (which need it) do not appear; a note points to the table.
 - Link to strategyzer.com next to every credit to the canvas authors (landing
   hero, credits section and footer, wizard footer and welcome step, printed
   canvas note, README).

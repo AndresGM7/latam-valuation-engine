@@ -167,8 +167,8 @@ footer .links { display: flex; gap: 20px; flex-wrap: wrap; }
 @keyframes drift-c { to { transform: translate3d(-8vw, -9vh, 0) scale(1.2); } }
 header { position: sticky; top: 0; z-index: 20; background: rgba(11,12,14,.55); -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); }
 section { scroll-margin-top: 72px; }
-.glass, .board, .block-detail, #xp, .xp-bars { background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.018)); border: 1px solid rgba(255,255,255,.13); border-radius: 14px; -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.03), 0 26px 60px -30px rgba(0,0,0,.85); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass, .board, .block-detail, #xp, .xp-bars { background: var(--surface); } header { background: var(--bg); } }
+.board, .block-detail, #xp, .xp-bars { background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.018)); border: 1px solid rgba(255,255,255,.13); border-radius: 14px; -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.03), 0 26px 60px -30px rgba(0,0,0,.85); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .board, .block-detail, #xp, .xp-bars { background: var(--surface); } header { background: var(--bg); } }
 .board { overflow: hidden; }
 .blk { border-color: rgba(255,255,255,.08); transition: background .2s, border-color .2s, box-shadow .25s, transform .25s; position: relative; }
 .blk:hover { transform: translateY(-2px); z-index: 2; box-shadow: 0 10px 26px -12px rgba(255,123,92,.5); }
@@ -176,10 +176,10 @@ section { scroll-margin-top: 72px; }
 .block-detail { margin-top: 16px; padding: 16px 20px; border-left: 2px solid var(--accent); border-radius: 4px 14px 14px 4px; min-height: 112px; }
 .block-detail > * { animation: fade-up .45s ease both; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.tour-row { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.tour-row { display: none; align-items: center; gap: 14px; margin-top: 12px; }
+.js .tour-row { display: flex; } .tour-row[hidden] { display: none; }
 .tour { font-family: var(--mono); font-size: 11px; color: var(--text-2); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 .tour:hover { border-color: var(--accent); color: var(--text); }
-.tour-row .board-note { margin-top: 0; }
 .btn { transition: transform .2s, box-shadow .25s, border-color .2s, filter .2s; }
 .btn.primary { box-shadow: 0 10px 30px -10px rgba(255,123,92,.7); }
 .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -10px rgba(255,123,92,.9); }
@@ -190,7 +190,7 @@ h1 em { background: linear-gradient(90deg, #FF7B5C, #FFB38A 45%, #FF7B5C); backg
 #xp .xp-head { border-top: 0; padding-top: 0; }
 .xp-wacc { border: 1px solid rgba(255,255,255,.13); border-radius: 12px; background: rgba(255,255,255,.035); overflow: hidden; }
 .xp-bars { margin-top: 22px; padding: 18px 20px 14px; }
-.xp-bars h4 { font-family: var(--mono); font-weight: 400; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--text-3); margin-bottom: 12px; }
+.xp-bars h4 { font-family: var(--mono); font-weight: 400; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--text-2); margin-bottom: 12px; }
 .bar-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 64px; align-items: center; gap: 12px; width: 100%; background: none; border: 0; color: var(--text-2); font-family: var(--mono); font-size: 12.5px; padding: 6px 0; cursor: pointer; text-align: left; }
 .bar-row:hover { color: var(--text); }
 .bar-row .track { height: 8px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
@@ -275,7 +275,7 @@ h1 em { background: linear-gradient(90deg, #FF7B5C, #FFB38A 45%, #FF7B5C); backg
         <button type="button" class="blk b-rs" data-block="revenue" aria-pressed="false"><b>Fuentes de ingresos</b><i>paso 06</i></button>
       </div>
       <div class="block-detail" id="block-detail" aria-live="polite"></div>
-      <div class="tour-row"><button type="button" class="tour" id="tour" aria-pressed="true">Pausar recorrido</button></div>
+      <div class="tour-row"><button type="button" class="tour" id="tour">Pausar recorrido</button></div>
       <p class="board-note">Toca o haz clic en un bloque. Cada uno se llena en un paso del asistente; el resto de los pasos son el inicio, los experimentos, la revisión y los resultados. Lienzo basado en el Business Model Canvas de Osterwalder y Pigneur · <a href="https://www.strategyzer.com/" rel="noopener">strategyzer.com</a> · <a href="#creditos">créditos</a>.</p>
     </div>
   </div>
@@ -378,7 +378,7 @@ h1 em { background: linear-gradient(90deg, #FF7B5C, #FFB38A 45%, #FF7B5C); backg
     <p class="sec-lead">Estos son los valores que el motor usaría por defecto para un negocio en cada país. Cada uno dice si es un hecho (con su fuente y su fecha) o un supuesto que alguien eligió y explicó.</p>
     <div class="explorer">
       <div class="picker" id="picker" role="group" aria-label="País"></div>
-      <div id="xp" aria-live="polite"></div>
+      <div id="xp" aria-live="polite"><noscript><p class="note">El explorador necesita JavaScript. La tabla de países de arriba trae un resumen de estos datos.</p></noscript></div>
     </div>
 <!-- BEGIN GENERATED: country-data -->
         <script type="application/json" id="country-data">
@@ -1033,19 +1033,20 @@ function showBlock(id) {
     b.classList.toggle('lit', on);
   });
 }
-const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => motionQuery.matches;
 const TOUR = ['segments', 'value', 'channels', 'relationships', 'revenue', 'resources', 'activities', 'partners', 'costs'];
 const tourBtn = document.getElementById('tour');
 let tourTimer = null, tourIdx = 1, tourVisible = true;
 function tourStop(label) {
   clearInterval(tourTimer); tourTimer = null;
-  tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.textContent = label || 'Reanudar recorrido';
+  tourBtn.textContent = label || 'Reanudar recorrido';
   detail.setAttribute('aria-live', 'polite');
 }
 function tourStart() {
   if (tourTimer) return;
   detail.setAttribute('aria-live', 'off');
-  tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.textContent = 'Pausar recorrido';
+  tourBtn.textContent = 'Pausar recorrido';
   tourTimer = setInterval(() => {
     if (document.hidden || !tourVisible) return;
     tourIdx = (tourIdx + 1) % TOUR.length; showBlock(TOUR[tourIdx]);
@@ -1056,11 +1057,18 @@ document.querySelectorAll('.board .blk').forEach(b => b.addEventListener('click'
 }));
 tourBtn.addEventListener('click', () => { if (tourTimer) tourStop(); else tourStart(); });
 showBlock('value');
-if (REDUCED) { tourBtn.hidden = true; }
+tourBtn.parentElement.hidden = reduced();
+if (reduced()) tourBtn.textContent = 'Reanudar recorrido';
 else {
   tourStart();
-  new IntersectionObserver(es => { tourVisible = es[0].isIntersecting; }, { threshold: .3 }).observe(document.querySelector('.board'));
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { tourVisible = es[0].isIntersecting; }, { threshold: .3 }).observe(document.querySelector('.board'));
 }
+const onMotionChange = () => {
+  tourBtn.parentElement.hidden = reduced();
+  if (reduced() && tourTimer) tourStop();
+};
+if (motionQuery.addEventListener) motionQuery.addEventListener('change', onMotionChange);
+else if (motionQuery.addListener) motionQuery.addListener(onMotionChange);
 
 const DATA = JSON.parse(document.getElementById('country-data').textContent);
 const picker = document.getElementById('picker');
@@ -1111,9 +1119,10 @@ function showCountry(code) {
 }
 let shown = null;
 function tween(node, from, to, fmt) {
-  if (REDUCED || from === to) { node.textContent = fmt(to); return; }
+  if (reduced() || from === to) { node.textContent = fmt(to); return; }
   const t0 = performance.now(), dur = 650;
   (function step(t) {
+    if (reduced()) { node.textContent = fmt(to); return; }
     const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
     node.textContent = fmt(from + (to - from) * e);
     if (k < 1) requestAnimationFrame(step); else node.textContent = fmt(to);
@@ -1125,9 +1134,9 @@ Object.keys(DATA).forEach(code => {
 });
 showCountry('CO');
 
-if (!REDUCED && 'IntersectionObserver' in window) {
-  const targets = document.querySelectorAll('section .sec-label, section h2, section .sec-lead, .step, .limit, .tbl-wrap, .explorer, section .note, .code-grid, .dev');
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+if (!reduced() && 'IntersectionObserver' in window) {
+  const targets = document.querySelectorAll('section .sec-label, section h2, section .sec-lead, .step, .limit, .tbl-wrap, section .note');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .01 });
   targets.forEach((t, i) => { t.classList.add('rv'); if (t.classList.contains('step') || t.classList.contains('limit')) t.style.transitionDelay = ((i % 4) * 80) + 'ms'; io.observe(t); });
 }
 </script>
