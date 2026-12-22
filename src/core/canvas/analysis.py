@@ -53,6 +53,7 @@ from .questionnaire import (
     units_sold,
 )
 from .simulation import owners_net_present_value, simulate
+from .solidity import solidity
 
 DISCLAIMER = (
     "Indicative estimate built on the assumptions stated by the user. It is not an appraisal or a "
@@ -127,6 +128,7 @@ class Evaluation:
     inputs: PlanInputs
     plan: FinancialPlan
     monthly: MonthlyView
+    solidity: dict
     metrics: dict[str, float | int | str | dict[str, float] | None]
     simulation: dict | None
     sensitivity: list[Sensitivity]
@@ -152,6 +154,7 @@ class Evaluation:
                 "investor_cash_flow": self.plan.investor_cash_flow,
             },
             "monthly": self.monthly.to_dict(),
+            "solidity": self.solidity,
             "metrics": self.metrics,
             "simulation": self.simulation,
             "sensitivity": [{**asdict(s), "swing": s.swing} for s in self.sensitivity],
@@ -683,6 +686,7 @@ def evaluate(
         inputs=inputs,
         plan=plan,
         monthly=monthly,
+        solidity=solidity(q, pack, a, inputs, plan),
         metrics=metrics,
         simulation=simulation,
         sensitivity=_sensitivity(q, pack),

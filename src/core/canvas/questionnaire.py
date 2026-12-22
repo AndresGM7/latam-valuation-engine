@@ -287,7 +287,8 @@ class Assumptions:
         return index
 
 
-def resolve_assumptions(q: Questionnaire, pack: CountryPack) -> Assumptions:
+def resolve_assumptions(q: Questionnaire, pack: CountryPack, inflation_shift: float = 0.0) -> Assumptions:
+    """The country's parameters after the overrides; `inflation_shift` adds points of inflation to every year."""
     n = q.horizon_years
     first_year = pack.default_first_year if q.first_year is None else q.first_year
     if q.inflation is None:
@@ -295,6 +296,11 @@ def resolve_assumptions(q: Questionnaire, pack: CountryPack) -> Assumptions:
         after_horizon = pack.inflation_datum(first_year + n)[1].value
     else:
         inflation_rates, after_horizon = [q.inflation] * n, q.inflation
+    if inflation_shift:
+        inflation_rates = [r + inflation_shift for r in inflation_rates]
+        after_horizon += inflation_shift
+        if any(r <= -1.0 for r in inflation_rates):
+            raise ValueError("the shifted inflation must stay above -100% in every year")
     rule = pack.tax_loss_carryforward
     return Assumptions(
         first_year=first_year,
@@ -416,12 +422,12 @@ def annual_payroll(q: Questionnaire, a: Assumptions) -> dict[str, float]:
     }
 
 
-def plan_inputs(q: Questionnaire, pack: CountryPack, draws: Draws) -> PlanInputs:
+def plan_inputs(q: Questionnaire, pack: CountryPack, draws: Draws, inflation_shift: float = 0.0) -> PlanInputs:
     """Turn the answers and one realisation of the uncertain quantities into the inputs of the chain."""
     n = q.horizon_years
     if len(draws.growth) != n - 1 or len(draws.price_factor) != n:
         raise ValueError(f"draws need {n - 1} growth rates and {n} price factors")
-    a = resolve_assumptions(q, pack)
+    a = resolve_assumptions(q, pack, inflation_shift)
     index = a.price_index()
 
     units = units_sold(q, draws)
