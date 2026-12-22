@@ -77,11 +77,32 @@ class TestRatios:
             assert r["operating_margin"][t] == pytest.approx(s.operating_profit[t] / E.inputs.revenue[t])
             assert r["net_margin"][t] == pytest.approx(s.net_income[t] / E.inputs.revenue[t])
 
-    def test_coverage_ratios_divide_by_interest_and_by_the_payment(self):
-        r, s, flow, loan = S["ratios"], E.plan.statement, E.plan.cash_flow, S["loan"]
+    def test_interest_coverage_divides_operating_profit_by_interest(self):
+        r, s = S["ratios"], E.plan.statement
         for t in range(4):
             assert r["interest_coverage"][t] == pytest.approx(s.operating_profit[t] / s.interest[t])
-            assert r["debt_service_coverage"][t] == pytest.approx(flow.operating_cash_flow[t + 1] / loan["payment"][t])
+
+    def test_cash_for_the_loan_is_profit_plus_depreciation_less_actual_taxes_and_working_capital(self):
+        s, flow, wc = E.plan.statement, E.plan.cash_flow, E.plan.working_capital
+        depreciation = [
+            p + a + v
+            for p, a, v in zip(
+                E.inputs.production_depreciation, E.inputs.admin_depreciation, E.inputs.sales_depreciation, strict=True
+            )
+        ]
+        for t in range(4):
+            increment = flow.working_capital_increment[t + 1]
+            if t == 3:
+                increment = E.inputs.terminal_growth * wc.net_working_capital[-1]
+            cash = s.operating_profit[t] + depreciation[t] - s.taxes[t] - increment
+            assert S["ratios"]["debt_service_coverage"][t] == pytest.approx(cash / S["loan"]["payment"][t])
+
+    def test_the_last_year_does_not_count_the_recovery_of_working_capital(self):
+        flow = E.plan.cash_flow
+        assert flow.working_capital_increment[-1] < 0
+        stated = S["ratios"]["debt_service_coverage"][-1]
+        with_recovery = flow.operating_cash_flow[-1] / S["loan"]["payment"][-1]
+        assert stated < with_recovery
 
     def test_a_year_without_sales_has_no_margin(self):
         q = make_questionnaire(horizon_years=4)
@@ -112,6 +133,23 @@ class TestInflation:
 
         with pytest.raises(ValueError):
             resolve_assumptions(Q, PACK, -2.0)
+
+    def test_a_row_whose_adjusted_rates_leave_the_valid_range_keeps_the_stated_value(self):
+        q = Q.model_copy(update={"financing": Financing(debt_share=0.3, loan_rate=0.0, required_return=0.3)})
+        rows = {round(r["shift"], 2): r for r in evaluate(q, PACK, iterations=0).solidity["inflation"]}
+        assert len(rows) == 5
+        assert rows[-0.04]["npv_rates_adjusted"] is None
+        assert rows[-0.04]["npv_rates_as_stated"] is not None
+        assert rows[0.04]["npv_rates_adjusted"] is not None
+
+    def test_the_average_inflation_shown_is_the_geometric_mean_of_the_shifted_path(self):
+        import math
+
+        base = plan_inputs(Q, PACK, central_draws(Q)).inflation
+        for row in S["inflation"]:
+            moved = [x + row["shift"] for x in base]
+            expected = math.prod(1.0 + x for x in moved) ** (1.0 / len(moved)) - 1.0
+            assert row["average_inflation"] == pytest.approx(expected)
 
     def test_the_payload_carries_every_view(self):
         body = evaluate(Q, PACK, iterations=0).to_dict()["solidity"]

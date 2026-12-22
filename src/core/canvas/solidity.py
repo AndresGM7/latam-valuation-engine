@@ -98,8 +98,29 @@ def value_view(plan: FinancialPlan, price_index: Sequence[float]) -> dict:
     }
 
 
-def ratios_view(inputs: PlanInputs, plan: FinancialPlan) -> dict:
+def cash_for_debt_service(inputs: PlanInputs, plan: FinancialPlan) -> list[float]:
+    """Cash a year leaves before paying the loan: operating profit plus depreciation, less the taxes of the
+    income statement (the ones actually paid, after interest) and the growth of working capital.
+
+    In the last year the valuation does not count the recovery of working capital (a going concern keeps
+    it), so that year's increment is the one the going concern needs: terminal growth times working capital."""
     s, flow = plan.statement, plan.cash_flow
+    depreciation = [
+        p + a + v
+        for p, a, v in zip(
+            inputs.production_depreciation, inputs.admin_depreciation, inputs.sales_depreciation, strict=True
+        )
+    ]
+    increments = list(flow.working_capital_increment[1:])
+    increments[-1] = inputs.terminal_growth * plan.working_capital.net_working_capital[-1]
+    return [
+        o + d - tax - w
+        for o, d, tax, w in zip(s.operating_profit, depreciation, s.taxes, increments, strict=True)
+    ]
+
+
+def ratios_view(inputs: PlanInputs, plan: FinancialPlan) -> dict:
+    s = plan.statement
     revenue = list(inputs.revenue)
     payments = [row.payment for row in plan.schedule[1:]]
     return {
@@ -110,7 +131,7 @@ def ratios_view(inputs: PlanInputs, plan: FinancialPlan) -> dict:
             (o / i if i > 0 else None) for o, i in zip(s.operating_profit, s.interest, strict=True)
         ],
         "debt_service_coverage": [
-            (c / p if p > 0 else None) for c, p in zip(flow.operating_cash_flow[1:], payments, strict=True)
+            (c / p if p > 0 else None) for c, p in zip(cash_for_debt_service(inputs, plan), payments, strict=True)
         ],
     }
 
@@ -127,11 +148,15 @@ def inflation_view(q: Questionnaire, pack: CountryPack, a: Assumptions) -> list[
     rows = []
     for shift in INFLATION_SHIFTS:
         try:
+            shifted = resolve_assumptions(q, pack, shift)
             fixed = financial_plan(plan_inputs(q, pack, draws, shift)).net_present_value
+        except ValueError:
+            # The shifted inflation leaves what the questionnaire accepts, or no finite value exists.
+            continue
+        try:
             if shift == 0.0:
-                adjusted = fixed
+                adjusted: float | None = fixed
             else:
-                shifted = resolve_assumptions(q, pack, shift)
                 factor = (1.0 + shifted.average_inflation) / (1.0 + base_average)
                 f = q.financing
                 financing = Financing(
@@ -145,13 +170,13 @@ def inflation_view(q: Questionnaire, pack: CountryPack, a: Assumptions) -> list[
                     plan_inputs(q.model_copy(update={"financing": financing}), pack, draws, shift)
                 ).net_present_value
         except ValueError:
-            # Outside what the questionnaire accepts (a rate below zero or above its ceiling, or not above the
-            # growth after the horizon): the row is left out.
-            continue
+            # The moved rates leave what the questionnaire accepts (a rate below zero or above its ceiling, or
+            # not above the growth after the horizon): the row keeps the result with the rates as stated.
+            adjusted = None
         rows.append(
             {
                 "shift": shift,
-                "average_inflation": a.average_inflation + shift,
+                "average_inflation": shifted.average_inflation,
                 "npv_rates_as_stated": fixed,
                 "npv_rates_adjusted": adjusted,
             }

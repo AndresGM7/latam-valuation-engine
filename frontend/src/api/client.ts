@@ -117,7 +117,7 @@ export interface PlanSolidity {
     interest_coverage: (number | null)[];
     debt_service_coverage: (number | null)[];
   };
-  inflation: { shift: number; average_inflation: number; npv_rates_as_stated: number; npv_rates_adjusted: number }[];
+  inflation: { shift: number; average_inflation: number; npv_rates_as_stated: number; npv_rates_adjusted: number | null }[];
 }
 
 /** POST /api/v1/canvas/plan (src/core/canvas/analysis.py, Evaluation.to_dict). */

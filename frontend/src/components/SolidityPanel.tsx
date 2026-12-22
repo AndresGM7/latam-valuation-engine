@@ -54,7 +54,7 @@ export function SolidityPanel({ plan }: { plan: PlanEvaluation }) {
       <div>
         <h2 className="text-2xl font-medium text-navy-900">Solidez del plan</h2>
         <p className="mt-2 max-w-2xl text-sm text-navy-600">
-          Lo que el plan dice de sí mismo: cómo se paga el crédito, a dónde va cada peso de las ventas, cuánto vale el negocio
+          Lo que el plan dice de sí mismo: cómo se paga el crédito, a dónde va el dinero de las ventas, cuánto vale el negocio
           con el tiempo y qué pasa si la inflación es distinta de la esperada. Montos en {cur} nominales, salvo donde se diga
           «precios del año 1».
         </p>
@@ -81,17 +81,16 @@ export function SolidityPanel({ plan }: { plan: PlanEvaluation }) {
               ))}
             </Table>
             <p className="mt-3 text-xs text-navy-500">
-              La cuota es igual todos los años. Al principio casi toda es interés porque el saldo es alto; con los años pesa más el
-              capital. Los intereses bajan el impuesto; el capital no.
+              La cuota es igual todos los años. Al principio pesa más el interés porque el saldo es alto (si el crédito no cobra interés, todo es capital); con los años pesa más el capital. Los intereses pueden bajar el impuesto cuando hay utilidad; el capital no.
             </p>
           </>
         ) : (
-          <p className="text-sm text-navy-600">El plan no usa crédito: toda la inversión inicial sale del dinero de los dueños.</p>
+          <p className="text-sm text-navy-600">El plan no usa crédito: la inversión inicial sale del dinero de los dueños (el capital de trabajo puede financiarse en parte con proveedores).</p>
         )}
       </Card>
 
       <Card
-        title="A dónde va cada peso de las ventas"
+        title="A dónde va el dinero de las ventas"
         subtitle="Cada barra reparte los costos del año por línea. Si queda por debajo de la línea punteada (las ventas), la diferencia es la utilidad neta y el año gana; si la pasa, el año pierde."
       >
         <div className="overflow-x-auto">
@@ -134,7 +133,7 @@ export function SolidityPanel({ plan }: { plan: PlanEvaluation }) {
           ))}
         </Table>
         <p className="mt-3 text-xs text-navy-500">
-          Si la cifra en pesos de cada año sube pero la de precios del año 1 se queda quieta, el negocio solo crece con los
+          Si la cifra a precios de cada año sube pero la de precios del año 1 se queda quieta, el negocio solo crece con los
           precios y no en volumen. Valor para los dueños = valor del negocio menos lo que aún se debe del crédito. El índice de
           precios es 1 en el año 1 y sube con la inflación esperada de cada año.
         </p>
@@ -154,16 +153,20 @@ export function SolidityPanel({ plan }: { plan: PlanEvaluation }) {
                 <td className="py-2 pr-4 text-navy-600">{r.shift === 0 ? "Esperada (caso central)" : shiftLabel(r.shift)}</td>
                 <Cell>{pct(r.average_inflation, 1)}</Cell>
                 <Cell tone={neg(r.npv_rates_as_stated)}>{money(r.npv_rates_as_stated)}</Cell>
-                <Cell tone={neg(r.npv_rates_adjusted)}>{money(r.npv_rates_adjusted)}</Cell>
+                <Cell tone={neg(r.npv_rates_adjusted)}>{r.npv_rates_adjusted === null ? "—" : money(r.npv_rates_adjusted)}</Cell>
               </tr>
             ))}
           </Table>
           <p className="mt-3 text-xs text-navy-500">
-            «Con tus tasas» deja el retorno que exigen los dueños y la tasa del crédito como los indicaste: los flujos suben con la
-            inflación pero el descuento no, así que la inflación alta parece mejorar el valor. Es un efecto aritmético, no una
-            ganancia. «Con tasas ajustadas» mueve esas dos tasas con la inflación, como lo harían un prestamista o un dueño al
-            exigir su retorno, y muestra el efecto que queda: los costos fijos en pesos, la depreciación sobre el costo histórico
-            y el impuesto sobre utilidades nominales.
+            «Con tus tasas» deja el retorno que exigen los dueños y la tasa del crédito como los indicaste: los flujos se
+            mueven con la inflación pero el descuento no. Cuando las ventas se indexan más que los costos, la inflación alta
+            parece mejorar el valor, y si los costos pesan más, lo empeora; en cualquier caso es un efecto aritmético, no una
+            ganancia ni una pérdida real. «Con tasas ajustadas» mueve esas dos tasas con la inflación, como lo harían un
+            prestamista o un dueño al exigir su retorno, y deja ver lo que queda: lo que no se reajusta con los precios (los
+            flujos del año 1, que se mantienen a los precios que indicaste, y las partidas sin indexar como los impuestos
+            sobre la utilidad nominal y la depreciación de activos que se reponen con retraso). Si una tasa ajustada saldría
+            de lo que la herramienta acepta (por ejemplo, un crédito sin interés con menos inflación), esa celda se muestra
+            con «—».
             {central && " El caso central es el mismo en las dos columnas."}
           </p>
         </Card>
@@ -187,11 +190,11 @@ export function SolidityPanel({ plan }: { plan: PlanEvaluation }) {
           ))}
         </Table>
         <dl className="mt-4 grid gap-x-8 gap-y-2 text-xs text-navy-500 md:grid-cols-2">
-          <div><dt className="inline text-navy-700">Margen bruto: </dt><dd className="inline">ventas menos costo de lo vendido, salarios de producción y su depreciación, sobre las ventas.</dd></div>
+          <div><dt className="inline text-navy-700">Margen bruto: </dt><dd className="inline">ventas menos el costo variable de lo vendido, salarios de producción y su depreciación, sobre las ventas.</dd></div>
           <div><dt className="inline text-navy-700">Margen operativo: </dt><dd className="inline">utilidad operativa (antes de intereses e impuestos) sobre las ventas.</dd></div>
           <div><dt className="inline text-navy-700">Margen neto: </dt><dd className="inline">utilidad neta, ya con intereses e impuestos, sobre las ventas.</dd></div>
           <div><dt className="inline text-navy-700">Cobertura de intereses: </dt><dd className="inline">utilidad operativa dividida por los intereses del año. Menos de 1 es que no los cubre.</dd></div>
-          <div><dt className="inline text-navy-700">Cobertura de la cuota: </dt><dd className="inline">caja operativa del año (después de impuestos y de capital de trabajo) dividida por la cuota. Menos de 1 es que la caja del año no alcanza para pagarla.</dd></div>
+          <div><dt className="inline text-navy-700">Cobertura de la cuota: </dt><dd className="inline">caja del año antes de pagar el crédito (utilidad operativa más depreciación, menos los impuestos del año y el capital de trabajo que el negocio necesita) dividida por la cuota. En el último año no se cuenta la recuperación del capital de trabajo, porque el negocio sigue. Menos de 1 es que la caja del año no alcanza para pagarla.</dd></div>
         </dl>
         <p className="mt-3 text-xs text-navy-500">Sin crédito no hay coberturas («—»). Un año sin ventas no tiene margen.</p>
       </Card>

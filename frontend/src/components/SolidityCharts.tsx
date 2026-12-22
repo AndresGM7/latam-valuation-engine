@@ -12,7 +12,7 @@ import { compact } from "./MonthlyChart";
 import type { PlanSolidity } from "../api/client";
 
 const WIDTH = 720;
-const LEFT = 62;
+const LEFT = 78;
 const RIGHT = 14;
 const TOP = 10;
 const plotW = WIDTH - LEFT - RIGHT;
@@ -103,7 +103,7 @@ export function AmortizationChart({ loan, currency }: { loan: PlanSolidity["loan
 }
 
 const COST_LINES: { key: keyof PlanSolidity["costs"]; label: string; color: string }[] = [
-  { key: "cost_of_goods_sold", label: "costo de lo vendido", color: COLORS.cogs },
+  { key: "cost_of_goods_sold", label: "costo variable de lo vendido", color: COLORS.cogs },
   { key: "payroll", label: "salarios y cargas", color: COLORS.payroll },
   { key: "other_operating", label: "otros gastos y publicidad", color: COLORS.other },
   { key: "distribution", label: "distribución y comisiones", color: COLORS.distribution },
@@ -175,10 +175,10 @@ export function ValueChart({ value, currency }: { value: PlanSolidity["value"]; 
         viewBox={`0 0 ${WIDTH} ${height}`}
         className="block h-auto w-full min-w-[520px] overflow-visible font-mono"
         role="img"
-        aria-label={`Valor del negocio al final de cada año en ${currency}, en pesos de cada año y en precios del año 1. Los valores están en la tabla de abajo.`}
+        aria-label={`Valor del negocio al final de cada año en ${currency}, a precios de cada año y a precios del año 1. Los valores están en la tabla de abajo.`}
       >
         <text x={LEFT - 8} y={y(hi) + 4} textAnchor="end" className="fill-navy-400 text-[10px]">{compact(hi)}</text>
-        <text x={LEFT - 8} y={y(lo) + 4} textAnchor="end" className="fill-navy-400 text-[10px]">{compact(lo)}</text>
+        {hi !== lo && <text x={LEFT - 8} y={y(lo) + 4} textAnchor="end" className="fill-navy-400 text-[10px]">{compact(lo)}</text>}
         {zero && <line x1={LEFT} x2={WIDTH - RIGHT} y1={y(0)} y2={y(0)} stroke="#8a8474" strokeDasharray="3 3" />}
         <path d={line(value.business)} fill="none" stroke={COLORS.line} strokeWidth={1.8} />
         <path d={line(value.business_real)} fill="none" stroke={COLORS.real} strokeWidth={1.8} strokeDasharray="5 3" />
@@ -190,7 +190,7 @@ export function ValueChart({ value, currency }: { value: PlanSolidity["value"]; 
           </g>
         ))}
       </svg>
-      <Legend items={[{ label: "valor en pesos de cada año", color: COLORS.line }, { label: "valor en precios del año 1", color: COLORS.real }]} />
+      <Legend items={[{ label: "valor a precios de cada año", color: COLORS.line }, { label: "valor a precios del año 1", color: COLORS.real }]} />
     </>
   );
 }
@@ -202,15 +202,28 @@ export { shiftLabel };
 export function InflationChart({ rows, currency }: { rows: PlanSolidity["inflation"]; currency: string }) {
   const h = 160;
   const height = TOP + h + 26;
-  const all = rows.flatMap((r) => [r.npv_rates_as_stated, r.npv_rates_adjusted]);
+  const all = rows.flatMap((r) => [r.npv_rates_as_stated, r.npv_rates_adjusted]).filter((v): v is number => v !== null);
   const lo = Math.min(...all);
   const hi = Math.max(...all);
   const pad = (hi - lo || Math.abs(hi) || 1) * 0.1;
   const inset = 28;
   const x = (i: number) => LEFT + inset + (rows.length === 1 ? (plotW - 2 * inset) / 2 : (i / (rows.length - 1)) * (plotW - 2 * inset));
   const y = (v: number) => TOP + h - ((v - (lo - pad)) / (hi - lo + 2 * pad)) * h;
-  const line = (pick: (r: PlanSolidity["inflation"][number]) => number) =>
-    rows.map((r, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(pick(r)).toFixed(1)}`).join(" ");
+  const line = (pick: (r: PlanSolidity["inflation"][number]) => number | null) => {
+    let pen = "M";
+    return rows
+      .map((r, i) => {
+        const v = pick(r);
+        if (v === null) {
+          pen = "M";
+          return "";
+        }
+        const seg = `${pen}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+        pen = "L";
+        return seg;
+      })
+      .join(" ");
+  };
   return (
     <>
       <svg
@@ -220,14 +233,14 @@ export function InflationChart({ rows, currency }: { rows: PlanSolidity["inflati
         aria-label={`Valor presente neto en ${currency} si la inflación de cada año fuera más alta o más baja, con las tasas como las indicaste y con las tasas ajustadas. Los valores están en la tabla de abajo.`}
       >
         <text x={LEFT - 8} y={y(hi) + 4} textAnchor="end" className="fill-navy-400 text-[10px]">{compact(hi)}</text>
-        <text x={LEFT - 8} y={y(lo) + 4} textAnchor="end" className="fill-navy-400 text-[10px]">{compact(lo)}</text>
+        {hi !== lo && <text x={LEFT - 8} y={y(lo) + 4} textAnchor="end" className="fill-navy-400 text-[10px]">{compact(lo)}</text>}
         {lo < 0 && hi > 0 && <line x1={LEFT} x2={WIDTH - RIGHT} y1={y(0)} y2={y(0)} stroke="#8a8474" strokeDasharray="3 3" />}
         <path d={line((r) => r.npv_rates_as_stated)} fill="none" stroke={COLORS.line} strokeWidth={1.8} />
         <path d={line((r) => r.npv_rates_adjusted)} fill="none" stroke={COLORS.real} strokeWidth={1.8} strokeDasharray="5 3" />
         {rows.map((r, i) => (
           <g key={r.shift}>
             <circle cx={x(i)} cy={y(r.npv_rates_as_stated)} r={3} fill={COLORS.line} />
-            <circle cx={x(i)} cy={y(r.npv_rates_adjusted)} r={3} fill={COLORS.real} />
+            {r.npv_rates_adjusted !== null && <circle cx={x(i)} cy={y(r.npv_rates_adjusted)} r={3} fill={COLORS.real} />}
             <text x={x(i)} y={height - 6} textAnchor="middle" className="fill-navy-400 text-[10px]">{shiftLabel(r.shift)}</text>
           </g>
         ))}

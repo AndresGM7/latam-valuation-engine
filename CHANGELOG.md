@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and in the prices of year 1, and net of the debt still owed; the net present
   value if inflation were two or four points higher or lower in every year, with
   the owners' return and the loan rate left as stated and moved along with
-  inflation; and margins and two coverage ratios (interest and payment). Every
+  inflation; and margins and two coverage ratios (interest, and payment: cash
+  before the loan after the taxes actually paid, with the last year leaving out
+  the recovery of working capital because the business goes on). Every
   chart comes with a table and a note on how to read it. The new `solidity`
   block of the response is read from the yearly plan: no new assumption enters
   the valuation.
