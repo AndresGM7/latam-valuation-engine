@@ -51,7 +51,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, model_validator
 
 from ..financiero import LossCarryforward, PlanInputs, WorkingCapitalPolicy
 from .country import ASSET_CLASSES, CountryPack
@@ -96,12 +96,12 @@ class Market(_Model):
     capacity_units_per_year: float | None = Field(
         None, gt=0, le=MAX_AMOUNT, description="Most units the business can deliver in a year"
     )
-    seasonality: list[float] | None = Field(
+    seasonality: list[StrictFloat] | None = Field(
         None,
         description=(
             "Relative weight of each calendar month (January first) in the sales of a year. Only the ratios "
-            "matter: 2 against 1 means twice the sales. It spreads a year's sales over its months; it does not "
-            "change the year's total. Default: every month alike"
+            "matter: 2 against 1 means twice the sales before prices rise inside the year. It spreads a year's "
+            "sales over its months; it does not change the year's total. Default: every month alike"
         ),
     )
 
@@ -229,7 +229,7 @@ class Questionnaire(_Model):
         None, ge=2000, le=2100,
         description="Calendar year of year 1; default: the year after the country data was reviewed",
     )
-    start_month: int = Field(
+    start_month: StrictInt = Field(
         1, ge=1, le=12, description="Calendar month in which year 1 starts (1 = January); places the seasonality"
     )
     market: Market

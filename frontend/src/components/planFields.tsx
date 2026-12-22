@@ -227,7 +227,7 @@ export function SeasonalityCard() {
         ))}
       </div>
       <p className="mt-3 text-xs text-navy-500">
-        Solo importa la proporción entre meses: 2 frente a 1 es el doble de ventas. Un mes en 0 no vende.
+        Solo importa la proporción entre meses: 2 frente a 1 es el doble de ventas, antes del alza de precios dentro del año. Un mes en 0 no vende.
       </p>
     </Card>
   );

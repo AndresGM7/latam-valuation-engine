@@ -55,7 +55,7 @@ export function MonthlyChart({
       role="img"
       aria-label={`Ventas y caja mes a mes en ${currency}; el punto más bajo de la caja es ${compact(lo)} en el mes ${lowMonth}. Los valores del primer año están en la tabla de abajo.`}
     >
-      <text x={LEFT - 8} y={TOP + 9} textAnchor="end" className="fill-navy-400 text-[10px]">{compact(maxRev)}</text>
+      <text x={LEFT - 8} y={TOP + 9} textAnchor="end" className="fill-navy-400 text-[10px]">{compact(Math.max(...revenue))}</text>
       <text x={LEFT - 8} y={TOP + BARS_H} textAnchor="end" className="fill-navy-400 text-[10px]">0</text>
       <text x={LEFT} y={TOP - 1} className="fill-navy-500 text-[10px]" />
       {revenue.slice(1).map((v, i) => (

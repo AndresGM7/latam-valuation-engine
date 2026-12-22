@@ -152,7 +152,7 @@ export function ResultsStep() {
 
       <Card
         title="Mes a mes"
-        subtitle={`Las ventas de cada año repartidas por mes con la estacionalidad que indicaste y los precios subiendo dentro del año. Los meses suman el año; los impuestos, el capital de trabajo y las compras de activos se reparten parejo (el resto, en la nota de abajo). Montos en ${cur} nominales.`}
+        subtitle={`Las ventas de cada año repartidas por mes con la estacionalidad que indicaste y los precios ajustados dentro del año por la inflación esperada. Los meses suman el año; los impuestos, el capital de trabajo y las compras de activos se reparten parejo (el resto, en la nota de abajo). Montos en ${cur} nominales.`}
       >
         <div className="overflow-x-auto">
           <MonthlyChart

@@ -23,6 +23,10 @@ month. The months of a year add up to the yearly figure, so the cumulative
 cash at each year end is the yearly plan's. What the monthly view adds is the
 path between year ends, and with it the lowest point of that path.
 
+A year here is a year of operation, as in the yearly plan: its inflation rate is
+the one the yearly plan gives that year, even when the year starts in July and
+spans two calendar years.
+
 Not modelled: customers ramping up inside the year (a year's customers are
 all there from its first month), months of delay between a sale and the cash,
 and taxes paid in the month they accrue. These are limits of the monthly
@@ -69,6 +73,8 @@ def season_weights(seasonality: list[float] | None) -> np.ndarray:
     if seasonality is None:
         return np.ones(MONTHS)
     w = np.asarray(seasonality, dtype=float)
+    # Divide by the largest weight first: twelve tiny weights would overflow the scale factor.
+    w = w / w.max()
     return w * (MONTHS / w.sum())
 
 
@@ -83,6 +89,9 @@ def monthly_view(
     start_month: int,
 ) -> MonthlyView:
     n = len(plan.revenue)
+    inflation = list(plan.inflation) if plan.inflation is not None else [0.0] * n
+    if len(inflation) < n or any(rate <= -1.0 for rate in inflation[:n]):
+        raise ValueError("monthly_view needs one inflation rate above -100% for every year of the plan")
     season_by_calendar = season_weights(seasonality)
     flows = result.cash_flow.free_cash_flow
 
@@ -94,7 +103,7 @@ def monthly_view(
     for t in range(n):
         months = slice(t * MONTHS, (t + 1) * MONTHS)
         season = season_by_calendar[np.asarray(calendar[months]) - 1]
-        price = _price_path(plan.inflation[t])
+        price = _price_path(inflation[t])
         revenue_weight = season * price
         revenue_weight = revenue_weight / revenue_weight.sum()
         price_weight = price / price.sum()

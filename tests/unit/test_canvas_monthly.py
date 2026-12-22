@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from src.core.canvas.analysis import evaluate
@@ -9,6 +11,7 @@ from src.core.canvas.questionnaire import Market
 
 from .canvas_fixtures import make_pack, make_questionnaire
 
+ROOT = Path(__file__).resolve().parents[2]
 PACK = make_pack()
 DECEMBER_PEAK = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 4]
 
@@ -101,3 +104,67 @@ class TestValidation:
     def test_a_month_with_no_sales_is_allowed(self):
         e = run(with_season([0.0] + [1.0] * 11))
         assert e.monthly.revenue[1] == 0.0
+
+
+class TestRobustness:
+    def test_twelve_tiny_weights_give_finite_figures(self):
+        e = run(with_season([1e-320] * 12))
+        assert all(abs(v) < float("inf") and v == v for v in e.monthly.cumulative_cash)
+
+    def test_direct_callers_without_inflation_get_a_flat_price_path(self):
+        from dataclasses import replace
+
+        from src.core.canvas.monthly import monthly_view
+
+        e = run(with_season(None))
+        month = monthly_view(replace(e.inputs, inflation=None), e.plan, None, 1)
+        assert month.revenue[1:13] == pytest.approx([e.inputs.revenue[0] / 12] * 12)
+
+    def test_inflation_of_minus_one_is_refused(self):
+        from dataclasses import replace
+
+        from src.core.canvas.monthly import monthly_view
+
+        e = run(with_season(None))
+        with pytest.raises(ValueError):
+            monthly_view(replace(e.inputs, inflation=[-1.0] * 4), e.plan, None, 1)
+
+    @pytest.mark.parametrize("bad", [{"start_month": True}, {"seasonality": [True] + [1.0] * 11}])
+    def test_json_booleans_are_not_months_or_weights(self, bad):
+        base = make_questionnaire()
+        with pytest.raises(ValueError):
+            if "seasonality" in bad:
+                Market(**{**base.market.model_dump(), **bad})
+            else:
+                make_questionnaire(**bad)
+
+
+class TestDraftRestore:
+    def test_a_saved_season_survives_a_reload_and_a_broken_one_falls_back_to_flat(self):
+        import json
+        import shutil
+        import subprocess
+
+        node = shutil.which("node")
+        typescript = ROOT / "frontend/node_modules/typescript/lib/typescript.js"
+        if node is None or not typescript.exists():
+            pytest.skip("node or the frontend dependencies are not installed")
+        script = (
+            "const ts=require(process.argv[1]);const fs=require('fs');"
+            "const js=ts.transpileModule(fs.readFileSync(process.argv[2],'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;"
+            "const m={exports:{}};new Function('module','exports',js)(m,m.exports);const f=m.exports.usableSeason;"
+            "console.log(JSON.stringify([f([1,1,1,1,1,1,1,1,1,1,2,4]),f([1,2]),f(Array(12).fill(0)),f(null),f([...Array(11).fill(1),NaN]),f([...Array(11).fill(1),-1]),f('x')]));"
+        )
+        out = subprocess.run(
+            [node, "-e", script, str(typescript), str(ROOT / "frontend/src/lib/seasonality.ts")],
+            capture_output=True, text=True, check=True,
+        ).stdout
+        assert json.loads(out) == [True, False, False, False, False, False, False]
+
+    def test_the_draft_restore_uses_that_check_for_the_season(self):
+        text = _read_wizard_store()
+        assert 'name === "seasonality") return usableSeason(value) ? value : template' in text
+
+
+def _read_wizard_store() -> str:
+    return (ROOT / "frontend/src/lib/wizardStore.tsx").read_text(encoding="utf-8")

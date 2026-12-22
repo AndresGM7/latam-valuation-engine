@@ -21,7 +21,7 @@ export interface SeasonPreset {
 }
 
 export const SEASON_PRESETS: SeasonPreset[] = [
-  { id: "flat", label: "Sin estacionalidad", note: "Todos los meses venden lo mismo.", weights: FLAT_SEASON },
+  { id: "flat", label: "Sin estacionalidad", note: "Todos los meses pesan lo mismo.", weights: FLAT_SEASON },
   {
     id: "food",
     label: "Alimentos y consumo diario",
@@ -47,6 +47,13 @@ export const SEASON_PRESETS: SeasonPreset[] = [
     weights: [1.5, 1, 1.1, 1, 1, 1, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
   },
 ];
+
+/** Twelve finite weights from 0 to 1,000,000 with at least one above zero: what the engine accepts. */
+export const usableSeason = (value: unknown): value is number[] =>
+  Array.isArray(value) &&
+  value.length === 12 &&
+  value.every((w) => typeof w === "number" && Number.isFinite(w) && w >= 0 && w <= 1_000_000) &&
+  value.some((w) => w > 0);
 
 export const isFlat = (weights: number[]): boolean => weights.every((w) => w === weights[0]);
 

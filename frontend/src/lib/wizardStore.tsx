@@ -23,6 +23,7 @@ import {
 } from "react";
 
 import { EMPTY_PLAN, type CountryCode, type PlanAnswers } from "./plan";
+import { usableSeason } from "./seasonality";
 
 // ---------- TYPES (mirror Python dataclasses) ----------
 
@@ -544,6 +545,7 @@ function conform(value: unknown, template: unknown, name = ""): unknown {
     const ok = Array.isArray(value) && value.length === 2 && value.every((d) => Number.isInteger(d));
     return ok ? value : template;
   }
+  if (name === "seasonality") return usableSeason(value) ? value : template;
   if (Array.isArray(template)) {
     if (!Array.isArray(value)) return template;
     const element = ELEMENT[name];

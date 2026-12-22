@@ -4,7 +4,7 @@
  */
 
 import { clsx } from "clsx";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 export function ProgressBar({
   value,
@@ -182,11 +182,13 @@ export function NumberField({
   suffix?: string;
   error?: string;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="label">{label}</label>
+      <label className="label" htmlFor={id}>{label}</label>
       <div className="relative">
         <input
+          id={id}
           type="number"
           value={Number.isFinite(value) ? value : 0}
           min={min}
@@ -227,10 +229,12 @@ export function TextField({
   hint?: string;
   error?: string;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="label">{label}</label>
+      <label className="label" htmlFor={id}>{label}</label>
       <input
+        id={id}
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -263,10 +267,12 @@ export function TextAreaField({
   hint?: string;
   error?: string;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="label">{label}</label>
+      <label className="label" htmlFor={id}>{label}</label>
       <textarea
+        id={id}
         value={value}
         rows={rows}
         onChange={(e) => onChange(e.target.value)}
