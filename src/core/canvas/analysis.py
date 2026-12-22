@@ -38,6 +38,7 @@ from ..valuation.wacc import (
     relever_beta,
 )
 from .country import CountryPack, load_country_pack
+from .monthly import MonthlyView, monthly_view
 from .questionnaire import (
     Assumptions,
     Draws,
@@ -125,6 +126,7 @@ class Evaluation:
     units: list[float]
     inputs: PlanInputs
     plan: FinancialPlan
+    monthly: MonthlyView
     metrics: dict[str, float | int | str | dict[str, float] | None]
     simulation: dict | None
     sensitivity: list[Sensitivity]
@@ -149,6 +151,7 @@ class Evaluation:
                 "free_cash_flow": flow.free_cash_flow,
                 "investor_cash_flow": self.plan.investor_cash_flow,
             },
+            "monthly": self.monthly.to_dict(),
             "metrics": self.metrics,
             "simulation": self.simulation,
             "sensitivity": [{**asdict(s), "swing": s.swing} for s in self.sensitivity],
@@ -659,9 +662,18 @@ def evaluate(
     plan = financial_plan(inputs)
     units = units_sold(q, draws)
     metrics = _metrics(q, pack, a, units, inputs, plan)
+    seasonality, start = q.market.seasonality, q.start_month
+    monthly = monthly_view(inputs, plan, seasonality, start)
+    metrics["peak_funding_need_monthly"] = monthly.peak_funding_need
+    metrics["peak_funding_month"] = monthly.peak_funding_month
     simulation = None
     if iterations > 0:
-        simulation = simulate(lambda rng: plan_inputs(q, pack, sample_draws(q, rng)), iterations, seed).summary()
+        simulation = simulate(
+            lambda rng: plan_inputs(q, pack, sample_draws(q, rng)),
+            iterations,
+            seed,
+            peak_funding=lambda i, p: monthly_view(i, p, seasonality, start).peak_funding_need,
+        ).summary()
     return Evaluation(
         business_name=q.business_name,
         country=pack.country,
@@ -670,6 +682,7 @@ def evaluate(
         units=units,
         inputs=inputs,
         plan=plan,
+        monthly=monthly,
         metrics=metrics,
         simulation=simulation,
         sensitivity=_sensitivity(q, pack),

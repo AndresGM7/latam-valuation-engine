@@ -75,6 +75,7 @@ class PlanSimulation:
     owners_net_present_value: np.ndarray
     project_irr: np.ndarray
     seed: int | None
+    peak_funding_monthly: np.ndarray | None = None
 
     @property
     def iterations(self) -> int:
@@ -95,6 +96,11 @@ class PlanSimulation:
             "share_owners_npv_positive": float(np.mean(self.owners_net_present_value > 0)),
             "project_irr_median": float(np.median(project)) if project.size else None,
             "share_project_irr_unique": float(project.size / n),
+            **(
+                {"peak_funding_monthly_percentiles": {f"p{q}": float(np.percentile(self.peak_funding_monthly, q)) for q in PERCENTILES}}
+                if self.peak_funding_monthly is not None
+                else {}
+            ),
         }
 
 
@@ -103,14 +109,19 @@ def simulate(
     iterations: int = 2000,
     seed: int | None = None,
     convention: CashFlowConvention = TEXTBOOK,
+    peak_funding: Callable[[PlanInputs, FinancialPlan], float] | None = None,
 ) -> PlanSimulation:
-    """Evaluate `iterations` plans drawn by `sampler`. The same seed gives the same result."""
+    """Evaluate `iterations` plans drawn by `sampler`. The same seed gives the same result.
+
+    `peak_funding`, when given, is called on every plan and its value (the most cash the plan needs
+    in any month) is kept next to the net present value."""
     if iterations < 1:
         raise ValueError("iterations must be at least 1")
     rng = np.random.default_rng(seed)
     npv = np.empty(iterations)
     owners = np.empty(iterations)
     project = np.full(iterations, np.nan)
+    peaks = np.empty(iterations) if peak_funding is not None else None
     for i in range(iterations):
         inputs = sampler(rng)
         plan = financial_plan(inputs, convention)
@@ -118,9 +129,12 @@ def simulate(
         owners[i] = owners_net_present_value(plan, inputs)
         if plan.project_irr.status == "unique":
             project[i] = plan.project_irr.rate
+        if peaks is not None:
+            peaks[i] = peak_funding(inputs, plan)
     return PlanSimulation(
         net_present_value=npv,
         owners_net_present_value=owners,
         project_irr=project,
         seed=seed,
+        peak_funding_monthly=peaks,
     )

@@ -506,7 +506,9 @@
         "score": 99.0,
         "contribution_margin": 0.9800000000000001,
         "fixed_cost_coverage": 1.0
-      }
+      },
+      "peak_funding_need_monthly": 46528766.0,
+      "peak_funding_month": 0
     },
     "simulation": {
       "iterations": 2000,
@@ -526,7 +528,14 @@
       ],
       "share_owners_npv_positive": 0.7645,
       "project_irr_median": 1.048308,
-      "share_project_irr_unique": 0.937
+      "share_project_irr_unique": 0.937,
+      "peak_funding_monthly_percentiles": {
+        "p5": 38160024.001611,
+        "p25": 43687651.289849,
+        "p50": 49490219.216958,
+        "p75": 72678195.864395,
+        "p95": 204553238.990963
+      }
     },
     "country_defaults": {
       "AR": {
