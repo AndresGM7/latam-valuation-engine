@@ -34,7 +34,7 @@ export function CostStructureStep({ goNext, goBack }: StepProps) {
     { label: "Costo variable", value: `${formatNumber(plan.variable_cost_pct)} % del precio`, where: "paso 3, Propuesta de valor" },
     { label: "Distribución y comisiones", value: `${formatNumber(plan.distribution_cost_pct)} % de las ventas`, where: "paso 4, Canales" },
     { label: "Contribución por unidad", value: `${money(contribution)} ${currency}`, where: "precio menos los dos porcentajes anteriores" },
-    { label: "Nómina al mes", value: `${money(payroll)} ${currency}`, where: "paso 7, Recursos clave (salario bruto: el motor suma las cargas del empleador)" },
+    { label: "Nómina al mes", value: `${money(payroll)} ${currency}`, where: "paso 7, Recursos clave (salario bruto: el motor suma los aportes y prestaciones del empleador)" },
     { label: "Gastos de administración al mes", value: `${money(plan.admin_monthly)} ${currency}`, where: "paso 7, Actividades clave" },
     { label: "Otros gastos de venta al mes", value: `${money(plan.sales_monthly)} ${currency}`, where: "paso 7, Actividades clave" },
     { label: "Publicidad y comunicación al mes", value: `${money(plan.marketing_monthly)} ${currency}`, where: "paso 4, Canales" },
@@ -50,7 +50,7 @@ export function CostStructureStep({ goNext, goBack }: StepProps) {
         subtitle={`Los costos salen de lo que respondiste en los bloques anteriores. Todo en ${currency}, a precios del año 1; desde el año 2 el motor ajusta precios, salarios y gastos por la inflación esperada de cada año.`}
       />
 
-      <Card className="mb-6" title="Estructura de costos" subtitle="Lo que escribiste, antes de cargas del empleador, impuestos e inflación. La depreciación de los activos también es un costo fijo: el motor la calcula con la vida útil fiscal del país. Para cambiar un valor, vuelve al paso que se indica.">
+      <Card className="mb-6" title="Estructura de costos" subtitle="Lo que escribiste, antes de aportes y prestaciones del empleador, impuestos e inflación. La depreciación de los activos también es un costo fijo: el motor la calcula con la vida útil fiscal del país. Para cambiar un valor, vuelve al paso que se indica.">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <tbody>

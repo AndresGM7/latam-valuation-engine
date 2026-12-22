@@ -247,7 +247,7 @@ MIT — see [LICENSE](LICENSE).
 
 The nine-block canvas this project builds on is the Business Model Canvas,
 created by Alexander Osterwalder and Yves Pigneur (*Business Model
-Generation*, 2010) and published by Strategyzer AG under
+Generation*, 2010) and published by [Strategyzer AG](https://www.strategyzer.com/) under
 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). This project
 extends it: each block asks for quantified inputs, and the engine adds an
 annual projection, a Monte Carlo simulation, a sensitivity analysis and a

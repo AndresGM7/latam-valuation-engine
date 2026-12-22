@@ -229,7 +229,7 @@ function SegmentCard({
               value={field.value ?? ""}
               onChange={field.onChange}
               onBlur={field.onBlur}
-              placeholder="Ej. Dueños de cafeterías specialty en Bogotá"
+              placeholder="Ej. Dueños de cafeterías de especialidad en Bogotá"
               error={errs?.name?.message}
             />
           )}

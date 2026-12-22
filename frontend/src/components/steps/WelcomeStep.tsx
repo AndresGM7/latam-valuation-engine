@@ -121,7 +121,7 @@ export function WelcomeStep({ goNext }: StepProps) {
       </Card>
 
       <p className="mt-8 max-w-3xl font-mono text-2xs leading-relaxed text-navy-500">
-        Método: Business Model Canvas (Osterwalder y Pigneur, 2010), encaje y experimentos de Testing Business Ideas
+        Método: Business Model Canvas (Osterwalder y Pigneur, 2010; <a className="underline" href="https://www.strategyzer.com/" target="_blank" rel="noreferrer">strategyzer.com</a>), encaje y experimentos de Testing Business Ideas
         (Bland y Osterwalder, 2019), y flujo de caja descontado con simulación de Monte Carlo.
       </p>
 

@@ -238,6 +238,7 @@ class TestCanvasAttribution:
         text = _read(path)
         assert "Osterwalder" in text and "Pigneur" in text
         assert "creativecommons.org/licenses/by-sa/3.0/" in text
+        assert "strategyzer.com" in text
 
     def test_landing_and_readme_deny_endorsement(self):
         assert "no está afiliado, patrocinado ni respaldado" in _read("landing/index.html")

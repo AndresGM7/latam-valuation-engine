@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Landing visuals: glass panels (translucent border, blur, inner highlight) for
+  the hero canvas, the block panel, the country explorer and the new WACC
+  comparison bars; a slow drifting background light; a sticky blurred header;
+  an automatic tour of the nine blocks with a pause button (stops on the first
+  click and is off under `prefers-reduced-motion`); numbers that count up when
+  the country changes; sections that fade in on scroll. Without JavaScript, or
+  with reduced motion, the page shows everything statically.
+- Link to strategyzer.com next to every credit to the canvas authors (landing
+  hero, credits section and footer, wizard footer and welcome step, printed
+  canvas note, README).
 - Credit to the canvas authors: a "Créditos" section on the landing, and the
   footer of the wizard, the printed canvas note and the README now name Alexander
   Osterwalder and Yves Pigneur (Strategyzer AG) as the creators of the Business
@@ -86,6 +96,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the engine can emit.
 
 ### Changed
+
+- Spanish copy made neutral for Latin America: "hoja A4 horizontal" (not
+  "apaisada"), "Impuesto de renta a empresas" (not "a las sociedades"),
+  "aportes y prestaciones del empleador" (not "cargas"), "envíos" (not
+  "domicilios"), "titular" (not "headline"), and "Toca o haz clic".
 
 - Default WACC inputs move to Damodaran's July 2026 edition (mature premium
   4.20%, was 4.23%; file `ctrypremJuly26.xlsx`, SHA-256 in `wacc.py`) with the

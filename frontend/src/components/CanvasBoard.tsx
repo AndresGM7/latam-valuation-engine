@@ -319,7 +319,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
                   value={`${money(m.payroll_year1[area] ?? 0)} ${cur}`}
                 />
               ))}
-              <p className="text-[11px] leading-snug text-navy-500">Nómina del año 1 con cargas del empleador; entre paréntesis, personas.</p>
+              <p className="text-[11px] leading-snug text-navy-500">Nómina del año 1 con aportes y prestaciones del empleador; entre paréntesis, personas.</p>
             </>
           }
         />
@@ -374,7 +374,7 @@ export function CanvasBoard({ plan, model, fits }: { plan: PlanEvaluation; model
       <p className="text-[11.5px] text-navy-500">
         Los montos son del plan completo: no se reparten entre los nombres del lienzo. Las etiquetas son chequeos, no
         veredictos; su detalle y su fuente están en la página de resultados y, al imprimir, en la hoja siguiente. Lienzo
-        adaptado del Business Model Canvas de Alexander Osterwalder e Yves Pigneur (Strategyzer AG), versión modificada sin respaldo de sus autores, licencia{" "}
+        adaptado del Business Model Canvas de Alexander Osterwalder e Yves Pigneur (Strategyzer AG, <a className="underline" href="https://www.strategyzer.com/">strategyzer.com</a>), versión modificada sin respaldo de sus autores, licencia{" "}
         <a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.
       </p>
 

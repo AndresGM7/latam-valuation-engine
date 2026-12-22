@@ -97,7 +97,7 @@ export function OfferCard() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <NumberField label="Precio por unidad" value={plan.price} min={0} onChange={(v) => set({ price: v })} suffix={currency} />
         <NumberField label="Incertidumbre del precio" value={plan.price_uncertainty_pct} min={0} max={99} onChange={(v) => set({ price_uncertainty_pct: v })} suffix="± %" />
-        <NumberField label="Costo variable" value={plan.variable_cost_pct} min={0} max={100} step={0.5} onChange={(v) => set({ variable_cost_pct: v })} suffix="% del precio" hint="Lo que cuesta producir o comprar cada unidad: insumos, mercancía, empaque. Domicilios, comisiones y medios de pago van en Canales." />
+        <NumberField label="Costo variable" value={plan.variable_cost_pct} min={0} max={100} step={0.5} onChange={(v) => set({ variable_cost_pct: v })} suffix="% del precio" hint="Lo que cuesta producir o comprar cada unidad: insumos, mercancía, empaque. Envíos, comisiones y medios de pago van en Canales." />
         <NumberField label="Compras por cliente al año" value={plan.purchases_per_customer_per_year} min={0} step={1} onChange={(v) => set({ purchases_per_customer_per_year: v })} />
       </div>
     </Card>
@@ -109,7 +109,7 @@ export function ChannelCostCard() {
   return (
     <Card className="mb-6" title="Costo de los canales" subtitle="Para todos los canales juntos. Montos mensuales del año 1.">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <NumberField label="Distribución y comisiones" value={plan.distribution_cost_pct} min={0} max={99} step={0.5} onChange={(v) => set({ distribution_cost_pct: v })} suffix="% de ventas" hint="Domicilios, comisiones de plataformas y medios de pago." />
+        <NumberField label="Distribución y comisiones" value={plan.distribution_cost_pct} min={0} max={99} step={0.5} onChange={(v) => set({ distribution_cost_pct: v })} suffix="% de ventas" hint="Envíos, comisiones de plataformas y medios de pago." />
         <NumberField label="Publicidad y comunicación" value={plan.marketing_monthly} min={0} onChange={(v) => set({ marketing_monthly: v })} suffix="al mes" />
       </div>
     </Card>
@@ -236,7 +236,7 @@ export function StaffCard() {
     <Card
       className="mb-6"
       title="Personas"
-      subtitle={`Salario bruto mensual del año 1 en ${currency}. El motor suma las cargas del empleador de cada país y lo lleva a doce meses.`}
+      subtitle={`Salario bruto mensual del año 1 en ${currency}. El motor suma los aportes y prestaciones del empleador de cada país y lo lleva a doce meses.`}
       action={
         <button type="button" className="btn-secondary" disabled={plan.staff.length >= 50}
           onClick={() => set({ staff: [...plan.staff, { title: "", area: "production", headcount: 1, monthly_salary: 0 }] })}>

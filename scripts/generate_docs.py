@@ -330,7 +330,7 @@ def landing_country_data() -> str:
     sources = load_sources()
     labels = {
         "minimum_wage_monthly": "Salario mínimo mensual",
-        "corporate_tax_rate": "Impuesto a las sociedades, año 1",
+        "corporate_tax_rate": "Impuesto de renta a empresas, año 1",
         "latest_inflation": "Última inflación anual",
         "expected_inflation": "Inflación esperada de largo plazo",
         "employer_cost_factor": "Costo total del empleador sobre el salario",

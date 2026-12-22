@@ -108,7 +108,7 @@ export function ReviewStep({ goBack }: StepProps) {
           />
           <StatTile label="Precio por unidad" value={number(plan.price)} hint={`Costo variable ${number(plan.variable_cost_pct)} % del precio`} />
           <StatTile label="Activos" value={plan.assets.length} hint="clases y cantidades en el paso 7" />
-          <StatTile label="Cargos" value={plan.staff.length} hint="salario mensual más cargas del país" />
+          <StatTile label="Cargos" value={plan.staff.length} hint="salario mensual más aportes y prestaciones del país" />
           <StatTile label="Deuda" value={`${number(plan.debt_pct)} %`} hint={`Tasa ${number(plan.loan_rate_pct)} % e.a., retorno exigido ${number(plan.required_return_pct)} %`} />
         </div>
       </Card>

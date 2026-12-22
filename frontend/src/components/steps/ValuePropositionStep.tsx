@@ -19,7 +19,7 @@ import { useWizard } from "../../lib/wizardStore";
 import type { StepProps } from "./WelcomeStep";
 
 const valuePropSchema = z.object({
-  headline: z.string().min(5, "El headline debe tener al menos 5 caracteres"),
+  headline: z.string().min(5, "El titular debe tener al menos 5 caracteres"),
   description: z.string().default(""),
   products_services: z
     .array(z.object({ value: z.string().min(1, "Requerido") }))
