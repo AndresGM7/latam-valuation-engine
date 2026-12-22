@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Wizard visuals, in step with the landing: translucent glass panels for the
+  figure tiles and the printed board's screen version, a slow drifting light
+  behind the page, a short fade-in when the step changes, and a highlighted
+  current step in the list. All of it is off under `prefers-reduced-motion`,
+  the glass and the light do not apply when printing, and the fit badge in the
+  review step now reads "confianza baja / media / alta" instead of the English
+  "low / medium / high".
 - Landing visuals: glass panels (translucent border, blur, inner highlight) for
   the hero canvas, the block panel, the country explorer and the new WACC
   comparison bars; a slow drifting background light; a sticky blurred header;

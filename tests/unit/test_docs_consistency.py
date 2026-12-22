@@ -311,6 +311,19 @@ class TestMoneyTwoDecimals:
         assert "toLocaleString" not in _read("frontend/src/components/steps/ReviewStep.tsx")
 
 
+class TestWizardMotion:
+    def test_wizard_motion_has_a_reduced_motion_and_a_print_exit(self):
+        css = _read("frontend/src/index.css")
+        reduced = css[css.index("@media (prefers-reduced-motion: reduce)"):]
+        assert "body::after" in reduced and ".step-enter" in reduced and "animation: none" in reduced
+        printed = css[css.index("@media print"):]
+        assert "body::after" in printed
+
+    def test_glass_is_screen_only_so_the_printed_board_stays_plain(self):
+        css = _read("frontend/src/index.css")
+        assert re.search(r"@media screen\s*\{\s*\.glass\s*\{", css)
+
+
 class TestLinks:
     def test_relative_markdown_links_resolve(self):
         broken = []

@@ -116,7 +116,7 @@ function Block({
   emptyCanvas?: string;
 }) {
   return (
-    <section data-block={id} className={`board-block flex min-w-0 flex-col gap-3 rounded-[3px] border border-navy-200 p-3.5 ${BLOCK_PLACE[id]}`}>
+    <section data-block={id} className={`board-block glass flex min-w-0 flex-col gap-3 rounded-[3px] border border-navy-200 p-3.5 ${BLOCK_PLACE[id]}`}>
       <h3 className="text-base font-medium leading-tight text-navy-900">{BLOCK_TITLES[id]}</h3>
       {canvas !== null && (
         <div>

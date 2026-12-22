@@ -19,6 +19,7 @@ import { count, formatNumber, money } from "../../lib/format";
 import { api, describeApiError, type PlanEvaluation } from "../../api/client";
 
 const pct = (v: number) => formatNumber(v, 2);
+const CONFIDENCE_LABEL = { low: "baja", medium: "media", high: "alta" } as const;
 
 export function ReviewStep({ goBack }: StepProps) {
   const { state } = useWizard();
@@ -81,7 +82,7 @@ export function ReviewStep({ goBack }: StepProps) {
                         : "bg-red-50 text-red-700"
                   }`}
                 >
-                  {fit.confidence}
+                  confianza {CONFIDENCE_LABEL[fit.confidence]}
                 </span>
               </div>
               <ProgressBar value={fit.score} tone={fit.score >= 70 ? "accent" : fit.score >= 40 ? "amber" : "red"} />

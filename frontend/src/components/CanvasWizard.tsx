@@ -60,7 +60,9 @@ export function CanvasWizard({ step, onStepChange }: CanvasWizardProps) {
         </aside>
         <div className="min-w-0">
           <CanvasMap current={current} className="mb-12" />
-          <StepComponent goNext={goNext} goBack={current > 1 ? goBack : undefined} />
+          <div key={current} className="step-enter">
+            <StepComponent goNext={goNext} goBack={current > 1 ? goBack : undefined} />
+          </div>
         </div>
       </div>
     </LivePreviewProvider>

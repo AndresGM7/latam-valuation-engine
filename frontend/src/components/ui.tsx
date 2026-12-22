@@ -146,7 +146,7 @@ export function StatTile({
   tone?: "navy" | "accent";
 }) {
   return (
-    <div className="border-t border-navy-200 pt-3">
+    <div className="glass lift rounded-lg p-4">
       <div className="font-mono text-xs text-navy-500">{label}</div>
       <div
         className={clsx(

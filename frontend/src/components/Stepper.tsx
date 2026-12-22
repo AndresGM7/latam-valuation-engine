@@ -73,7 +73,7 @@ export function CanvasMap({ current, className }: { current: number; className?:
               style={{ gridColumn: `${col} / span ${colSpan}`, gridRow: `${row} / span ${rowSpan}` }}
               className={clsx(
                 "relative flex min-w-0 flex-col gap-1 rounded-[3px] border px-1 py-1 transition-colors duration-500 sm:px-2.5 sm:py-2",
-                lit ? "border-accent-500 bg-accent-500/[0.06]" : words.length ? "border-navy-300 bg-navy-900/[0.05]" : "border-navy-100",
+                lit ? "border-accent-500 bg-accent-500/[0.08] shadow-[0_0_24px_-8px_rgb(255_123_92/0.55)]" : words.length ? "border-navy-300 bg-navy-900/[0.05]" : "border-navy-100",
               )}
             >
               <span className={clsx("truncate font-mono text-[8.5px] leading-tight sm:text-2xs", lit ? "text-accent-600" : "text-navy-500")}>
@@ -134,7 +134,10 @@ export function Stepper({ current }: { current: number }) {
             <li
               key={step.id}
               aria-current={active ? "step" : undefined}
-              className="flex items-baseline gap-3 border-b border-navy-100 py-2"
+              className={clsx(
+                "flex items-baseline gap-3 border-b border-navy-100 py-2 pl-0 transition-[padding,background-color] duration-300",
+                active && "bg-accent-500/[0.07] pl-2",
+              )}
             >
               <span className={clsx("w-5 font-mono text-2xs", active ? "text-accent-500" : "text-navy-400")}>{two(step.id)}</span>
               <span className={clsx("text-sm", active ? "text-navy-900" : done ? "text-navy-600" : "text-navy-400")}>
