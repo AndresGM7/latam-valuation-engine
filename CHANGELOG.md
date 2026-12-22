@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The landing shows the result of the plan: five charts (month by month, loan,
+  where the sales go, value over time, inflation scenarios) drawn from the
+  engine's output for the example in the repository and regenerated with the
+  rest of the documents, so they cannot drift from the code.
 - "Solidez del plan" in the results: the loan split into capital, interest and
   payment with the balance still owed; where each year's sales go (cost of goods
   sold, payroll, other expenses, distribution, depreciation, interest, taxes);

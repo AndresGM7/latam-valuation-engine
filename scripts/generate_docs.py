@@ -444,6 +444,252 @@ def landing_api_response() -> str:
     return "        <pre><code>" + json.dumps(api_sample_response(), indent=2) + "</code></pre>"
 
 
+# ----------------------------------------------------------------- landing: plan charts
+
+CHART_W, CHART_LEFT, CHART_RIGHT, CHART_TOP = 640, 74, 12, 12
+CHART_COLORS = {
+    "capital": "#cfc8b9", "interest": "#ff7b5c", "cogs": "#6096ff", "payroll": "#aa78ff", "other": "#8a8474",
+    "distribution": "#4fb3a2", "depreciation": "#62605a", "taxes": "#ec6060", "line": "#ece6d8", "real": "#ff7b5c",
+    "bar": "#45463f",
+}
+COST_LINES = (
+    ("cost_of_goods_sold", "costo variable de lo vendido", "cogs"),
+    ("payroll", "salarios y cargas", "payroll"),
+    ("other_operating", "otros gastos y publicidad", "other"),
+    ("distribution", "distribución y comisiones", "distribution"),
+    ("depreciation", "depreciación", "depreciation"),
+    ("interest", "intereses", "interest"),
+    ("taxes", "impuestos", "taxes"),
+)
+
+
+def es_compact(value: float) -> str:
+    """A short axis label: 1,2 mil M, 3,4 M, 560 mil."""
+    a = abs(value)
+    for size, suffix, digits in ((1e9, " mil M", 1), (1e6, " M", 1), (1e3, " mil", 0)):
+        if a >= size:
+            return f"{value / size:.{digits}f}".replace(".", ",") + suffix
+    return f"{value:.0f}"
+
+
+def _svg(height: int, label: str, inner: str) -> str:
+    return (
+        f'<svg viewBox="0 0 {CHART_W} {height}" class="plan-chart" role="img" aria-label="{label}">{inner}</svg>'
+    )
+
+
+def _axis_text(x: float, y: float, text: str, anchor: str = "end") -> str:
+    return f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" class="ax">{text}</text>'
+
+
+def _legend(items: list[tuple[str, str]]) -> str:
+    chips = "".join(
+        f'<li><i style="background:{CHART_COLORS[color]}"></i>{name}</li>' for name, color in items
+    )
+    return f'<ul class="plan-legend">{chips}</ul>'
+
+
+def chart_monthly(e: Evaluation) -> str:
+    m = e.monthly
+    months = len(m.revenue) - 1
+    h_bars, h_line, gap = 90, 80, 30
+    top2 = CHART_TOP + h_bars + gap
+    height = top2 + h_line + 22
+    plot_w = CHART_W - CHART_LEFT - CHART_RIGHT
+    x = lambda i: CHART_LEFT + (i - 0.5) * plot_w / months  # noqa: E731
+    top_rev = max(m.revenue[1:]) or 1.0
+    bw = max(1.0, plot_w / months * 0.7)
+    bars = "".join(
+        f'<rect x="{x(i) - bw / 2:.1f}" y="{CHART_TOP + h_bars - v / top_rev * h_bars:.1f}" width="{bw:.1f}" '
+        f'height="{v / top_rev * h_bars:.1f}" fill="{CHART_COLORS["bar"]}"/>'
+        for i, v in enumerate(m.revenue) if i > 0
+    )
+    cash = m.cumulative_cash
+    lo, hi = min(cash), max(cash)
+    span = (hi - lo) or 1.0
+    y2 = lambda v: top2 + h_line - (v - lo) / span * h_line  # noqa: E731
+    xs = lambda i: CHART_LEFT + i * plot_w / months  # noqa: E731
+    path = " ".join(f"{'M' if i == 0 else 'L'}{xs(i):.1f},{y2(v):.1f}" for i, v in enumerate(cash))
+    zero = f'<line x1="{CHART_LEFT}" x2="{CHART_W - CHART_RIGHT}" y1="{y2(0):.1f}" y2="{y2(0):.1f}" class="zero"/>' if lo < 0 < hi else ""
+    low = cash.index(lo)
+    inner = (
+        _axis_text(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top_rev))
+        + _axis_text(CHART_LEFT - 8, CHART_TOP + h_bars, "0")
+        + bars
+        + _axis_text(CHART_LEFT, top2 - 8, "caja acumulada (después de impuestos e inversión)", "start")
+        + _axis_text(CHART_LEFT - 8, y2(hi) + 4, es_compact(hi))
+        + (_axis_text(CHART_LEFT - 8, y2(lo) + 4, es_compact(lo)) if hi != lo else "")
+        + zero
+        + f'<path d="{path}" fill="none" stroke="{CHART_COLORS["line"]}" stroke-width="1.6"/>'
+        + f'<circle cx="{xs(low):.1f}" cy="{y2(lo):.1f}" r="3.5" fill="{CHART_COLORS["interest"]}"/>'
+        + _axis_text(CHART_LEFT, height - 4, "mes 1", "start")
+        + _axis_text(CHART_W - CHART_RIGHT, height - 4, f"mes {months}")
+    )
+    return _svg(height, f"Ventas y caja mes a mes durante {months // 12} años; el punto más bajo de la caja es el mes {low}.", inner)
+
+
+def chart_amortization(e: Evaluation) -> str:
+    loan = e.solidity["loan"]
+    n = len(loan["payment"])
+    h = 130
+    height = CHART_TOP + h + 24
+    plot_w = CHART_W - CHART_LEFT - CHART_RIGHT
+    slot = plot_w / n
+    bw = min(64.0, slot * 0.6)
+    top = max(loan["payment"]) or 1.0
+    parts = [_axis_text(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top)), _axis_text(CHART_LEFT - 8, CHART_TOP + h, "0")]
+    for i in range(n):
+        cx = CHART_LEFT + (i + 0.5) * slot
+        cap_h = loan["principal"][i] / top * h
+        int_h = loan["interest"][i] / top * h
+        parts.append(f'<rect x="{cx - bw / 2:.1f}" y="{CHART_TOP + h - cap_h:.1f}" width="{bw:.1f}" height="{cap_h:.1f}" fill="{CHART_COLORS["capital"]}"/>')
+        parts.append(f'<rect x="{cx - bw / 2:.1f}" y="{CHART_TOP + h - cap_h - int_h:.1f}" width="{bw:.1f}" height="{int_h:.1f}" fill="{CHART_COLORS["interest"]}"/>')
+        parts.append(_axis_text(cx, height - 5, f"año {i + 1}", "middle"))
+    return _svg(height, "Cuota de cada año del crédito dividida en capital e intereses.", "".join(parts))
+
+
+def chart_costs(e: Evaluation) -> str:
+    costs, revenue = e.solidity["costs"], list(e.inputs.revenue)
+    n = len(revenue)
+    h = 150
+    height = CHART_TOP + h + 24
+    plot_w = CHART_W - CHART_LEFT - CHART_RIGHT
+    slot = plot_w / n
+    bw = min(64.0, slot * 0.6)
+    totals = [sum(costs[k][i] for k, _, _ in COST_LINES) for i in range(n)]
+    top = max(*revenue, *totals, 1.0)
+    parts = [_axis_text(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top)), _axis_text(CHART_LEFT - 8, CHART_TOP + h, "0")]
+    for i in range(n):
+        cx = CHART_LEFT + (i + 0.5) * slot
+        base = 0.0
+        for key, _, color in COST_LINES:
+            v = costs[key][i]
+            parts.append(
+                f'<rect x="{cx - bw / 2:.1f}" y="{CHART_TOP + h - (base + v) / top * h:.1f}" width="{bw:.1f}" '
+                f'height="{v / top * h:.1f}" fill="{CHART_COLORS[color]}"/>'
+            )
+            base += v
+        yr = CHART_TOP + h - revenue[i] / top * h
+        parts.append(f'<line x1="{cx - bw / 2 - 5:.1f}" x2="{cx + bw / 2 + 5:.1f}" y1="{yr:.1f}" y2="{yr:.1f}" class="sales"/>')
+        parts.append(_axis_text(cx, height - 5, f"año {i + 1}", "middle"))
+    return _svg(height, "Costos de cada año por línea, frente a las ventas (línea punteada).", "".join(parts))
+
+
+def chart_value(e: Evaluation) -> str:
+    value = e.solidity["value"]
+    n = len(value["business"]) - 1
+    h = 130
+    height = CHART_TOP + h + 24
+    plot_w = CHART_W - CHART_LEFT - CHART_RIGHT
+    series = value["business"] + value["business_real"]
+    lo, hi = min(series), max(series)
+    span = (hi - lo) or 1.0
+    x = lambda t: CHART_LEFT + t / n * plot_w  # noqa: E731
+    y = lambda v: CHART_TOP + h - (v - lo) / span * h  # noqa: E731
+    def line(values: list[float]) -> str:
+        return " ".join(f"{'M' if t == 0 else 'L'}{x(t):.1f},{y(v):.1f}" for t, v in enumerate(values))
+    parts = [_axis_text(CHART_LEFT - 8, y(hi) + 4, es_compact(hi))]
+    if hi != lo:
+        parts.append(_axis_text(CHART_LEFT - 8, y(lo) + 4, es_compact(lo)))
+    parts.append(f'<path d="{line(value["business"])}" fill="none" stroke="{CHART_COLORS["line"]}" stroke-width="1.8"/>')
+    parts.append(f'<path d="{line(value["business_real"])}" fill="none" stroke="{CHART_COLORS["real"]}" stroke-width="1.8" stroke-dasharray="5 3"/>')
+    for t in range(n + 1):
+        parts.append(f'<circle cx="{x(t):.1f}" cy="{y(value["business"][t]):.1f}" r="3" fill="{CHART_COLORS["line"]}"/>')
+        parts.append(f'<circle cx="{x(t):.1f}" cy="{y(value["business_real"][t]):.1f}" r="3" fill="{CHART_COLORS["real"]}"/>')
+        parts.append(_axis_text(x(t), height - 5, "hoy" if t == 0 else f"año {t}", "middle"))
+    return _svg(height, "Valor del negocio al cierre de cada año, a precios de cada año y a precios del año 1.", "".join(parts))
+
+
+def chart_inflation(e: Evaluation) -> str:
+    rows = e.solidity["inflation"]
+    h = 130
+    height = CHART_TOP + h + 24
+    values = [v for r in rows for v in (r["npv_rates_as_stated"], r["npv_rates_adjusted"]) if v is not None]
+    lo, hi = min(values), max(values)
+    pad = ((hi - lo) or abs(hi) or 1.0) * 0.1
+    inset = 30.0
+    plot_w = CHART_W - CHART_LEFT - CHART_RIGHT - 2 * inset
+    x = lambda i: CHART_LEFT + inset + i / (len(rows) - 1) * plot_w  # noqa: E731
+    y = lambda v: CHART_TOP + h - (v - (lo - pad)) / (hi - lo + 2 * pad) * h  # noqa: E731
+    def line(key: str) -> str:
+        pen, out = "M", []
+        for i, r in enumerate(rows):
+            if r[key] is None:
+                pen = "M"
+                continue
+            out.append(f"{pen}{x(i):.1f},{y(r[key]):.1f}")
+            pen = "L"
+        return " ".join(out)
+    parts = [_axis_text(CHART_LEFT - 8, y(hi) + 4, es_compact(hi))]
+    if hi != lo:
+        parts.append(_axis_text(CHART_LEFT - 8, y(lo) + 4, es_compact(lo)))
+    if lo < 0 < hi:
+        parts.append(f'<line x1="{CHART_LEFT}" x2="{CHART_W - CHART_RIGHT}" y1="{y(0):.1f}" y2="{y(0):.1f}" class="zero"/>')
+    parts.append(f'<path d="{line("npv_rates_as_stated")}" fill="none" stroke="{CHART_COLORS["line"]}" stroke-width="1.8"/>')
+    parts.append(f'<path d="{line("npv_rates_adjusted")}" fill="none" stroke="{CHART_COLORS["real"]}" stroke-width="1.8" stroke-dasharray="5 3"/>')
+    for i, r in enumerate(rows):
+        parts.append(f'<circle cx="{x(i):.1f}" cy="{y(r["npv_rates_as_stated"]):.1f}" r="3" fill="{CHART_COLORS["line"]}"/>')
+        if r["npv_rates_adjusted"] is not None:
+            parts.append(f'<circle cx="{x(i):.1f}" cy="{y(r["npv_rates_adjusted"]):.1f}" r="3" fill="{CHART_COLORS["real"]}"/>')
+        shift = r["shift"] * 100
+        sign = "+" if shift > 0 else ("\u2212" if shift < 0 else "")
+        parts.append(_axis_text(x(i), height - 5, f"{sign}{abs(shift):.0f} p. p.", "middle"))
+    return _svg(height, "Valor presente neto si la inflación de cada año fuera más alta o más baja.", "".join(parts))
+
+
+def landing_plan_charts() -> str:
+    q, e = questionnaire_example()
+    cur = e.currency
+    loan = e.solidity["loan"]
+    low_month = e.metrics["peak_funding_month"]
+    cards = [
+        (
+            "Mes a mes",
+            "Las ventas siguen la estacionalidad que declaras y la caja acumulada muestra cuándo hace falta más dinero.",
+            chart_monthly(e),
+            "",
+            f"Punto más bajo de la caja: {'el mes ' + str(low_month) if low_month else 'el mes 0, la compra inicial de activos'}, con "
+            f"{es_money(float(e.metrics['peak_funding_need_monthly']), cur)}."
+            + (" Este ejemplo no declara estacionalidad: con pesos por mes, las barras suben y bajan dentro de cada año." if not q.market.seasonality else ""),
+        ),
+        (
+            "Crédito: capital, intereses y cuota",
+            "Cada barra es la cuota de un año. La parte clara es capital y la naranja, intereses.",
+            chart_amortization(e),
+            _legend([("capital", "capital"), ("intereses", "interest")]),
+            f"Préstamo de {es_money(loan['disbursed'], cur)} a {es_decimal(loan['rate'] * 100)} % efectivo anual; cuota anual de {es_money(loan['payment'][0], cur)}.",
+        ),
+        (
+            "A dónde va el dinero de las ventas",
+            "Cada barra reparte los costos del año. Si queda por debajo de la línea punteada, que son las ventas, el año gana.",
+            chart_costs(e),
+            _legend([(name, color) for _, name, color in COST_LINES]),
+            "",
+        ),
+        (
+            "Valor del negocio en el tiempo",
+            "Lo que valen, al cierre de cada año, los flujos que vienen después. La línea punteada le quita el efecto de que los precios suben.",
+            chart_value(e),
+            _legend([("a precios de cada año", "line"), ("a precios del año 1", "real")]),
+            "",
+        ),
+        (
+            "Qué pasa si la inflación es distinta",
+            "Valor presente neto si la inflación de cada año fuera unos puntos más alta o más baja. Con tus tasas, solo se mueven los flujos; con tasas ajustadas, también el retorno exigido y el crédito.",
+            chart_inflation(e),
+            _legend([("tasas como las indicaste", "line"), ("tasas que se mueven con la inflación", "real")]),
+            "",
+        ),
+    ]
+    out = []
+    for title, lead, svg, legend, caption in cards:
+        extra = f'<p class="plan-cap">{caption}</p>' if caption else ""
+        out.append(
+            f'      <figure class="plan-card"><h3>{title}</h3><p>{lead}</p>{svg}{legend}{extra}</figure>'
+        )
+    return "\n".join(out)
+
+
 # ---------------------------------------------------------------------- case docs
 
 
@@ -961,6 +1207,7 @@ def targets() -> dict[str, dict[str, str]]:
             "sample-output": landing_sample_output(),
             "country-loop": landing_country_loop(),
             "api-response": landing_api_response(),
+            "plan-charts": landing_plan_charts(),
         },
     }
     for case_id, document in CASE_DOCUMENTS.items():
