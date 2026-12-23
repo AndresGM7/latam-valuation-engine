@@ -35,7 +35,7 @@ class TestPlanView:
         assert BLOCK.count("plan-panel on") == 1
 
     def test_every_chart_has_a_label_and_every_panel_a_table_of_its_data(self):
-        for svg in re.findall(r"<svg [^>]+>", BLOCK):
+        for svg in re.findall(r'<svg [^>]*class="plan-chart"[^>]*>', BLOCK):
             assert 'role="img"' in svg and len(re.search(r'aria-label="([^"]+)"', svg).group(1)) > 30
         assert BLOCK.count('<details class="plan-data">') == 5
 
@@ -66,6 +66,7 @@ class TestPlanView:
 
     def test_every_bar_fits_inside_its_frame(self, evaluation):
         for svg in re.findall(r"<svg .*?</svg>", BLOCK):
+            svg = re.sub(r'<rect [^>]*class="band"/>', "", svg)
             for y, height in re.findall(r'<rect x="[\d.]+" y="(-?[\d.]+)" width="[\d.]+" height="(-?[\d.]+)"', svg):
                 assert float(height) >= 0
                 assert float(y) >= docs.CHART_TOP - 0.5
@@ -78,6 +79,25 @@ class TestPlanView:
         assert docs.es_compact(1_200_000_000) == "1,2 mil M"
         assert docs.es_compact(560_000) == "560 mil"
         assert docs.es_compact(-46_500_000) == "-46,5 M"
+
+
+class TestEvenYears:
+    def test_each_tab_carries_a_star(self):
+        tabs = re.findall(r'<button data-panel="[a-z]+".*?</button>', BLOCK)
+        assert len(tabs) == 5 and all('class="star"' in tab for tab in tabs)
+
+    def test_even_years_sit_on_a_lighter_band_and_odd_years_do_not(self, evaluation):
+        n = len(evaluation.inputs.revenue)
+        costs = re.search(r'<div class="plan-panel" id="pp-costos".*?</svg>', BLOCK, re.S).group(0)
+        bands = re.findall(r'<rect x="([\d.]+)" y="[\d.-]+" width="([\d.]+)" height="[\d.]+" fill="#ece6d8" fill-opacity=".06" class="band"/>', costs)
+        assert len(bands) == n // 2
+        slot = (docs.CHART_W - docs.CHART_LEFT - docs.CHART_RIGHT) / n
+        for k, (x, _) in enumerate(bands):
+            assert float(x) == pytest.approx(docs.CHART_LEFT + (2 * k + 1) * slot, abs=0.1)
+
+    def test_the_monthly_bars_of_even_years_have_a_different_tone(self):
+        monthly = BLOCK.split('id="pp-credito"')[0]
+        assert 'fill="#6d6e62" class="bar"' in monthly and 'fill="#45463f" class="bar"' in monthly
 
 
 class TestLandingScript:

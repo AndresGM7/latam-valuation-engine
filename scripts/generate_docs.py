@@ -486,6 +486,14 @@ def _slot(x: float, y: float, w: float, h: float, readout: str, extra: str = "")
     return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" class="hit" tabindex="0" data-r="{readout}"{extra}/>'
 
 
+def _band(x: float, w: float, height: float) -> str:
+    """A lighter strip behind an even year, so the years tell apart without a second hue."""
+    return f'<rect x="{x:.1f}" y="{CHART_TOP - 4}" width="{w:.1f}" height="{height:.1f}" fill="{INK}" fill-opacity=".06" class="band"/>'
+
+
+STAR = '<svg class="star" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0l1.3 4.7L12 6 7.3 7.3 6 12 4.7 7.3 0 6l4.7-1.3z"/></svg>'
+
+
 def _path(points: list[tuple[float, float] | None]) -> str:
     out, pen = [], "M"
     for p in points:
@@ -544,11 +552,15 @@ def panel_monthly(e: Evaluation, cur: str) -> str:
         lo_v, hi_v = min(seg), max(seg)
         span_v = (hi_v - lo_v) or 1.0
         y2 = lambda v: top2 + h_line - (v - lo_v) / span_v * h_line  # noqa: E731
-        bars, hits, pts = [], [], []
+        bars, hits, pts, bands = [], [], [], []
+        for yr in range((first - 1) // 12 + 1, (last - 1) // 12 + 2):
+            if yr % 2 == 0:
+                bands.append(_band(CHART_LEFT + (12 * (yr - 1) + 1 - first) * slot, 12 * slot, height - CHART_TOP - 12))
         for i in range(first, last + 1):
             v = m.revenue[i]
             bh = v / top_rev * h_bars
-            bars.append(f'<rect x="{cx(i) - bw / 2:.1f}" y="{CHART_TOP + h_bars - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="#45463f" class="bar"/>')
+            tone = "#6d6e62" if ((i - 1) // 12 + 1) % 2 == 0 else "#45463f"
+            bars.append(f'<rect x="{cx(i) - bw / 2:.1f}" y="{CHART_TOP + h_bars - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="{tone}" class="bar"/>')
             pts.append((cx(i), y2(cash[i])))
             cal = MONTH_NAMES[(m.calendar_month[i - 1] - 1) % 12]
             read = f"Mes {i} ({cal}, año {(i - 1) // 12 + 1}) · ventas {es_money(v, cur)} · caja acumulada {es_money(cash[i], cur)}"
@@ -557,7 +569,7 @@ def panel_monthly(e: Evaluation, cur: str) -> str:
         dot = f'<circle cx="{cx(low):.1f}" cy="{y2(lo_v):.1f}" r="4" fill="{ACCENT}"/>'
         zero = f'<line x1="{CHART_LEFT}" x2="{CHART_W - CHART_RIGHT}" y1="{y2(0):.1f}" y2="{y2(0):.1f}" class="zero"/>' if lo_v < 0 < hi_v else ""
         inner = (
-            _ax(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top_rev)) + _ax(CHART_LEFT - 8, CHART_TOP + h_bars, "0")
+            "".join(bands) + _ax(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top_rev)) + _ax(CHART_LEFT - 8, CHART_TOP + h_bars, "0")
             + "".join(bars)
             + _ax(CHART_LEFT, top2 - 10, "caja acumulada, después de impuestos e inversión", "start")
             + _ax(CHART_LEFT - 8, y2(hi_v) + 4, es_compact(hi_v)) + (_ax(CHART_LEFT - 8, y2(lo_v) + 4, es_compact(lo_v)) if hi_v != lo_v else "")
@@ -580,7 +592,7 @@ def panel_monthly(e: Evaluation, cur: str) -> str:
         start += " Este ejemplo no declara estacionalidad: con pesos por mes, las barras suben y bajan dentro de cada año."
     rows = [[f"Año {y}", es_money(sum(m.revenue[12 * (y - 1) + 1 : 12 * y + 1]), cur), es_money(cash[12 * y], cur)] for y in range(1, years + 1)]
     table = _table(["Año", "Ventas del año", "Caja acumulada al cierre"], rows)
-    return _panel("mensual", "Mes a mes", "Las ventas siguen la estacionalidad que declaras y la caja acumulada muestra cuándo hace falta más dinero. Elige un año para verlo de cerca.", filt, svgs, start, table, True)
+    return _panel("mensual", "Mes a mes", "Las ventas siguen la estacionalidad que declaras y la caja acumulada muestra cuándo hace falta más dinero. Elige un año para verlo de cerca. Los años pares van sobre un fondo más claro.", filt, svgs, start, table, True)
 
 
 def _example_has_seasonality(e: Evaluation) -> bool:
@@ -597,7 +609,8 @@ def panel_loan(e: Evaluation, cur: str) -> str:
     bw = min(70.0, slot * 0.6)
     cx = lambda i: CHART_LEFT + (i + 0.5) * slot  # noqa: E731
     top = max(loan["payment"]) or 1.0
-    parts = [_ax(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top)), _ax(CHART_LEFT - 8, CHART_TOP + h, "0")]
+    parts = [_band(CHART_LEFT + i * slot, slot, h + 26) for i in range(n) if (i + 1) % 2 == 0]
+    parts += [_ax(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top)), _ax(CHART_LEFT - 8, CHART_TOP + h, "0")]
     for i in range(n):
         cap, inte = loan["principal"][i], loan["interest"][i]
         ch, ih = cap / top * h, inte / top * h
@@ -613,7 +626,8 @@ def panel_loan(e: Evaluation, cur: str) -> str:
     slotb = plot_w / (n + 1)
     bwb = min(70.0, slotb * 0.6)
     cxb = lambda i: CHART_LEFT + (i + 0.5) * slotb  # noqa: E731
-    pb = [_ax(CHART_LEFT - 8, CHART_TOP + 9, es_compact(topb)), _ax(CHART_LEFT - 8, CHART_TOP + h, "0")]
+    pb = [_band(CHART_LEFT + i * slotb, slotb, h + 26) for i in range(1, n + 1) if i % 2 == 0]
+    pb += [_ax(CHART_LEFT - 8, CHART_TOP + 9, es_compact(topb)), _ax(CHART_LEFT - 8, CHART_TOP + h, "0")]
     for i, v in enumerate(bal):
         bh = v / topb * h
         pb.append(f'<rect x="{cxb(i) - bwb / 2:.1f}" y="{CHART_TOP + h - bh:.1f}" width="{bwb:.1f}" height="{bh:.1f}" fill="#6b665a"/>')
@@ -626,7 +640,7 @@ def panel_loan(e: Evaluation, cur: str) -> str:
     default = f"Préstamo de {es_money(loan['disbursed'], cur)} a {es_decimal(loan['rate'] * 100)} % efectivo anual; cuota anual de {es_money(loan['payment'][0], cur)}."
     rows = [[f"Año {i + 1}", es_money(loan["payment"][i], cur), es_money(loan["principal"][i], cur), es_money(loan["interest"][i], cur), es_money(loan["balance"][i + 1], cur)] for i in range(n)]
     table = _table(["Año", "Cuota", "Capital", "Intereses", "Saldo al final"], rows)
-    return _panel("credito", "Crédito: capital, intereses y cuota", "La cuota es igual todos los años; al principio pesa más el interés y con los años pesa más el capital.", filt + legend, quota + balance, default, table, False)
+    return _panel("credito", "Crédito: capital, intereses y cuota", "La cuota es igual todos los años; al principio pesa más el interés y con los años pesa más el capital. Los años pares van sobre un fondo más claro.", filt + legend, quota + balance, default, table, False)
 
 
 def panel_costs(e: Evaluation, cur: str) -> str:
@@ -639,7 +653,8 @@ def panel_costs(e: Evaluation, cur: str) -> str:
     bw = min(70.0, slot * 0.6)
     totals = [sum(costs[k][i] for k, _, _ in COST_LINES) for i in range(n)]
     top = max(*revenue, *totals, 1.0)
-    parts = [_ax(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top)), _ax(CHART_LEFT - 8, CHART_TOP + h, "0")]
+    parts = [_band(CHART_LEFT + i * slot, slot, h + 26) for i in range(n) if (i + 1) % 2 == 0]
+    parts += [_ax(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top)), _ax(CHART_LEFT - 8, CHART_TOP + h, "0")]
     for i in range(n):
         cx = CHART_LEFT + (i + 0.5) * slot
         base = 0.0
@@ -664,7 +679,7 @@ def panel_costs(e: Evaluation, cur: str) -> str:
     head = ["Línea", *[f"Año {i + 1}" for i in range(n)]]
     rows = [["Ventas", *[es_money(v, cur) for v in revenue]]] + [[name, *[es_money(costs[k][i], cur) for i in range(n)]] for k, name, _ in COST_LINES] + [["Utilidad neta", *[es_money(v, cur) for v in costs["net_income"]]]]
     default = "Cada barra reparte los costos del año; si queda por debajo de la línea punteada (las ventas), el año gana. Elige una línea para resaltarla."
-    return _panel("costos", "A dónde va el dinero de las ventas", "Cada barra reparte los costos del año por línea. Pasa el cursor sobre un año para ver sus cifras.", filt, svg, default, _table(head, rows), False, "focus")
+    return _panel("costos", "A dónde va el dinero de las ventas", "Cada barra reparte los costos del año por línea. Pasa el cursor sobre un año para ver sus cifras. Los años pares van sobre un fondo más claro.", filt, svg, default, _table(head, rows), False, "focus")
 
 
 def panel_value(e: Evaluation, cur: str) -> str:
@@ -679,7 +694,9 @@ def panel_value(e: Evaluation, cur: str) -> str:
     x = lambda t: CHART_LEFT + 24 + t / n * (plot_w - 48)  # noqa: E731
     y = lambda v: CHART_TOP + h - (v - lo) / span * h  # noqa: E731
     line = lambda vs: _path([(x(t), y(v)) for t, v in enumerate(vs)])  # noqa: E731
-    parts = [_ax(CHART_LEFT - 8, y(hi) + 4, es_compact(hi))]
+    band_w = (plot_w - 48) / n
+    parts = [_band(x(t) - band_w / 2, band_w, h + 26) for t in range(2, n + 1, 2)]
+    parts.append(_ax(CHART_LEFT - 8, y(hi) + 4, es_compact(hi)))
     if hi != lo:
         parts.append(_ax(CHART_LEFT - 8, y(lo) + 4, es_compact(lo)))
     if lo < 0 < hi:
@@ -703,7 +720,7 @@ def panel_value(e: Evaluation, cur: str) -> str:
     filt = '<div class="plan-filter" role="group" aria-label="Series" data-filter="series">' + _button("a precios de cada año", "business", True, INK) + _button("a precios del año 1", "business_real", True, ACCENT) + _button("para los dueños, sin la deuda", "owners", False, GREY) + "</div>"
     rows = [["Hoy" if t == 0 else f"Año {t}", es_money(value["business"][t], cur), es_money(value["business_real"][t], cur), es_money(value["owners"][t], cur)] for t in range(n + 1)]
     default = "Si la línea a precios de cada año sube pero la de precios del año 1 se queda quieta, el negocio solo crece con los precios, no en volumen."
-    return _panel("valor", "Valor del negocio en el tiempo", "Lo que valen, al cierre de cada año, los flujos que vienen después, descontados al costo de capital. Activa o apaga las series.", filt, svg, default, _table(["Cierre del año", "A precios de cada año", "A precios del año 1", "Para los dueños"], rows), False)
+    return _panel("valor", "Valor del negocio en el tiempo", "Lo que valen, al cierre de cada año, los flujos que vienen después, descontados al costo de capital. Activa o apaga las series. Los años pares van sobre un fondo más claro.", filt, svg, default, _table(["Cierre del año", "A precios de cada año", "A precios del año 1", "Para los dueños"], rows), False)
 
 
 def panel_inflation(e: Evaluation, cur: str) -> str:
@@ -754,7 +771,10 @@ def landing_plan_charts() -> str:
         ("valor", "Valor", panel_value(e, cur)),
         ("inflacion", "Inflación", panel_inflation(e, cur)),
     ]
-    tabs = "".join(_button(name, key, i == 0).replace("<button ", "<button data-panel=\"" + key + "\" ", 1) for i, (key, name, _) in enumerate(panels))
+    tabs = "".join(
+        _button(STAR + name, key, i == 0).replace("<button ", f'<button data-panel="{key}" ', 1)
+        for i, (key, name, _) in enumerate(panels)
+    )
     return (
         f'      <div class="plan-view" id="plan-view"><div class="plan-tabs" role="group" aria-label="Vista del resultado">{tabs}</div>'
         + "".join(p for _, _, p in panels)

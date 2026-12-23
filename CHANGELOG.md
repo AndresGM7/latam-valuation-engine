@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   greys and the accent colour marks only what is chosen. The charts are
   generated from the engine's output for the example in the repository, with the
   rest of the documents, so they cannot drift from the code.
+  Even years sit on a lighter band (and lighter bars month by month) so the years
+  tell apart without a second hue, and each tab carries a small star that lights
+  up in the accent colour when it is the one open.
 - "Solidez del plan" in the results: the loan split into capital, interest and
   payment with the balance still owed; where each year's sales go (cost of goods
   sold, payroll, other expenses, distribution, depreciation, interest, taxes);
