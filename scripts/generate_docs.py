@@ -445,22 +445,23 @@ def landing_api_response() -> str:
 
 
 # ----------------------------------------------------------------- landing: plan charts
+#
+# One view with five panels. Greys carry the data and the coral accent marks what is selected or moves, as on
+# the author's portfolio. The charts are static SVG so the page reads without scripts; the script of the landing
+# only shows or hides what the markup already holds (tabs, filters) and writes the readout line.
 
-CHART_W, CHART_LEFT, CHART_RIGHT, CHART_TOP = 640, 74, 12, 12
-CHART_COLORS = {
-    "capital": "#cfc8b9", "interest": "#ff7b5c", "cogs": "#6096ff", "payroll": "#aa78ff", "other": "#8a8474",
-    "distribution": "#4fb3a2", "depreciation": "#62605a", "taxes": "#ec6060", "line": "#ece6d8", "real": "#ff7b5c",
-    "bar": "#45463f",
-}
+CHART_W, CHART_LEFT, CHART_RIGHT, CHART_TOP = 640, 78, 14, 12
+INK, ACCENT, GREY = "#ece6d8", "#ff7b5c", "#8a8474"
 COST_LINES = (
-    ("cost_of_goods_sold", "costo variable de lo vendido", "cogs"),
-    ("payroll", "salarios y cargas", "payroll"),
-    ("other_operating", "otros gastos y publicidad", "other"),
-    ("distribution", "distribución y comisiones", "distribution"),
-    ("depreciation", "depreciación", "depreciation"),
-    ("interest", "intereses", "interest"),
-    ("taxes", "impuestos", "taxes"),
+    ("cost_of_goods_sold", "costo variable de lo vendido", "#e6e0d2"),
+    ("payroll", "salarios y cargas", "#c7c0b0"),
+    ("other_operating", "otros gastos y publicidad", "#a69f90"),
+    ("distribution", "distribución y comisiones", "#878172"),
+    ("depreciation", "depreciación", "#6b665a"),
+    ("interest", "intereses", "#524e45"),
+    ("taxes", "impuestos", "#3c3a34"),
 )
+MONTH_NAMES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 
 
 def es_compact(value: float) -> str:
@@ -472,222 +473,293 @@ def es_compact(value: float) -> str:
     return f"{value:.0f}"
 
 
-def _svg(height: int, label: str, inner: str) -> str:
-    return (
-        f'<svg viewBox="0 0 {CHART_W} {height}" class="plan-chart" role="img" aria-label="{label}">{inner}</svg>'
-    )
+def _svg(height: int, label: str, inner: str, extra: str = "") -> str:
+    return f'<svg viewBox="0 0 {CHART_W} {height}" class="plan-chart" role="img" aria-label="{label}"{extra}>{inner}</svg>'
 
 
-def _axis_text(x: float, y: float, text: str, anchor: str = "end") -> str:
+def _ax(x: float, y: float, text: str, anchor: str = "end") -> str:
     return f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" class="ax">{text}</text>'
 
 
-def _legend(items: list[tuple[str, str]]) -> str:
-    chips = "".join(
-        f'<li><i style="background:{CHART_COLORS[color]}"></i>{name}</li>' for name, color in items
+def _slot(x: float, y: float, w: float, h: float, readout: str, extra: str = "") -> str:
+    """A transparent hit area: the script writes `data-r` (or `data-r-<series>`) into the readout line."""
+    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" class="hit" tabindex="0" data-r="{readout}"{extra}/>'
+
+
+def _path(points: list[tuple[float, float] | None]) -> str:
+    out, pen = [], "M"
+    for p in points:
+        if p is None:
+            pen = "M"
+            continue
+        out.append(f"{pen}{p[0]:.1f},{p[1]:.1f}")
+        pen = "L"
+    return " ".join(out)
+
+
+def _button(label: str, value: str, pressed: bool, swatch: str = "") -> str:
+    chip = f'<i style="background:{swatch}"></i>' if swatch else ""
+    return f'<button type="button" data-v="{value}" aria-pressed="{str(pressed).lower()}">{chip}{label}</button>'
+
+
+def _table(head: list[str], rows: list[list[str]]) -> str:
+    num = ' class="num"'
+    th = "".join(f"<th{num if i else ''}>{h}</th>" for i, h in enumerate(head))
+    body = "".join(
+        "<tr>" + "".join(f"<td{num if i else ''}>{c}</td>" for i, c in enumerate(r)) + "</tr>" for r in rows
     )
-    return f'<ul class="plan-legend">{chips}</ul>'
+    return (
+        '<details class="plan-data"><summary>Ver los datos</summary><div class="tbl-wrap"><table>'
+        f"<thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div></details>"
+    )
 
 
-def chart_monthly(e: Evaluation) -> str:
+def _panel(key: str, title: str, lead: str, filt: str, svgs: str, default_read: str, table: str, on: bool, mode: str = "") -> str:
+    cls = "plan-panel on" if on else "plan-panel"
+    return (
+        f'<div class="{cls}" id="pp-{key}" data-mode="{mode}">'
+        f'<h3>{title}</h3><p class="plan-lead">{lead}</p>{filt}<div class="plan-svgs">{svgs}</div>'
+        f'<p class="plan-read" aria-live="polite" data-default="{default_read}">{default_read}</p>{table}</div>'
+    )
+
+
+def panel_monthly(e: Evaluation, cur: str) -> str:
     m = e.monthly
     months = len(m.revenue) - 1
-    h_bars, h_line, gap = 90, 80, 30
-    top2 = CHART_TOP + h_bars + gap
-    height = top2 + h_line + 22
-    plot_w = CHART_W - CHART_LEFT - CHART_RIGHT
-    x = lambda i: CHART_LEFT + (i - 0.5) * plot_w / months  # noqa: E731
+    years = months // 12
     top_rev = max(m.revenue[1:]) or 1.0
-    bw = max(1.0, plot_w / months * 0.7)
-    bars = "".join(
-        f'<rect x="{x(i) - bw / 2:.1f}" y="{CHART_TOP + h_bars - v / top_rev * h_bars:.1f}" width="{bw:.1f}" '
-        f'height="{v / top_rev * h_bars:.1f}" fill="{CHART_COLORS["bar"]}"/>'
-        for i, v in enumerate(m.revenue) if i > 0
-    )
     cash = m.cumulative_cash
-    lo, hi = min(cash), max(cash)
-    span = (hi - lo) or 1.0
-    y2 = lambda v: top2 + h_line - (v - lo) / span * h_line  # noqa: E731
-    xs = lambda i: CHART_LEFT + i * plot_w / months  # noqa: E731
-    path = " ".join(f"{'M' if i == 0 else 'L'}{xs(i):.1f},{y2(v):.1f}" for i, v in enumerate(cash))
-    zero = f'<line x1="{CHART_LEFT}" x2="{CHART_W - CHART_RIGHT}" y1="{y2(0):.1f}" y2="{y2(0):.1f}" class="zero"/>' if lo < 0 < hi else ""
-    low = cash.index(lo)
-    inner = (
-        _axis_text(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top_rev))
-        + _axis_text(CHART_LEFT - 8, CHART_TOP + h_bars, "0")
-        + bars
-        + _axis_text(CHART_LEFT, top2 - 8, "caja acumulada (después de impuestos e inversión)", "start")
-        + _axis_text(CHART_LEFT - 8, y2(hi) + 4, es_compact(hi))
-        + (_axis_text(CHART_LEFT - 8, y2(lo) + 4, es_compact(lo)) if hi != lo else "")
-        + zero
-        + f'<path d="{path}" fill="none" stroke="{CHART_COLORS["line"]}" stroke-width="1.6"/>'
-        + f'<circle cx="{xs(low):.1f}" cy="{y2(lo):.1f}" r="3.5" fill="{CHART_COLORS["interest"]}"/>'
-        + _axis_text(CHART_LEFT, height - 4, "mes 1", "start")
-        + _axis_text(CHART_W - CHART_RIGHT, height - 4, f"mes {months}")
+    lo = min(cash)
+    h_bars, h_line, gap = 90, 80, 34
+    top2 = CHART_TOP + h_bars + gap
+    height = top2 + h_line + 24
+    plot_w = CHART_W - CHART_LEFT - CHART_RIGHT
+
+    def view(first: int, last: int, name: str, on: bool) -> str:
+        n = last - first + 1
+        slot = plot_w / n
+        bw = max(1.0, min(40.0, slot * 0.7))
+        cx = lambda i: CHART_LEFT + (i - first + 0.5) * slot  # noqa: E731
+        seg = cash[first : last + 1]
+        lo_v, hi_v = min(seg), max(seg)
+        span_v = (hi_v - lo_v) or 1.0
+        y2 = lambda v: top2 + h_line - (v - lo_v) / span_v * h_line  # noqa: E731
+        bars, hits, pts = [], [], []
+        for i in range(first, last + 1):
+            v = m.revenue[i]
+            bh = v / top_rev * h_bars
+            bars.append(f'<rect x="{cx(i) - bw / 2:.1f}" y="{CHART_TOP + h_bars - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="#45463f" class="bar"/>')
+            pts.append((cx(i), y2(cash[i])))
+            cal = MONTH_NAMES[(m.calendar_month[i - 1] - 1) % 12]
+            read = f"Mes {i} ({cal}, año {(i - 1) // 12 + 1}) · ventas {es_money(v, cur)} · caja acumulada {es_money(cash[i], cur)}"
+            hits.append(_slot(cx(i) - slot / 2, CHART_TOP, slot, height - CHART_TOP - 16, read))
+        low = first + seg.index(lo_v)
+        dot = f'<circle cx="{cx(low):.1f}" cy="{y2(lo_v):.1f}" r="4" fill="{ACCENT}"/>'
+        zero = f'<line x1="{CHART_LEFT}" x2="{CHART_W - CHART_RIGHT}" y1="{y2(0):.1f}" y2="{y2(0):.1f}" class="zero"/>' if lo_v < 0 < hi_v else ""
+        inner = (
+            _ax(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top_rev)) + _ax(CHART_LEFT - 8, CHART_TOP + h_bars, "0")
+            + "".join(bars)
+            + _ax(CHART_LEFT, top2 - 10, "caja acumulada, después de impuestos e inversión", "start")
+            + _ax(CHART_LEFT - 8, y2(hi_v) + 4, es_compact(hi_v)) + (_ax(CHART_LEFT - 8, y2(lo_v) + 4, es_compact(lo_v)) if hi_v != lo_v else "")
+            + zero + f'<path d="{_path(pts)}" fill="none" stroke="{INK}" stroke-width="1.6"/>' + dot
+            + _ax(CHART_LEFT, height - 4, f"mes {first}", "start") + _ax(CHART_W - CHART_RIGHT, height - 4, f"mes {last}")
+            + "".join(hits)
+        )
+        label = f"Ventas y caja mes a mes, {name}; el punto más bajo de la caja en ese periodo es el mes {low}."
+        return _svg(height, label, inner, f' data-view="{"todo" if first == 1 and last == months else "y" + str((first - 1) // 12 + 1)}"' + ("" if on else " hidden"))
+
+    svgs = view(1, months, "todo el horizonte", True) + "".join(
+        view(12 * (y - 1) + 1, 12 * y, f"año {y}", False) for y in range(1, years + 1)
     )
-    return _svg(height, f"Ventas y caja mes a mes durante {months // 12} años; el punto más bajo de la caja es el mes {low}.", inner)
+    filt = '<div class="plan-filter" role="group" aria-label="Periodo" data-filter="view">' + _button("Todo el horizonte", "todo", True) + "".join(
+        _button(f"Año {y}", f"y{y}", False) for y in range(1, years + 1)
+    ) + "</div>"
+    low = cash.index(lo)
+    start = f"Punto más bajo de la caja: {'el mes ' + str(low) if low else 'el mes 0, la compra inicial de activos'}, con {es_money(float(e.metrics['peak_funding_need_monthly']), cur)}."
+    if not _example_has_seasonality(e):
+        start += " Este ejemplo no declara estacionalidad: con pesos por mes, las barras suben y bajan dentro de cada año."
+    rows = [[f"Año {y}", es_money(sum(m.revenue[12 * (y - 1) + 1 : 12 * y + 1]), cur), es_money(cash[12 * y], cur)] for y in range(1, years + 1)]
+    table = _table(["Año", "Ventas del año", "Caja acumulada al cierre"], rows)
+    return _panel("mensual", "Mes a mes", "Las ventas siguen la estacionalidad que declaras y la caja acumulada muestra cuándo hace falta más dinero. Elige un año para verlo de cerca.", filt, svgs, start, table, True)
 
 
-def chart_amortization(e: Evaluation) -> str:
+def _example_has_seasonality(e: Evaluation) -> bool:
+    return questionnaire_example()[0].market.seasonality is not None
+
+
+def panel_loan(e: Evaluation, cur: str) -> str:
     loan = e.solidity["loan"]
     n = len(loan["payment"])
-    h = 130
-    height = CHART_TOP + h + 24
+    h = 140
+    height = CHART_TOP + h + 26
     plot_w = CHART_W - CHART_LEFT - CHART_RIGHT
     slot = plot_w / n
-    bw = min(64.0, slot * 0.6)
+    bw = min(70.0, slot * 0.6)
+    cx = lambda i: CHART_LEFT + (i + 0.5) * slot  # noqa: E731
     top = max(loan["payment"]) or 1.0
-    parts = [_axis_text(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top)), _axis_text(CHART_LEFT - 8, CHART_TOP + h, "0")]
+    parts = [_ax(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top)), _ax(CHART_LEFT - 8, CHART_TOP + h, "0")]
     for i in range(n):
-        cx = CHART_LEFT + (i + 0.5) * slot
-        cap_h = loan["principal"][i] / top * h
-        int_h = loan["interest"][i] / top * h
-        parts.append(f'<rect x="{cx - bw / 2:.1f}" y="{CHART_TOP + h - cap_h:.1f}" width="{bw:.1f}" height="{cap_h:.1f}" fill="{CHART_COLORS["capital"]}"/>')
-        parts.append(f'<rect x="{cx - bw / 2:.1f}" y="{CHART_TOP + h - cap_h - int_h:.1f}" width="{bw:.1f}" height="{int_h:.1f}" fill="{CHART_COLORS["interest"]}"/>')
-        parts.append(_axis_text(cx, height - 5, f"año {i + 1}", "middle"))
-    return _svg(height, "Cuota de cada año del crédito dividida en capital e intereses.", "".join(parts))
+        cap, inte = loan["principal"][i], loan["interest"][i]
+        ch, ih = cap / top * h, inte / top * h
+        parts.append(f'<rect x="{cx(i) - bw / 2:.1f}" y="{CHART_TOP + h - ch:.1f}" width="{bw:.1f}" height="{ch:.1f}" fill="#b6af9f" data-s="capital"/>')
+        parts.append(f'<rect x="{cx(i) - bw / 2:.1f}" y="{CHART_TOP + h - ch - ih:.1f}" width="{bw:.1f}" height="{ih:.1f}" fill="{ACCENT}" data-s="interest"/>')
+        read = f"Año {i + 1} · cuota {es_money(loan['payment'][i], cur)} = capital {es_money(cap, cur)} + intereses {es_money(inte, cur)} ({es_decimal(inte / loan['payment'][i] * 100)} % de la cuota)"
+        parts.append(_slot(cx(i) - slot / 2, CHART_TOP, slot, h + 14, read))
+        parts.append(_ax(cx(i), height - 6, f"año {i + 1}", "middle"))
+    quota = _svg(height, "Cuota de cada año del crédito dividida en capital e intereses.", "".join(parts), ' data-view="cuota"')
+
+    bal = loan["balance"]
+    topb = max(bal) or 1.0
+    slotb = plot_w / (n + 1)
+    bwb = min(70.0, slotb * 0.6)
+    cxb = lambda i: CHART_LEFT + (i + 0.5) * slotb  # noqa: E731
+    pb = [_ax(CHART_LEFT - 8, CHART_TOP + 9, es_compact(topb)), _ax(CHART_LEFT - 8, CHART_TOP + h, "0")]
+    for i, v in enumerate(bal):
+        bh = v / topb * h
+        pb.append(f'<rect x="{cxb(i) - bwb / 2:.1f}" y="{CHART_TOP + h - bh:.1f}" width="{bwb:.1f}" height="{bh:.1f}" fill="#6b665a"/>')
+        pb.append(_slot(cxb(i) - slotb / 2, CHART_TOP, slotb, h + 14, f"{'Hoy' if i == 0 else 'Cierre del año ' + str(i)} · saldo por pagar {es_money(v, cur)}"))
+        pb.append(_ax(cxb(i), height - 6, "hoy" if i == 0 else f"año {i}", "middle"))
+    balance = _svg(height, "Saldo del crédito que falta por pagar al cierre de cada año.", "".join(pb), ' data-view="saldo" hidden')
+
+    filt = '<div class="plan-filter" role="group" aria-label="Qué mostrar" data-filter="view">' + _button("Cuota", "cuota", True) + _button("Saldo por pagar", "saldo", False) + "</div>"
+    legend = '<div class="plan-filter" role="group" aria-label="Partes de la cuota" data-filter="series">' + _button("capital", "capital", True, "#b6af9f") + _button("intereses", "interest", True, ACCENT) + "</div>"
+    default = f"Préstamo de {es_money(loan['disbursed'], cur)} a {es_decimal(loan['rate'] * 100)} % efectivo anual; cuota anual de {es_money(loan['payment'][0], cur)}."
+    rows = [[f"Año {i + 1}", es_money(loan["payment"][i], cur), es_money(loan["principal"][i], cur), es_money(loan["interest"][i], cur), es_money(loan["balance"][i + 1], cur)] for i in range(n)]
+    table = _table(["Año", "Cuota", "Capital", "Intereses", "Saldo al final"], rows)
+    return _panel("credito", "Crédito: capital, intereses y cuota", "La cuota es igual todos los años; al principio pesa más el interés y con los años pesa más el capital.", filt + legend, quota + balance, default, table, False)
 
 
-def chart_costs(e: Evaluation) -> str:
+def panel_costs(e: Evaluation, cur: str) -> str:
     costs, revenue = e.solidity["costs"], list(e.inputs.revenue)
     n = len(revenue)
-    h = 150
-    height = CHART_TOP + h + 24
+    h = 160
+    height = CHART_TOP + h + 26
     plot_w = CHART_W - CHART_LEFT - CHART_RIGHT
     slot = plot_w / n
-    bw = min(64.0, slot * 0.6)
+    bw = min(70.0, slot * 0.6)
     totals = [sum(costs[k][i] for k, _, _ in COST_LINES) for i in range(n)]
     top = max(*revenue, *totals, 1.0)
-    parts = [_axis_text(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top)), _axis_text(CHART_LEFT - 8, CHART_TOP + h, "0")]
+    parts = [_ax(CHART_LEFT - 8, CHART_TOP + 9, es_compact(top)), _ax(CHART_LEFT - 8, CHART_TOP + h, "0")]
     for i in range(n):
         cx = CHART_LEFT + (i + 0.5) * slot
         base = 0.0
-        for key, _, color in COST_LINES:
+        attrs = []
+        for key, name, color in COST_LINES:
             v = costs[key][i]
             parts.append(
                 f'<rect x="{cx - bw / 2:.1f}" y="{CHART_TOP + h - (base + v) / top * h:.1f}" width="{bw:.1f}" '
-                f'height="{v / top * h:.1f}" fill="{CHART_COLORS[color]}"/>'
+                f'height="{v / top * h:.1f}" fill="{color}" data-s="{key}"/>'
             )
             base += v
+            share = v / revenue[i] * 100 if revenue[i] else 0.0
+            attrs.append(f' data-r-{key}="Año {i + 1} · {name}: {es_money(v, cur)} ({es_decimal(share)} % de las ventas)"')
         yr = CHART_TOP + h - revenue[i] / top * h
-        parts.append(f'<line x1="{cx - bw / 2 - 5:.1f}" x2="{cx + bw / 2 + 5:.1f}" y1="{yr:.1f}" y2="{yr:.1f}" class="sales"/>')
-        parts.append(_axis_text(cx, height - 5, f"año {i + 1}", "middle"))
-    return _svg(height, "Costos de cada año por línea, frente a las ventas (línea punteada).", "".join(parts))
+        parts.append(f'<line x1="{cx - bw / 2 - 6:.1f}" x2="{cx + bw / 2 + 6:.1f}" y1="{yr:.1f}" y2="{yr:.1f}" class="sales"/>')
+        net = costs["net_income"][i]
+        read = f"Año {i + 1} · ventas {es_money(revenue[i], cur)} · costos {es_money(totals[i], cur)} · utilidad neta {es_money(net, cur)}"
+        parts.append(_slot(cx - slot / 2, CHART_TOP, slot, h + 14, read, "".join(attrs)))
+        parts.append(_ax(cx, height - 6, f"año {i + 1}", "middle"))
+    svg = _svg(height, "Costos de cada año por línea, frente a las ventas (línea punteada).", "".join(parts))
+    filt = '<div class="plan-filter" role="group" aria-label="Resaltar una línea de costo" data-filter="focus">' + "".join(_button(name, key, False, color) for key, name, color in COST_LINES) + "</div>"
+    head = ["Línea", *[f"Año {i + 1}" for i in range(n)]]
+    rows = [["Ventas", *[es_money(v, cur) for v in revenue]]] + [[name, *[es_money(costs[k][i], cur) for i in range(n)]] for k, name, _ in COST_LINES] + [["Utilidad neta", *[es_money(v, cur) for v in costs["net_income"]]]]
+    default = "Cada barra reparte los costos del año; si queda por debajo de la línea punteada (las ventas), el año gana. Elige una línea para resaltarla."
+    return _panel("costos", "A dónde va el dinero de las ventas", "Cada barra reparte los costos del año por línea. Pasa el cursor sobre un año para ver sus cifras.", filt, svg, default, _table(head, rows), False, "focus")
 
 
-def chart_value(e: Evaluation) -> str:
+def panel_value(e: Evaluation, cur: str) -> str:
     value = e.solidity["value"]
     n = len(value["business"]) - 1
-    h = 130
-    height = CHART_TOP + h + 24
+    h = 140
+    height = CHART_TOP + h + 26
     plot_w = CHART_W - CHART_LEFT - CHART_RIGHT
-    series = value["business"] + value["business_real"]
+    series = value["business"] + value["business_real"] + value["owners"]
     lo, hi = min(series), max(series)
     span = (hi - lo) or 1.0
-    x = lambda t: CHART_LEFT + t / n * plot_w  # noqa: E731
+    x = lambda t: CHART_LEFT + 24 + t / n * (plot_w - 48)  # noqa: E731
     y = lambda v: CHART_TOP + h - (v - lo) / span * h  # noqa: E731
-    def line(values: list[float]) -> str:
-        return " ".join(f"{'M' if t == 0 else 'L'}{x(t):.1f},{y(v):.1f}" for t, v in enumerate(values))
-    parts = [_axis_text(CHART_LEFT - 8, y(hi) + 4, es_compact(hi))]
+    line = lambda vs: _path([(x(t), y(v)) for t, v in enumerate(vs)])  # noqa: E731
+    parts = [_ax(CHART_LEFT - 8, y(hi) + 4, es_compact(hi))]
     if hi != lo:
-        parts.append(_axis_text(CHART_LEFT - 8, y(lo) + 4, es_compact(lo)))
-    parts.append(f'<path d="{line(value["business"])}" fill="none" stroke="{CHART_COLORS["line"]}" stroke-width="1.8"/>')
-    parts.append(f'<path d="{line(value["business_real"])}" fill="none" stroke="{CHART_COLORS["real"]}" stroke-width="1.8" stroke-dasharray="5 3"/>')
-    for t in range(n + 1):
-        parts.append(f'<circle cx="{x(t):.1f}" cy="{y(value["business"][t]):.1f}" r="3" fill="{CHART_COLORS["line"]}"/>')
-        parts.append(f'<circle cx="{x(t):.1f}" cy="{y(value["business_real"][t]):.1f}" r="3" fill="{CHART_COLORS["real"]}"/>')
-        parts.append(_axis_text(x(t), height - 5, "hoy" if t == 0 else f"año {t}", "middle"))
-    return _svg(height, "Valor del negocio al cierre de cada año, a precios de cada año y a precios del año 1.", "".join(parts))
-
-
-def chart_inflation(e: Evaluation) -> str:
-    rows = e.solidity["inflation"]
-    h = 130
-    height = CHART_TOP + h + 24
-    values = [v for r in rows for v in (r["npv_rates_as_stated"], r["npv_rates_adjusted"]) if v is not None]
-    lo, hi = min(values), max(values)
-    pad = ((hi - lo) or abs(hi) or 1.0) * 0.1
-    inset = 30.0
-    plot_w = CHART_W - CHART_LEFT - CHART_RIGHT - 2 * inset
-    x = lambda i: CHART_LEFT + inset + i / (len(rows) - 1) * plot_w  # noqa: E731
-    y = lambda v: CHART_TOP + h - (v - (lo - pad)) / (hi - lo + 2 * pad) * h  # noqa: E731
-    def line(key: str) -> str:
-        pen, out = "M", []
-        for i, r in enumerate(rows):
-            if r[key] is None:
-                pen = "M"
-                continue
-            out.append(f"{pen}{x(i):.1f},{y(r[key]):.1f}")
-            pen = "L"
-        return " ".join(out)
-    parts = [_axis_text(CHART_LEFT - 8, y(hi) + 4, es_compact(hi))]
-    if hi != lo:
-        parts.append(_axis_text(CHART_LEFT - 8, y(lo) + 4, es_compact(lo)))
+        parts.append(_ax(CHART_LEFT - 8, y(lo) + 4, es_compact(lo)))
     if lo < 0 < hi:
         parts.append(f'<line x1="{CHART_LEFT}" x2="{CHART_W - CHART_RIGHT}" y1="{y(0):.1f}" y2="{y(0):.1f}" class="zero"/>')
-    parts.append(f'<path d="{line("npv_rates_as_stated")}" fill="none" stroke="{CHART_COLORS["line"]}" stroke-width="1.8"/>')
-    parts.append(f'<path d="{line("npv_rates_adjusted")}" fill="none" stroke="{CHART_COLORS["real"]}" stroke-width="1.8" stroke-dasharray="5 3"/>')
-    for i, r in enumerate(rows):
-        parts.append(f'<circle cx="{x(i):.1f}" cy="{y(r["npv_rates_as_stated"]):.1f}" r="3" fill="{CHART_COLORS["line"]}"/>')
-        if r["npv_rates_adjusted"] is not None:
-            parts.append(f'<circle cx="{x(i):.1f}" cy="{y(r["npv_rates_adjusted"]):.1f}" r="3" fill="{CHART_COLORS["real"]}"/>')
+    spec = (("owners", value["owners"], GREY, "2 4", True), ("business", value["business"], INK, "", False), ("business_real", value["business_real"], ACCENT, "5 3", False))
+    for key, vs, color, dash, off in spec:
+        dots = "".join(f'<circle cx="{x(t):.1f}" cy="{y(v):.1f}" r="3" fill="{color}"/>' for t, v in enumerate(vs))
+        da = f' stroke-dasharray="{dash}"' if dash else ""
+        hidden = ' class="off"' if off else ""
+        parts.append(f'<g data-s="{key}"{hidden}><path d="{line(vs)}" fill="none" stroke="{color}" stroke-width="1.8"{da}/>{dots}</g>')
+    slot = plot_w / n
+    for t in range(n + 1):
+        parts.append(_ax(x(t), height - 6, "hoy" if t == 0 else f"año {t}", "middle"))
+        index = f"{value['price_index'][t]:.3f}".replace(".", ",")
+        read = (
+            f"{'Hoy' if t == 0 else 'Cierre del año ' + str(t)} · a precios de cada año {es_money(value['business'][t], cur)} · a precios del año 1 "
+            f"{es_money(value['business_real'][t], cur)} · para los dueños {es_money(value['owners'][t], cur)} · índice de precios {index}"
+        )
+        parts.append(_slot(x(t) - slot / 2, CHART_TOP, slot, h + 14, read))
+    svg = _svg(height, "Valor del negocio al cierre de cada año, a precios de cada año y a precios del año 1.", "".join(parts))
+    filt = '<div class="plan-filter" role="group" aria-label="Series" data-filter="series">' + _button("a precios de cada año", "business", True, INK) + _button("a precios del año 1", "business_real", True, ACCENT) + _button("para los dueños, sin la deuda", "owners", False, GREY) + "</div>"
+    rows = [["Hoy" if t == 0 else f"Año {t}", es_money(value["business"][t], cur), es_money(value["business_real"][t], cur), es_money(value["owners"][t], cur)] for t in range(n + 1)]
+    default = "Si la línea a precios de cada año sube pero la de precios del año 1 se queda quieta, el negocio solo crece con los precios, no en volumen."
+    return _panel("valor", "Valor del negocio en el tiempo", "Lo que valen, al cierre de cada año, los flujos que vienen después, descontados al costo de capital. Activa o apaga las series.", filt, svg, default, _table(["Cierre del año", "A precios de cada año", "A precios del año 1", "Para los dueños"], rows), False)
+
+
+def panel_inflation(e: Evaluation, cur: str) -> str:
+    rows_ = e.solidity["inflation"]
+    h = 140
+    height = CHART_TOP + h + 26
+    values = [v for r in rows_ for v in (r["npv_rates_as_stated"], r["npv_rates_adjusted"]) if v is not None]
+    lo, hi = min(values), max(values)
+    pad = ((hi - lo) or abs(hi) or 1.0) * 0.1
+    inset = 34.0
+    plot_w = CHART_W - CHART_LEFT - CHART_RIGHT - 2 * inset
+    x = lambda i: CHART_LEFT + inset + i / (len(rows_) - 1) * plot_w  # noqa: E731
+    y = lambda v: CHART_TOP + h - (v - (lo - pad)) / (hi - lo + 2 * pad) * h  # noqa: E731
+    parts = [_ax(CHART_LEFT - 8, y(hi) + 4, es_compact(hi))]
+    if hi != lo:
+        parts.append(_ax(CHART_LEFT - 8, y(lo) + 4, es_compact(lo)))
+    if lo < 0 < hi:
+        parts.append(f'<line x1="{CHART_LEFT}" x2="{CHART_W - CHART_RIGHT}" y1="{y(0):.1f}" y2="{y(0):.1f}" class="zero"/>')
+    for key, color, dash in (("npv_rates_as_stated", INK, ""), ("npv_rates_adjusted", ACCENT, "5 3")):
+        pts = [(x(i), y(r[key])) if r[key] is not None else None for i, r in enumerate(rows_)]
+        dots = "".join(f'<circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="3" fill="{color}"/>' for p in pts if p)
+        da = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<g data-s="{key}"><path d="{_path(pts)}" fill="none" stroke="{color}" stroke-width="1.8"{da}/>{dots}</g>')
+    slot = plot_w / (len(rows_) - 1)
+    table_rows = []
+    for i, r in enumerate(rows_):
         shift = r["shift"] * 100
-        sign = "+" if shift > 0 else ("\u2212" if shift < 0 else "")
-        parts.append(_axis_text(x(i), height - 5, f"{sign}{abs(shift):.0f} p. p.", "middle"))
-    return _svg(height, "Valor presente neto si la inflación de cada año fuera más alta o más baja.", "".join(parts))
+        sign = "+" if shift > 0 else ("−" if shift < 0 else "")
+        name = "esperada" if shift == 0 else f"{sign}{abs(shift):.0f} p. p."
+        adj = "no disponible con tasas dentro de lo que acepta la herramienta" if r["npv_rates_adjusted"] is None else es_money(r["npv_rates_adjusted"], cur)
+        read = f"Inflación {name} (promedio {es_decimal(r['average_inflation'] * 100)} %) · con tus tasas {es_money(r['npv_rates_as_stated'], cur)} · con tasas ajustadas {adj}"
+        parts.append(_slot(x(i) - slot / 2, CHART_TOP, slot, h + 14, read))
+        parts.append(_ax(x(i), height - 6, name if shift else "0 p. p.", "middle"))
+        table_rows.append([name.capitalize(), f"{es_decimal(r['average_inflation'] * 100)} %", es_money(r["npv_rates_as_stated"], cur), "—" if r["npv_rates_adjusted"] is None else es_money(r["npv_rates_adjusted"], cur)])
+    svg = _svg(height, "Valor presente neto si la inflación de cada año fuera más alta o más baja.", "".join(parts))
+    filt = '<div class="plan-filter" role="group" aria-label="Series" data-filter="series">' + _button("con tus tasas", "npv_rates_as_stated", True, INK) + _button("con tasas ajustadas", "npv_rates_adjusted", True, ACCENT) + "</div>"
+    default = "Con tus tasas solo se mueven los flujos; con tasas ajustadas también el retorno exigido y el crédito. Es un efecto aritmético, no una ganancia."
+    return _panel("inflacion", "Qué pasa si la inflación es distinta", "Valor presente neto del caso central si la inflación de cada año fuera unos puntos más alta o más baja que la esperada.", filt, svg, default, _table(["Cambio de la inflación", "Inflación promedio", "Con tus tasas", "Con tasas ajustadas"], table_rows), False)
 
 
 def landing_plan_charts() -> str:
-    q, e = questionnaire_example()
+    _, e = questionnaire_example()
     cur = e.currency
-    loan = e.solidity["loan"]
-    low_month = e.metrics["peak_funding_month"]
-    cards = [
-        (
-            "Mes a mes",
-            "Las ventas siguen la estacionalidad que declaras y la caja acumulada muestra cuándo hace falta más dinero.",
-            chart_monthly(e),
-            "",
-            f"Punto más bajo de la caja: {'el mes ' + str(low_month) if low_month else 'el mes 0, la compra inicial de activos'}, con "
-            f"{es_money(float(e.metrics['peak_funding_need_monthly']), cur)}."
-            + (" Este ejemplo no declara estacionalidad: con pesos por mes, las barras suben y bajan dentro de cada año." if not q.market.seasonality else ""),
-        ),
-        (
-            "Crédito: capital, intereses y cuota",
-            "Cada barra es la cuota de un año. La parte clara es capital y la naranja, intereses.",
-            chart_amortization(e),
-            _legend([("capital", "capital"), ("intereses", "interest")]),
-            f"Préstamo de {es_money(loan['disbursed'], cur)} a {es_decimal(loan['rate'] * 100)} % efectivo anual; cuota anual de {es_money(loan['payment'][0], cur)}.",
-        ),
-        (
-            "A dónde va el dinero de las ventas",
-            "Cada barra reparte los costos del año. Si queda por debajo de la línea punteada, que son las ventas, el año gana.",
-            chart_costs(e),
-            _legend([(name, color) for _, name, color in COST_LINES]),
-            "",
-        ),
-        (
-            "Valor del negocio en el tiempo",
-            "Lo que valen, al cierre de cada año, los flujos que vienen después. La línea punteada le quita el efecto de que los precios suben.",
-            chart_value(e),
-            _legend([("a precios de cada año", "line"), ("a precios del año 1", "real")]),
-            "",
-        ),
-        (
-            "Qué pasa si la inflación es distinta",
-            "Valor presente neto si la inflación de cada año fuera unos puntos más alta o más baja. Con tus tasas, solo se mueven los flujos; con tasas ajustadas, también el retorno exigido y el crédito.",
-            chart_inflation(e),
-            _legend([("tasas como las indicaste", "line"), ("tasas que se mueven con la inflación", "real")]),
-            "",
-        ),
+    panels = [
+        ("mensual", "Mes a mes", panel_monthly(e, cur)),
+        ("credito", "Crédito", panel_loan(e, cur)),
+        ("costos", "Costos", panel_costs(e, cur)),
+        ("valor", "Valor", panel_value(e, cur)),
+        ("inflacion", "Inflación", panel_inflation(e, cur)),
     ]
-    out = []
-    for title, lead, svg, legend, caption in cards:
-        extra = f'<p class="plan-cap">{caption}</p>' if caption else ""
-        out.append(
-            f'      <figure class="plan-card"><h3>{title}</h3><p>{lead}</p>{svg}{legend}{extra}</figure>'
-        )
-    return "\n".join(out)
+    tabs = "".join(_button(name, key, i == 0).replace("<button ", "<button data-panel=\"" + key + "\" ", 1) for i, (key, name, _) in enumerate(panels))
+    return (
+        f'      <div class="plan-view" id="plan-view"><div class="plan-tabs" role="group" aria-label="Vista del resultado">{tabs}</div>'
+        + "".join(p for _, _, p in panels)
+        + "</div>"
+    )
 
 
 # ---------------------------------------------------------------------- case docs

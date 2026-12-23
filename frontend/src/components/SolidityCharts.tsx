@@ -18,14 +18,14 @@ const TOP = 10;
 const plotW = WIDTH - LEFT - RIGHT;
 
 export const COLORS = {
-  capital: "#cfc8b9",
+  capital: "#b6af9f",
   interest: "#ff7b5c",
-  cogs: "#6096ff",
-  payroll: "#aa78ff",
-  other: "#8a8474",
-  distribution: "#4fb3a2",
-  depreciation: "#62605a",
-  taxes: "#ec6060",
+  cogs: "#e6e0d2",
+  payroll: "#c7c0b0",
+  other: "#a69f90",
+  distribution: "#878172",
+  depreciation: "#6b665a",
+  taxes: "#3c3a34",
   line: "#ece6d8",
   real: "#ff7b5c",
 } as const;
@@ -108,7 +108,7 @@ const COST_LINES: { key: keyof PlanSolidity["costs"]; label: string; color: stri
   { key: "other_operating", label: "otros gastos y publicidad", color: COLORS.other },
   { key: "distribution", label: "distribución y comisiones", color: COLORS.distribution },
   { key: "depreciation", label: "depreciación", color: COLORS.depreciation },
-  { key: "interest", label: "intereses", color: COLORS.interest },
+  { key: "interest", label: "intereses", color: "#524e45" },
   { key: "taxes", label: "impuestos", color: COLORS.taxes },
 ];
 
